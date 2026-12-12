@@ -1266,12 +1266,13 @@ const Celeb = (() => {
       chimeAudio.preload = "auto";
       chimeAudio.addEventListener("playing", () => { if (!silentUnlocking) { soundOn = true; updateSoundBtn(); } });
       chimeAudio.addEventListener("pause", () => { if (!silentUnlocking) { soundOn = false; updateSoundBtn(); } });
-      chimeAudio.addEventListener("ended", () => { soundOn = false; updateSoundBtn(); });
+      chimeAudio.addEventListener("ended", () => { soundOn = false; soundCdUntil = 0; if (soundCdTimer) { clearInterval(soundCdTimer); soundCdTimer = null; } updateSoundBtn(); resumeJingleBells(); });
       chimeAudio.addEventListener("error", () => { soundOn = false; updateSoundBtn(); });
     }
     return chimeAudio;
   }
   function playChimes() {
+    ["player-audio", "girl-audio"].forEach((id) => { const a0 = document.getElementById(id); if (a0 && !a0.paused) { try { a0.pause(); } catch (_) {} } });
     const a = ensureChimeAudio();
     try { a.volume = 1; } catch (_) {}
     try { a.currentTime = 0; } catch (_) {}
@@ -1280,10 +1281,21 @@ const Celeb = (() => {
     if (p && p.catch) {
       p.catch(() => {
         soundOn = false;
+        soundCdUntil = 0; if (soundCdTimer) { clearInterval(soundCdTimer); soundCdTimer = null; }
         updateSoundBtn();
+        resumeJingleBells();
         if (noteEl && showing) noteEl.textContent = "Куранты не заиграли сами. Нажми кнопку «Включить куранты».";
       });
     }
+  }
+  function resumeJingleBells() {
+    const wa = document.getElementById("player-audio");
+    if (!wa) return;
+    try {
+      wa.loop = true;
+      if (wa.paused) wa.play().then(() => { try { MusicBar.refresh(); } catch (_) {} }).catch(() => {});
+      else { try { MusicBar.refresh(); } catch (_) {} }
+    } catch (_) {}
   }
   function stopChimes() {
     if (chimeAudio) { try { chimeAudio.pause(); chimeAudio.currentTime = 0; } catch (_) {} }
@@ -1368,8 +1380,10 @@ const Celeb = (() => {
     chimeWanted = false;
     overlay.hidden = true;
     document.body.classList.remove("is-locked");
+    const wasSoundOn = soundOn;
     stopChimes();
     soundOn = false;
+    if (wasSoundOn) resumeJingleBells();
     updateSoundBtn();
     if (spawnTimer) { clearInterval(spawnTimer); spawnTimer = null; }
     if (rafId) cancelAnimationFrame(rafId);
