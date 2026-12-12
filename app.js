@@ -1387,8 +1387,6 @@ const Celeb = (() => {
       } catch (_) {}
     } else if (cmd === "stopMusic") {
       pauseAllMusic();
-    } else if (cmd === "reload") {
-      window.location.reload();
     }
   }
 
@@ -1401,11 +1399,16 @@ const Celeb = (() => {
     applySnow(flag);
     applyBanner(flag);
     const cmdV = Number(flag.cmdV || 0);
-    if (flag.cmd && cmdV > lastCmdV) {
+    if (flag.cmd && cmdV && cmdV > lastCmdV) {
       lastCmdV = cmdV;
       let own = false;
-      try { own = String(sessionStorage.getItem("adminSentCmdV") || "") === String(cmdV); } catch (_) {}
-      if (!own) execCmd(flag.cmd);
+      let done = false;
+      try {
+        own = String(sessionStorage.getItem("adminSentCmdV") || "") === String(cmdV);
+        done = String(sessionStorage.getItem("adminDoneCmdV") || "") === String(cmdV);
+        if (!done) sessionStorage.setItem("adminDoneCmdV", String(cmdV));
+      } catch (_) {}
+      if (!firstRead && !own && !done) execCmd(flag.cmd);
     }
     if (version && lastFlagVersion && version <= lastFlagVersion) return;
     lastFlagVersion = version;
@@ -1490,7 +1493,7 @@ const Celeb = (() => {
     if (toggle) toggle.addEventListener("click", onAdminToggle);
     if (fw) fw.addEventListener("click", () => sendCmd("fireworks").catch(() => {}));
     if (music) music.addEventListener("click", () => sendCmd("stopMusic").catch(() => {}));
-    if (reload) reload.addEventListener("click", () => sendCmd("reload").catch(() => {}));
+        if (reload) reload.hidden = true;
     if (snow) snow.addEventListener("click", async () => {
       try {
         const fresh = (await readFlag()) || {};

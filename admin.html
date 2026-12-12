@@ -54,7 +54,6 @@
   <button id="btn-fireworks" type="button">🎆 Салют у всех</button>
   <button id="btn-snow" type="button">❄ Снег вкл / выкл у всех</button>
   <button id="btn-music" type="button">⏸ Остановить музыку у всех</button>
-  <button id="btn-reload" type="button">🔄 Перезагрузить сайт у всех</button>
 
   <label for="banner-input">Надпись на сайте</label>
   <input id="banner-input" type="text" placeholder="С Новым годом!" maxlength="120" />
@@ -139,9 +138,6 @@
   });
   document.getElementById("btn-music").addEventListener("click", function () {
     run(function () { return writeState({ cmd: "stopMusic" }); }, "Музыка остановлена у всех.");
-  });
-  document.getElementById("btn-reload").addEventListener("click", function () {
-    run(function () { return writeState({ cmd: "reload" }); }, "Сайты перезагрузятся.");
   });
   document.getElementById("btn-snow").addEventListener("click", function () {
     run(async function () {
