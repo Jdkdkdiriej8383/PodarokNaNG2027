@@ -594,12 +594,17 @@ function initHubCards() {
       </div>
       <h3 class="hub-card__name">${girl.name}</h3>
       <p class="hub-card__text">${girl.wish}</p>
+      ${
+        ready
+          ? ""
+          : `<p class="hub-card__lock">🔒 Сайт с подарком для тебя пока закрыт. Нажми кнопку — там написано, когда он откроется.</p>`
+      }
       <div class="hub-card__actions">
         <a class="btn btn--primary btn--small" href="#/girl/${girl.slug}">Её раздел</a>
         ${
           ready
             ? `<a class="btn btn--ghost btn--small" href="${girl.gift.url}" target="_blank" rel="noopener">Открыть подарок ↗</a>`
-            : `<a class="btn btn--small btn--age" href="${agePageUrl(girl)}">16+ · Вход только с 16</a>`
+            : `<a class="btn btn--small btn--age" href="${agePageUrl(girl)}">🔒 Сайт закрыт — узнать когда</a>`
         }
       </div>
     `;
@@ -642,12 +647,12 @@ function renderGirlPage(girl) {
       <p class="girl-page__gift-note">${
         ready
           ? "Сайт откроется в новой вкладке."
-          : "Страница закрыта: доступ только с 16. Кнопка ведёт на страницу ограничения."
+          : "Сайт с твоим подарком пока закрыт: подарок ещё не готов. Нажми на кнопку — там написано, когда он откроется."
       }</p>
       ${
         ready
           ? `<a class="btn btn--primary" href="${girl.gift.url}" target="_blank" rel="noopener">Открыть подарок ↗</a>`
-          : `<a class="btn btn--age" href="${agePageUrl(girl)}">🔞 Запрещено · доступ с 16</a>`
+          : `<a class="btn btn--age" href="${agePageUrl(girl)}">🔒 Сайт закрыт — узнать когда</a>`
       }
     `;
   }

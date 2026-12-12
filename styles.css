@@ -781,6 +781,17 @@ body.is-locked {
   color: rgba(238, 247, 243, 0.72);
 }
 
+.hub-card__lock {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 159, 143, 0.4);
+  background: rgba(255, 159, 143, 0.06);
+  font-size: 13px;
+  line-height: 1.45;
+  color: #ffc9bf;
+}
+
 .hub-card__actions {
   display: flex;
   flex-wrap: wrap;
@@ -1074,17 +1085,49 @@ body.is-locked {
 .age-card__title {
   margin: 0 0 14px;
   font-family: var(--font-serif);
-  font-size: clamp(38px, 10vw, 62px);
-  line-height: 1;
-  letter-spacing: 0.04em;
+  font-size: clamp(26px, 7vw, 42px);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: #fff6ec;
 }
 
 .age-card__lead {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
   font-size: 16.5px;
   color: rgba(255, 246, 236, 0.88);
+}
+
+.age-card__lead strong {
+  color: #ffb3a6;
+}
+
+.age-card__list {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.age-card__list li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: rgba(238, 247, 243, 0.82);
+}
+
+.age-card__list li::before {
+  content: "🔒";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 12px;
+}
+
+.age-card__list strong {
+  color: #f2c76e;
 }
 
 .age-card__note {

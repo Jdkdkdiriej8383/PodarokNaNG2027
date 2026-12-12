@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Запрещено · доступ только с 16</title>
-  <meta name="description" content="Страница ограничения: доступ к разделу открыт только с 16 лет." />
+  <title>Сайт с подарком закрыт · доступ только с 16</title>
+  <meta name="description" content="Сайт с подарком закрыт: доступ открыт только с 16 лет и только когда подарок готов." />
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#06100f" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,7 +15,7 @@
     media="print"
     onload="this.media='all'"
   />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body class="age-body">
   <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
@@ -23,16 +23,25 @@
 
   <main class="age-card">
     <div class="age-card__stamp" aria-hidden="true">16+</div>
-    <span class="age-card__eyebrow">Ограничение доступа</span>
-    <h1 class="age-card__title">Запрещено</h1>
+    <span class="age-card__eyebrow">Доступ закрыт</span>
+    <h1 class="age-card__title">Сайт с подарком закрыт</h1>
     <p class="age-card__lead">
-      Доступ к этому разделу открыт <strong>только с 16 лет</strong>.
+      Это не ошибка и не сломанная ссылка. Сайт-подарок для тебя пока
+      <strong>закрыт для входа</strong>.
     </p>
+    <ul class="age-card__list">
+      <li><strong>Почему:</strong> подарок ещё не готов. Я его доделываю.</li>
+      <li><strong>Когда откроется:</strong> 1 января.</li>
+      <li><strong>Кто может войти:</strong> только с 16 лет.</li>
+    </ul>
     <p id="age-note" class="age-card__note">
-      Раздел закрыт до 1 января: подарок ещё не готов.
+      Твой личный раздел на сайте открыт — там письмо, эксклюзив и секретный код.
+      Закрыт только сам сайт с подарком.
     </p>
     <div class="age-card__actions">
-      <button id="age-confirm" class="btn btn--ghost" type="button">Мне уже есть 16</button>
+      <button id="age-confirm" class="btn btn--ghost" type="button">
+        Мне уже есть 16 — пусти
+      </button>
       <a class="btn btn--primary" href="index.html">← Назад на сайт</a>
     </div>
     <p id="age-result" class="age-card__result" aria-live="polite"></p>
@@ -47,18 +56,19 @@
       var result = document.getElementById("age-result");
       var button = document.getElementById("age-confirm");
 
-      if (name && note) {
-        note.textContent =
-          "Раздел «" + name + "» закрыт до 1 января: подарок ещё не готов.";
-      }
       if (name) {
-        document.title = "Запрещено · доступ только с 16 — " + name;
+        document.title = "Сайт с подарком закрыт — " + name;
+        if (note) {
+          note.textContent =
+            name +
+            ", личный раздел на сайте открыт: там письмо, эксклюзив и секретный код. Закрыт только сам сайт с твоим подарком.";
+        }
       }
 
       button.addEventListener("click", function () {
         result.textContent = name
-          ? "Возраст принят. Но подарок для " + name + " ещё дозревает — вернись 1 января."
-          : "Возраст принят. Но подарки ещё дозревают — вернись 1 января.";
+          ? "Возраст записан. Но подарок для " + name + " ещё доделывается — сайт откроется 1 января."
+          : "Возраст записан. Но подарки ещё доделываются — сайты откроются 1 января.";
         button.disabled = true;
         button.style.opacity = "0.6";
       });
