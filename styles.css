@@ -1811,3 +1811,14 @@ body.is-locked {
   background: rgba(255,255,255,.06); color: var(--ink); font: inherit; font-size: 14px;
 }
 .admin-panel__row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.ban-overlay {
+  position: fixed; inset: 0; z-index: 400;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(4, 13, 12, .97); color: var(--ink);
+  text-align: center; padding: 24px;
+}
+.ban-overlay[hidden] { display: none !important; }
+.ban-overlay__box { max-width: 420px; }
+.ban-overlay__box h2 { margin: 0 0 10px; font-size: 26px; }
+.ban-overlay__box p { margin: 0; color: var(--ink-muted); }

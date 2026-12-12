@@ -1105,8 +1105,8 @@ document.addEventListener("DOMContentLoaded", () => {
       Firebase (Realtime Database, путь celebration), все сайты спрашивают его каждые 5 секунд.
    3) Без базы работает так: у админа свой показ, у остальных — только 1 января. */
 const Celeb = (() => {
-  const ADMIN_IPS = ["31.56.15.20"];
   const FLAG_URL = "https://ny2027girl-default-rtdb.firebaseio.com/celebration.json";
+  const DB_BASE = "https://ny2027girl-default-rtdb.firebaseio.com";
   const FIREWORKS_COLORS = ["#f2c76e", "#7fe3cb", "#ff9f8f", "#9fd0ff", "#fff6ec", "#ffb3d9"];
   let overlay = null, canvas = null, ctx = null, closeBtn = null, soundBtn = null, noteEl = null;
   let adminBtn = null, isAdmin = false, showing = false, shownThisSession = false;
@@ -1114,6 +1114,7 @@ const Celeb = (() => {
   const STRIKE_START = 21.1;
   const STRIKE_TIMES = [21.1, 24.9, 28.3, 31.7, 35.1, 38.5, 41.9, 45.2, 48.5, 51.8, 55.1, 58.5];
   let flagOn = false, lastFlagVersion = 0, adminClosedOnce = false, rafId = null, fireworks = [], spawnTimer = null;
+  let visitorId = "", myIp = "", isBlocked = false, banOverlayEl = null, lastVisitSent = 0;
   let audioCtx = null, chimeTimer = null, chimeCount = 0, soundOn = false;
 
   function isAutoCelebDay() {
@@ -1255,25 +1256,36 @@ const Celeb = (() => {
 
   function ensureChimeAudio() {
     if (!chimeAudio) {
-      chimeAudio = new Audio("music/kuranty.mp3");
+      chimeAudio = document.getElementById("celeb-audio") || new Audio("music/kuranty.mp3");
       chimeAudio.preload = "auto";
       chimeAudio.addEventListener("ended", () => { soundOn = false; updateSoundBtn(); });
+      chimeAudio.addEventListener("error", () => { soundOn = false; updateSoundBtn(); });
     }
     return chimeAudio;
   }
   function playChimes() {
     const a = ensureChimeAudio();
-    a.currentTime = 0;
-    const p = a.play();
-    if (p && p.catch) p.catch(() => { soundOn = false; updateSoundBtn(); });
+    try { a.load(); } catch (_) {}
+    try { a.currentTime = 0; } catch (_) {}
+    let p;
+    try { p = a.play(); } catch (_) { p = null; }
+    if (p && p.catch) {
+      p.catch(() => {
+        soundOn = false;
+        updateSoundBtn();
+        if (noteEl && showing && !noteEl.textContent.includes("Нажми")) {
+          noteEl.textContent = "Нажми кнопку «Включить куранты» — телефон без нажатия звук не играет.";
+        }
+      });
+    }
   }
   function stopChimes() {
     if (chimeAudio) { try { chimeAudio.pause(); chimeAudio.currentTime = 0; } catch (_) {} }
   }
   function updateSoundBtn() {
     if (!soundBtn) return;
-    soundBtn.textContent = soundOn ? "🔔 Куранты играют" : "🔔 Включить куранты";
-    soundBtn.disabled = soundOn;
+    soundBtn.textContent = soundOn ? "🔔 Куранты играют — нажми ещё раз сначала" : "🔔 Включить куранты";
+    soundBtn.disabled = false;
   }
   function startSoundFromGesture() {
     soundOn = true;
@@ -1287,7 +1299,7 @@ const Celeb = (() => {
 
   /* --- Показ --- */
   function show(source) {
-    if (!overlay || showing) return;
+    if (!overlay || showing || isBlocked) return;
     showing = true;
     shownThisSession = true;
     phase = "clock";
@@ -1390,8 +1402,92 @@ const Celeb = (() => {
     }
   }
 
+
+  /* --- Баны: посетитель получает id в этом браузере, сайт запоминает вход и проверяет бан --- */
+  function getVisitorId() {
+    try {
+      let id = localStorage.getItem("ny27-visitor-id") || "";
+      if (!id) {
+        id = "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("ny27-visitor-id", id);
+      }
+      return id;
+    } catch (_) {
+      return "v" + Date.now().toString(36);
+    }
+  }
+
+  function ipKey(ip) {
+    return String(ip || "").replace(/[^a-zA-Z0-9]/g, "_") || "unknown";
+  }
+
+  function applyBanUI() {
+    if (!banOverlayEl) banOverlayEl = document.getElementById("ban-overlay");
+    if (banOverlayEl) banOverlayEl.hidden = !isBlocked;
+    if (isBlocked) {
+      document.body.classList.add("is-locked");
+      if (showing) hide();
+      pauseAllMusic();
+    } else if (!showing) {
+      document.body.classList.remove("is-locked");
+    }
+  }
+
+  async function registerVisit(force) {
+    if (!myIp || isBlocked) return;
+    const now = Date.now();
+    if (!force && now - lastVisitSent < 60000) return;
+    lastVisitSent = now;
+    try {
+      const flag = (await readFlag()) || {};
+      const visitors = (flag.visitors && typeof flag.visitors === "object") ? flag.visitors : {};
+      visitors[visitorId] = { ip: myIp, ua: String(navigator.userAgent || "").slice(0, 120), last: now };
+      const payload = Object.assign({}, flag, { visitors: visitors });
+      await fetch(FLAG_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    } catch (_) {}
+  }
+
+  async function checkBan() {
+    try {
+      const flag = await readFlag();
+      if (!flag || typeof flag !== "object") return;
+      const bans = (flag.bans && typeof flag.bans === "object") ? flag.bans : {};
+      const banIps = (flag.banIps && typeof flag.banIps === "object") ? flag.banIps : {};
+      let blocked = Boolean(visitorId && bans[visitorId]);
+      if (!blocked && myIp && banIps[ipKey(myIp)]) blocked = true;
+      if (blocked !== isBlocked) {
+        isBlocked = blocked;
+        applyBanUI();
+      }
+    } catch (_) {}
+  }
+
+  async function identifyVisitor() {
+    visitorId = getVisitorId();
+    banOverlayEl = document.getElementById("ban-overlay");
+    try {
+      await checkBan();
+    } catch (_) {}
+    if (isBlocked) { applyBanUI(); return; }
+    try {
+      const res = await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ip) myIp = String(data.ip);
+      }
+    } catch (_) {}
+    await checkBan();
+    if (isBlocked) { applyBanUI(); return; }
+    registerVisit(true);
+  }
+
   function handleFlag(flag) {
     if (!flag || typeof flag !== "object") return;
+    if (isBlocked) return;
     if (flag.src !== "admin") return;
     const version = Number(flag.v || 0);
     const firstRead = !flagPrimed;
@@ -1467,65 +1563,15 @@ const Celeb = (() => {
     }
   }
 
-  function openPanel() {
-    const viaParam = new URLSearchParams(window.location.search).has("admin");
-    if (!isAdmin && !viaParam) return;
-    const panel = document.getElementById("admin-panel");
-    if (panel) panel.hidden = false;
-    pollFlag();
-  }
+  function openPanel() { return; }
   function closePanel() {
     const panel = document.getElementById("admin-panel");
     if (panel) panel.hidden = true;
   }
 
-  function initPanel() {
-    const toggle = document.getElementById("admin-panel-toggle");
-    const fw = document.getElementById("admin-panel-fireworks");
-    const snow = document.getElementById("admin-panel-snow");
-    const music = document.getElementById("admin-panel-music");
-    const reload = document.getElementById("admin-panel-reload");
-    const bannerBtn = document.getElementById("admin-panel-banner-btn");
-    const bannerInput = document.getElementById("admin-panel-banner-input");
-    const bannerOff = document.getElementById("admin-panel-banner-off");
-    const close = document.getElementById("admin-panel-close");
-    if (close) close.addEventListener("click", closePanel);
-    if (toggle) toggle.addEventListener("click", onAdminToggle);
-    if (fw) fw.addEventListener("click", () => sendCmd("fireworks").catch(() => {}));
-    if (music) music.addEventListener("click", () => sendCmd("stopMusic").catch(() => {}));
-        if (reload) reload.hidden = true;
-    if (snow) snow.addEventListener("click", async () => {
-      try {
-        const fresh = (await readFlag()) || {};
-        const cur = typeof fresh.snow === "boolean" ? fresh.snow : true;
-        const saved = await writeState({ snow: !cur });
-        handleFlag(saved);
-      } catch (_) {}
-    });
-    if (bannerBtn) bannerBtn.addEventListener("click", async () => {
-      const text = bannerInput ? bannerInput.value.trim() : "";
-      try { handleFlag(await writeState({ banner: text })); } catch (_) {}
-    });
-    if (bannerOff) bannerOff.addEventListener("click", async () => {
-      if (bannerInput) bannerInput.value = "";
-      try { handleFlag(await writeState({ banner: "" })); } catch (_) {}
-    });
-    refreshPanel();
-  }
+  function initPanel() {}
 
-  async function detectAdmin() {
-    try {
-      const res = await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data && ADMIN_IPS.indexOf(String(data.ip)) !== -1) {
-        isAdmin = true;
-        if (adminBtn) adminBtn.hidden = false;
-        const panel = document.getElementById("admin-panel");
-        if (panel) panel.hidden = false;
-      }
-    } catch (_) {}
-  }
+  async function detectAdmin() {}
 
   function init() {
     overlay = document.getElementById("celeb-overlay");
@@ -1538,16 +1584,11 @@ const Celeb = (() => {
     ctx = canvas.getContext("2d");
     if (closeBtn) closeBtn.addEventListener("click", () => { adminClosedOnce = true; hide(); });
     if (soundBtn) soundBtn.addEventListener("click", startSoundFromGesture);
-    if (adminBtn) adminBtn.addEventListener("click", openPanel);
     initPanel();
-    if (new URLSearchParams(window.location.search).has("admin")) {
-      isAdmin = true;
-      if (adminBtn) adminBtn.hidden = false;
-      const panel = document.getElementById("admin-panel");
-      if (panel) panel.hidden = false;
-    }
     window.addEventListener("resize", () => { if (showing) { resize(); buildGarlands(); } });
-    detectAdmin();
+    identifyVisitor();
+    setInterval(checkBan, 10000);
+    setInterval(() => registerVisit(false), 60000);
     pollFlag();
     setInterval(pollFlag, 5000);
     function autoCheck() {

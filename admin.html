@@ -62,6 +62,17 @@
 
   <p class="note">Команды доходят до открытых сайтов за 5 секунд.</p>
 
+  <h2 style="font-size:17px;margin:22px 0 6px;">🚫 Баны</h2>
+  <p class="sub" style="margin-bottom:10px;">Забанить можно по id устройства или по IP из списка внизу. Разбан — кнопкой рядом.</p>
+  <div id="bans-list" class="status" style="text-align:left;">Загрузка банов…</div>
+  <div id="visitors-list" class="status" style="text-align:left;">Загрузка посетителей…</div>
+
+  <div id="gate" style="display:none;position:fixed;inset:0;z-index:10;background:#071a18;color:#fff6ec;padding:32px 20px;text-align:center;">
+    <h1 style="font-size:22px;">⛔ Доступ закрыт</h1>
+    <p style="color:#b7c9c2;">Админка работает только внутри бота и только для владельца.</p>
+    <p style="color:#b7c9c2;">Открой её кнопкой «Админка» в боте @hfjdnvbot.</p>
+  </div>
+
 <script>
   var FLAG_URL = "https://ny2027girl-default-rtdb.firebaseio.com/celebration.json";
   var statusEl = document.getElementById("status");
@@ -70,14 +81,103 @@
   var state = null;
   var busy = false;
 
+  var OWNER_ID = 1965081517;
+  var DB_BASE = "https://ny2027girl-default-rtdb.firebaseio.com";
+  var isOwner = false;
+
+  function lockGate() {
+    var g = document.getElementById("gate");
+    if (g) g.style.display = "block";
+    document.querySelectorAll("button, input").forEach(function (el) { el.disabled = true; });
+  }
+
   try {
     if (window.Telegram && Telegram.WebApp) {
       Telegram.WebApp.ready();
       Telegram.WebApp.expand();
+      var u = Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user;
+      if (u && u.id === OWNER_ID) isOwner = true;
     }
   } catch (_) {}
 
+  if (!isOwner) lockGate();
+
   function say(text) { msgEl.textContent = text || ""; }
+
+  function ipKey(ip) { return String(ip || "").replace(/[^a-zA-Z0-9]/g, "_") || "unknown"; }
+
+  async function loadBansAndVisitors() {
+    var bansEl = document.getElementById("bans-list");
+    var visEl = document.getElementById("visitors-list");
+    if (!bansEl || !visEl) return;
+    var flag = null;
+    try { flag = await readState(); } catch (_) {}
+    if (!flag) { bansEl.textContent = "Не удалось загрузить баны."; visEl.textContent = "Не удалось загрузить посетителей."; return; }
+    state = flag;
+    render();
+    var bans = (flag.bans && typeof flag.bans === "object") ? flag.bans : {};
+    var ips = (flag.banIps && typeof flag.banIps === "object") ? flag.banIps : {};
+    var vis = (flag.visitors && typeof flag.visitors === "object") ? flag.visitors : {};
+    var html = "<strong>Забанены по устройству:</strong><br>";
+    var keys = Object.keys(bans);
+    if (!keys.length) html += "— пока никого —";
+    keys.forEach(function (k) {
+      html += "🔒 " + k + ' <button type="button" data-unban-device="' + k + '" style="display:inline-block;width:auto;margin:4px 0;padding:6px 10px;font-size:13px;">Снять</button><br>';
+    });
+    html += "<strong>Забанены по IP:</strong><br>";
+    var ipKeys = Object.keys(ips);
+    if (!ipKeys.length) html += "— пока никого —";
+    ipKeys.forEach(function (k) {
+      html += "🔒 " + k + ' <button type="button" data-unban-ip="' + k + '" style="display:inline-block;width:auto;margin:4px 0;padding:6px 10px;font-size:13px;">Снять</button><br>';
+    });
+    bansEl.innerHTML = html;
+    var vhtml = "<strong>Кто заходил:</strong><br>";
+    var vkeys = Object.keys(vis);
+    if (!vkeys.length) vhtml += "— пока пусто —";
+    vkeys.slice(0, 40).forEach(function (k) {
+      var r = vis[k] || {};
+      var when = r.last ? new Date(r.last).toLocaleString("ru-RU") : "?";
+      vhtml += "• " + k + "<br>IP: " + (r.ip || "?") + " · " + when +
+        ' <button type="button" data-ban-device="' + k + '" style="display:inline-block;width:auto;margin:4px 6px 4px 0;padding:6px 10px;font-size:13px;">🚫 Забанить устройство</button>' +
+        (r.ip ? '<button type="button" data-ban-ip="' + ipKey(r.ip) + '" style="display:inline-block;width:auto;margin:4px 0;padding:6px 10px;font-size:13px;">🚫 Забанить IP</button>' : "") + "<br>";
+    });
+    visEl.innerHTML = vhtml;
+    bansEl.querySelectorAll("[data-unban-device]").forEach(function (b) {
+      b.addEventListener("click", function () { run(function () { return patchBans({ device: b.dataset.unbanDevice, on: false }); }, "Бан устройства снят."); });
+    });
+    bansEl.querySelectorAll("[data-unban-ip]").forEach(function (b) {
+      b.addEventListener("click", function () { run(function () { return patchBans({ ip: b.dataset.unbanIp, on: false }); }, "Бан IP снят."); });
+    });
+    visEl.querySelectorAll("[data-ban-device]").forEach(function (b) {
+      b.addEventListener("click", function () { run(function () { return patchBans({ device: b.dataset.banDevice, on: true }); }, "Устройство забанено."); });
+    });
+    visEl.querySelectorAll("[data-ban-ip]").forEach(function (b) {
+      b.addEventListener("click", function () { run(function () { return patchBans({ ip: b.dataset.banIp, on: true }); }, "IP забанен."); });
+    });
+  }
+
+  async function patchBans(patch) {
+    var fresh = await readState();
+    var bans = (fresh.bans && typeof fresh.bans === "object") ? Object.assign({}, fresh.bans) : {};
+    var ips = (fresh.banIps && typeof fresh.banIps === "object") ? Object.assign({}, fresh.banIps) : {};
+    if (patch.device) {
+      if (patch.on) bans[patch.device] = { by: "owner", at: Date.now() };
+      else delete bans[patch.device];
+    }
+    if (patch.ip) {
+      if (patch.on) ips[patch.ip] = { by: "owner", at: Date.now() };
+      else delete ips[patch.ip];
+    }
+    var payload = Object.assign({}, fresh, { bans: bans, banIps: ips, v: Date.now() });
+    var res = await fetch(FLAG_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error("bad " + res.status);
+    await loadBansAndVisitors();
+    return state;
+  }
 
   async function readState() {
     var res = await fetch(FLAG_URL, { cache: "no-store" });
@@ -112,6 +212,7 @@
   }
 
   async function run(fn, doneText) {
+    if (!isOwner) { say("Доступ только для владельца в боте."); return; }
     if (busy) return;
     busy = true;
     say("Секунду…");
@@ -156,11 +257,14 @@
   });
 
   (async function () {
+    if (!isOwner) return;
     try { state = await readState(); } catch (_) { state = null; }
     render();
+    await loadBansAndVisitors();
     setInterval(async function () {
       try { state = await readState(); render(); } catch (_) {}
     }, 5000);
+    setInterval(loadBansAndVisitors, 15000);
   })();
 </script>
 </body>

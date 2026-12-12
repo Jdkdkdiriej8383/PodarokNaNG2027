@@ -20,7 +20,7 @@
       rel="stylesheet"
     />
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <!-- Snow & confetti canvas -->
@@ -61,10 +61,6 @@
         <button id="snow-toggle" class="icon-btn" type="button" aria-pressed="true" aria-label="Включить или выключить снег" title="Снег">
           <span id="snow-icon" aria-hidden="true">❄</span>
           <span class="icon-btn__label">Снег</span>
-        </button>
-        <button id="admin-celeb-btn" class="icon-btn" type="button" aria-pressed="false" aria-label="Включить новогоднюю анимацию у всех" title="Админ: включить анимацию у всех" hidden>
-          <span aria-hidden="true">🎉</span>
-          <span class="icon-btn__label">Анимация</span>
         </button>
       </div>
     </div>
@@ -417,23 +413,11 @@
     </div>
   </footer>
 
-  <!-- Админ-панель: видна только с IP админа -->
-  <div id="admin-banner" class="admin-banner" hidden></div>
-  <div id="admin-panel" class="admin-panel" hidden role="dialog" aria-label="Админ-панель">
-    <div class="admin-panel__head">
-      <strong>Админка</strong>
-      <button id="admin-panel-close" class="btn btn--ghost btn--small" type="button">Закрыть</button>
-    </div>
-    <p id="admin-panel-status" class="admin-panel__status"></p>
-    <button id="admin-panel-toggle" class="btn btn--primary btn--small" type="button">Включить анимацию у всех</button>
-    <button id="admin-panel-fireworks" class="btn btn--ghost btn--small" type="button">🎆 Салют у всех</button>
-    <button id="admin-panel-snow" class="btn btn--ghost btn--small" type="button">❄ Снег вкл / выкл у всех</button>
-    <button id="admin-panel-music" class="btn btn--ghost btn--small" type="button">⏸ Остановить музыку у всех</button>
-    <label class="admin-panel__label" for="admin-panel-banner-input">Надпись на сайте</label>
-    <input id="admin-panel-banner-input" class="admin-panel__input" type="text" placeholder="С Новым годом!" maxlength="120" />
-    <div class="admin-panel__row">
-      <button id="admin-panel-banner-btn" class="btn btn--ghost btn--small" type="button">Показать надпись</button>
-      <button id="admin-panel-banner-off" class="btn btn--ghost btn--small" type="button">Скрыть надпись</button>
+  <!-- Бан: экран для забаненных посетителей -->
+  <div id="ban-overlay" class="ban-overlay" hidden>
+    <div class="ban-overlay__box">
+      <h2>Доступ закрыт</h2>
+      <p>Ты забанен на этом сайте. Напиши админу, если это ошибка.</p>
     </div>
   </div>
 
@@ -463,6 +447,7 @@
       <h1 id="celeb-title" class="celeb__title">С Новым годом!</h1>
       <p class="celeb__text">Салюты, гирлянды и куранты — всё для вас, девочки. Пусть год будет крутым! 🎄</p>
       <div class="celeb__actions">
+        <audio id="celeb-audio" preload="auto" playsinline src="music/kuranty.mp3"></audio>
         <button id="celeb-sound-btn" class="btn btn--primary celeb__sound" type="button">🔔 Включить куранты</button>
         <button id="celeb-close-btn" class="btn btn--ghost celeb__close" type="button">Закрыть</button>
       </div>
@@ -478,6 +463,6 @@
     <button id="music-bar-next" class="music-bar__next" type="button" aria-label="Следующий трек">⏭</button>
   </div>
 
-  <script src="app.js?v=31"></script>
+  <script src="app.js?v=33"></script>
 </body>
 </html>
