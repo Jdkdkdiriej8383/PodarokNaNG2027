@@ -1115,7 +1115,7 @@ const Celeb = (() => {
   const STRIKE_TIMES = [21.1, 24.9, 28.3, 31.7, 35.1, 38.5, 41.9, 45.2, 48.5, 51.8, 55.1, 58.5];
   let flagOn = false, lastFlagVersion = 0, adminClosedOnce = false, rafId = null, fireworks = [], spawnTimer = null;
   let visitorId = "", myIp = "", isBlocked = false, banOverlayEl = null, lastVisitSent = 0;
-  let audioCtx = null, chimeTimer = null, chimeCount = 0, soundOn = false, chimeWanted = false;
+  let audioCtx = null, chimeTimer = null, chimeCount = 0, soundOn = false, chimeWanted = false, soundCdUntil = 0, soundCdTimer = null, silentUnlocking = false, silentUnlocked = false;
 
   function isAutoCelebDay() {
     const now = new Date();
@@ -1258,8 +1258,8 @@ const Celeb = (() => {
     if (!chimeAudio) {
       chimeAudio = document.getElementById("celeb-audio") || new Audio("music/kuranty.mp3");
       chimeAudio.preload = "auto";
-      chimeAudio.addEventListener("playing", () => { soundOn = true; updateSoundBtn(); });
-      chimeAudio.addEventListener("pause", () => { soundOn = false; updateSoundBtn(); });
+      chimeAudio.addEventListener("playing", () => { if (!silentUnlocking) { soundOn = true; updateSoundBtn(); } });
+      chimeAudio.addEventListener("pause", () => { if (!silentUnlocking) { soundOn = false; updateSoundBtn(); } });
       chimeAudio.addEventListener("ended", () => { soundOn = false; updateSoundBtn(); });
       chimeAudio.addEventListener("error", () => { soundOn = false; updateSoundBtn(); });
     }
@@ -1267,6 +1267,7 @@ const Celeb = (() => {
   }
   function playChimes() {
     const a = ensureChimeAudio();
+    try { a.volume = 1; } catch (_) {}
     try { a.currentTime = 0; } catch (_) {}
     let p;
     try { p = a.play(); } catch (_) { p = null; }
@@ -1274,9 +1275,7 @@ const Celeb = (() => {
       p.catch(() => {
         soundOn = false;
         updateSoundBtn();
-        if (noteEl && showing && !noteEl.textContent.includes("Нажми")) {
-          noteEl.textContent = "Нажми кнопку «Включить куранты» — телефон без нажатия звук не играет.";
-        }
+        if (noteEl && showing) noteEl.textContent = "Куранты не заиграли сами. Нажми кнопку «Включить куранты».";
       });
     }
   }
@@ -1285,25 +1284,45 @@ const Celeb = (() => {
   }
   function updateSoundBtn() {
     if (!soundBtn) return;
-    soundBtn.textContent = soundOn ? "🔔 Куранты играют — нажми ещё раз сначала" : "🔔 Включить куранты";
+    const left = Math.max(0, Math.ceil((soundCdUntil - Date.now()) / 1000));
+    if (left > 0) {
+      soundBtn.disabled = true;
+      soundBtn.textContent = "🔔 Куранты играют (" + left + " сек)";
+      if (!soundCdTimer) {
+        soundCdTimer = setInterval(() => {
+          if (Date.now() >= soundCdUntil) {
+            clearInterval(soundCdTimer); soundCdTimer = null;
+            soundCdUntil = 0;
+          }
+          updateSoundBtn();
+        }, 500);
+      }
+      return;
+    }
     soundBtn.disabled = false;
-  }
-  function unlockChimeAudio() {
-    if (showing && chimeWanted && !soundOn) { startSoundFromGesture(); return; }
-    const a = ensureChimeAudio();
-    const oldVol = a.volume;
-    try { a.volume = 0; } catch (_) {}
-    let p;
-    try { p = a.play(); } catch (_) { p = null; }
-    const restore = () => { try { a.pause(); a.currentTime = 0; a.volume = oldVol; } catch (_) {} };
-    if (p && p.then) p.then(restore).catch(restore); else restore();
+    soundBtn.textContent = "🔔 Включить куранты";
   }
   function startSoundFromGesture() {
+    if (Date.now() < soundCdUntil) return;
+    soundCdUntil = Date.now() + 60000;
+    updateSoundBtn();
     phase = "clock";
     lastStrikeIdx = 0;
     showStartMs = Date.now();
     if (overlay) overlay.dataset.phase = "clock";
     playChimes();
+  }
+  function unlockChimeAudio() {
+    if (silentUnlocked) return;
+    const a = ensureChimeAudio();
+    silentUnlocking = true;
+    const oldVol = a.volume;
+    try { a.volume = 0; } catch (_) {}
+    let p;
+    try { p = a.play(); } catch (_) { p = null; }
+    const ok = () => { silentUnlocked = true; silentUnlocking = false; try { a.pause(); a.currentTime = 0; a.volume = oldVol; } catch (_) {} if (showing && chimeWanted && !soundOn && Date.now() >= soundCdUntil) startSoundFromGesture(); };
+    const fail = () => { silentUnlocking = false; try { a.volume = oldVol; } catch (_) {} };
+    if (p && p.then) p.then(ok).catch(fail); else if (!chimeAudio.paused) ok(); else fail();
   }
 
   /* --- Показ --- */
