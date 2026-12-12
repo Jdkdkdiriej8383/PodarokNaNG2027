@@ -20,7 +20,7 @@
       rel="stylesheet"
     />
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- Snow & confetti canvas -->
@@ -264,8 +264,9 @@
           <span class="section-eyebrow">Каждой — своя</span>
           <h2 class="section-title">Комната каждой</h2>
           <p class="section-subtitle">
-            У каждой девочки свой раздел: пожелание и подарок. Где подарок уже готов —
-            сразу ссылка. Где ещё нет — кнопка закрыта.
+            У каждой девочки свой раздел: пожелание, письмо, эксклюзив и подарок.
+            Где подарок уже готов — сразу ссылка. Где ещё нет — кнопка ведёт
+            на страницу «Запрещено: доступ только с 16».
           </p>
         </div>
 
@@ -333,6 +334,14 @@
           <h1 id="girl-name" class="girl-page__title"></h1>
           <p id="girl-lead" class="girl-page__lead"></p>
           <div id="girl-letter" class="girl-page__letter"></div>
+          <div class="girl-page__block">
+            <span class="girl-page__label">Эксклюзив раздела</span>
+            <div id="girl-perks" class="perk-grid"></div>
+          </div>
+          <div class="girl-page__block">
+            <span class="girl-page__label">Секретный код</span>
+            <div id="girl-secret" class="secret-box"></div>
+          </div>
           <div id="girl-gift" class="girl-page__gift"></div>
           <nav id="girl-nav" class="girl-page__nav" aria-label="Другие разделы"></nav>
         </article>
@@ -343,19 +352,19 @@
 
   <footer class="footer footer--marquee" aria-label="Подпись разработчика">
     <div class="marquee">
-      <div class="marquee__track">
-        <span class="marquee__item">С любовью LastCode. Разработчик Jdkdkdiriej8383.</span>
-        <span class="marquee__sep" aria-hidden="true">✦</span>
-        <span class="marquee__item">С Новым годом, девочки.</span>
-        <span class="marquee__sep" aria-hidden="true">✦</span>
-        <span class="marquee__item">С любовью LastCode. Разработчик Jdkdkdiriej8383.</span>
-        <span class="marquee__sep" aria-hidden="true">✦</span>
-        <span class="marquee__item">С Новым годом, девочки.</span>
-        <span class="marquee__sep" aria-hidden="true">✦</span>
+      <div class="marquee__track" id="marquee-track">
+        <span class="marquee__group">
+          <span class="marquee__item">С любовью LastCode. Разработчик Jdkdkdiriej8383.</span>
+          <span class="marquee__sep" aria-hidden="true">✦</span>
+          <span class="marquee__item">С Новым годом, девочки. Пусть всё получится.</span>
+          <span class="marquee__sep" aria-hidden="true">✦</span>
+          <span class="marquee__item">Один общий раздел и четыре личных.</span>
+          <span class="marquee__sep" aria-hidden="true">✦</span>
+        </span>
       </div>
     </div>
   </footer>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

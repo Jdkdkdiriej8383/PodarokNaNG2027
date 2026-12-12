@@ -8,7 +8,8 @@ const GIFT_CONFIG = {
     "С Новым годом, девочки! Пусть следующий год будет добрым к вам: меньше лишних переживаний, больше классных моментов и людей, с которыми легко. Спасибо, что вы есть.",
   // Личный раздел для каждой. Порядок здесь = порядок карточек на сайте.
   // gift.ready: true — подарок уже подарен, есть ссылка.
-  // gift.ready: false — вместо ссылки кнопка «Пока недоступно».
+  // gift.ready: false — кнопка ведёт на страницу age.html («Запрещено, доступ с 16»).
+  // perks — эксклюзив раздела, secret — загадка с кодом.
   girls: [
     {
       slug: "dasha",
@@ -19,8 +20,35 @@ const GIFT_CONFIG = {
         "Пусть год будет щедрым на поездки и неожиданные встречи. И чтобы на каждое «а что если» жизнь отвечала «а почему бы и нет».",
       letter: [
         "Даша, с Новым годом! Ты из тех, кто всегда придумает, куда поехать, даже если до этого никто не собирался. Пусть в 2027-м таких «а давай» будет больше.",
-        "Этот раздел — только твой. Ниже пожелание и ссылка на подарок, который уже открыт.",
+        "Этот раздел — только твой: письмо, эксклюзив с прошлого сайта и секретный код внизу.",
       ],
+      perks: [
+        {
+          icon: "🧧",
+          title: "Код 67",
+          text: "С прошлого сайта: 67 — не просто число, а твой личный код солидности. Он всё ещё работает.",
+        },
+        {
+          icon: "🐱",
+          title: "Букет из Hello Kitty",
+          text: "Плюшевые котята из того подарка не завянут, в отличие от обычных цветов.",
+        },
+        {
+          icon: "🎧",
+          title: "Плейлист на 254 трека",
+          text: "На том сайте играла «Вселенная бесконечна?» Noize MC. Плейлист живёт отдельно и никуда не делся.",
+        },
+        {
+          icon: "🕊",
+          title: "1000+ журавликов",
+          text: "Тысяча сложенных журавликов — рекорд, который не побить за один вечер.",
+        },
+      ],
+      secret: {
+        hint: "Подсказка: два числа. Это твой код с прошлого сайта. Он же — уровень солидности.",
+        code: "67",
+        text: "Код 67 активирован. Уровень солидности +1000. В 2027-м можно всё.",
+      },
       gift: {
         ready: true,
         title: "Твой прошлый подарок",
@@ -38,6 +66,33 @@ const GIFT_CONFIG = {
         "Кира, с Новым годом! Ты делаешь то, о чём другие только говорят, что это страшно. Пусть в новом году таких моментов будет больше.",
         "Пожелание простое: не откладывай то, что давно хочется попробовать. Остальное получится.",
       ],
+      perks: [
+        {
+          icon: "⚡",
+          title: "Проверка на смелость",
+          text: "Один раз в год можно согласиться на то, на что обычно не соглашаешься. Считай, что этот раз — сейчас.",
+        },
+        {
+          icon: "🎟",
+          title: "Билет без даты",
+          text: "Он лежит в этом разделе. Куда — решишь сама, когда захочешь.",
+        },
+        {
+          icon: "🌙",
+          title: "Ночной список",
+          text: "Запиши три вещи, которые давно хочешь попробовать. Через год сверь — половина уже случится.",
+        },
+        {
+          icon: "🔒",
+          title: "Глава 4",
+          text: "Закрыта до 1 января. Откроется здесь же, на этой странице.",
+        },
+      ],
+      secret: {
+        hint: "Подсказка: год, в который мы входим. Четыре цифры.",
+        code: "2027",
+        text: "Смелость подтверждена. Дальше без тормозов.",
+      },
       gift: {
         ready: false,
         title: "Новогодний подарок",
@@ -53,8 +108,35 @@ const GIFT_CONFIG = {
         "Пусть учёба и дела идут спокойно, а выходные будут по-настоящему твоими. Больше любимой музыки в наушниках и меньше поводов для лишних переживаний.",
       letter: [
         "Вика, с Новым годом! Пусть дела идут ровно, а выходные будут твоими, без «надо» и «срочно».",
-        "Ниже — подарок, который ты уже получила раньше. Открывай, если захочется вспомнить.",
+        "Ниже — эксклюзив с твоего прошлого сайта и сам подарок. Открывай, если захочется вспомнить.",
       ],
+      perks: [
+        {
+          icon: "🏆",
+          title: "Имя = победа",
+          text: "Вика значит «победа». Это было на твоём сайте и остаётся правдой.",
+        },
+        {
+          icon: "🎂",
+          title: "Свечи можно задуть ещё раз",
+          text: "На том сайте было пять свечей. Ничего не мешает загадать ещё одно желание.",
+        },
+        {
+          icon: "🎨",
+          title: "Профиль в твоём стиле",
+          text: "Пудровый цвет, минимализм, инди в наушниках — так ты ответила в анкете. Здесь то же настроение.",
+        },
+        {
+          icon: "❄",
+          title: "16 — отличный старт",
+          text: "Возраст, когда уже есть свой стиль и планы. Так и было написано на твоём сайте.",
+        },
+      ],
+      secret: {
+        hint: "Подсказка: сколько тебе было на прошлом сайте. Две цифры.",
+        code: "16",
+        text: "16 подтверждено. Год будет твой.",
+      },
       gift: {
         ready: true,
         title: "Твой прошлый подарок",
@@ -70,8 +152,35 @@ const GIFT_CONFIG = {
         "Пусть рядом всегда будут те, с кем тепло и смешно. Чтобы даже обычный вторник превращался в маленький праздник.",
       letter: [
         "Софа, с Новым годом! Пусть рядом будут люди, с которыми легко и смешно, а на душе будет спокойно.",
-        "Подарок для тебя я ещё доделываю. Как только всё будет готово, здесь появится кнопка. Пока она закрыта.",
+        "Подарок для тебя я ещё доделываю. Кнопка внизу пока ведёт на страницу с ограничением — так и задумано.",
       ],
+      perks: [
+        {
+          icon: "☎",
+          title: "Тёплый звонок",
+          text: "Есть человек, которому ты давно не звонила. В 2027-м это займёт две минуты и поднимет настроение обоим.",
+        },
+        {
+          icon: "🧣",
+          title: "Плед и сериал",
+          text: "Один вечер в неделю без дел и без телефона. Серьёзное обещание, но выполнимое.",
+        },
+        {
+          icon: "🍫",
+          title: "Маленькие радости",
+          text: "Праздник — это не только 31 декабря. Иногда это шоколадка в кармане куртки.",
+        },
+        {
+          icon: "🔒",
+          title: "Что внутри",
+          text: "Пока закрыто. Откроется здесь же, когда подарок будет готов.",
+        },
+      ],
+      secret: {
+        hint: "Подсказка: первое января. Две цифры.",
+        code: "01",
+        text: "Тепло включено. Плед уже тёплый.",
+      },
       gift: {
         ready: false,
         title: "Новогодний подарок",
@@ -490,12 +599,17 @@ function initHubCards() {
         ${
           ready
             ? `<a class="btn btn--ghost btn--small" href="${girl.gift.url}" target="_blank" rel="noopener">Открыть подарок ↗</a>`
-            : `<span class="btn btn--ghost btn--small btn--locked" aria-disabled="true">🔒 Пока недоступно</span>`
+            : `<a class="btn btn--small btn--age" href="${agePageUrl(girl)}">16+ · Вход только с 16</a>`
         }
       </div>
     `;
     grid.appendChild(card);
   });
+}
+
+/* Адрес страницы-заглушки для ещё не готовых подарков */
+function agePageUrl(girl) {
+  return `age.html?g=${encodeURIComponent(girl.slug)}`;
 }
 
 /* ---------- Содержимое личного раздела ---------- */
@@ -528,15 +642,17 @@ function renderGirlPage(girl) {
       <p class="girl-page__gift-note">${
         ready
           ? "Сайт откроется в новой вкладке."
-          : "Пока недоступно. Кнопка откроется, когда подарок будет готов."
+          : "Страница закрыта: доступ только с 16. Кнопка ведёт на страницу ограничения."
       }</p>
       ${
         ready
           ? `<a class="btn btn--primary" href="${girl.gift.url}" target="_blank" rel="noopener">Открыть подарок ↗</a>`
-          : `<span class="btn btn--ghost btn--locked" aria-disabled="true">🔒 Пока недоступно</span>`
+          : `<a class="btn btn--age" href="${agePageUrl(girl)}">🔞 Запрещено · доступ с 16</a>`
       }
     `;
   }
+
+  renderGirlExtras(girl);
 
   const navEl = document.getElementById("girl-nav");
   if (navEl) {
@@ -556,6 +672,114 @@ function renderGirlPage(girl) {
     back.textContent = "← Общий раздел";
     navEl.appendChild(back);
   }
+}
+
+/* ---------- Эксклюзив и секретный код личного раздела ---------- */
+function renderGirlExtras(girl) {
+  const perksEl = document.getElementById("girl-perks");
+  if (perksEl) {
+    perksEl.textContent = "";
+    (girl.perks || []).forEach((perk) => {
+      const card = document.createElement("div");
+      card.className = "perk";
+      card.innerHTML = `
+        <span class="perk__icon" aria-hidden="true">${perk.icon}</span>
+        <div>
+          <p class="perk__title">${perk.title}</p>
+          <p class="perk__text">${perk.text}</p>
+        </div>
+      `;
+      perksEl.appendChild(card);
+    });
+  }
+
+  const secretEl = document.getElementById("girl-secret");
+  const secret = girl.secret;
+  if (!secretEl || !secret) return;
+
+  secretEl.innerHTML = `
+    <p class="secret-box__hint">${secret.hint}</p>
+    <div class="secret-box__row">
+      <input id="secret-input" class="secret-box__input" type="text" maxlength="12"
+        autocomplete="off" placeholder="Введи код" aria-label="Секретный код" />
+      <button id="secret-btn" class="btn btn--primary btn--small" type="button">Проверить</button>
+    </div>
+    <p id="secret-result" class="secret-box__result" aria-live="polite"></p>
+  `;
+
+  const input = document.getElementById("secret-input");
+  const button = document.getElementById("secret-btn");
+  const result = document.getElementById("secret-result");
+  if (!input || !button || !result) return;
+
+  function check() {
+    const value = input.value.trim().toLowerCase();
+    if (!value) return;
+    if (value === String(secret.code).toLowerCase()) {
+      result.classList.remove("is-error");
+      result.textContent = secret.text;
+      input.disabled = true;
+      button.disabled = true;
+      SoundFX.celebrate();
+      FX.burstFrom(secretEl, 60);
+    } else {
+      result.classList.add("is-error");
+      result.textContent = "Не тот код. Подсказка рядом.";
+      SoundFX.pop();
+    }
+  }
+
+  button.addEventListener("click", check);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      check();
+    }
+  });
+}
+
+/* ---------- Бесконечная бегущая строка в подвале ---------- */
+function initMarquee() {
+  const track = document.getElementById("marquee-track");
+  if (!track) return;
+  const source = track.querySelector(".marquee__group");
+  if (!source) return;
+  const base = source.innerHTML;
+
+  function build() {
+    // 1. Один блок — чтобы измерить его ширину.
+    track.style.animation = "none";
+    track.innerHTML = `<span class="marquee__group">${base}</span>`;
+    const unit = track.firstElementChild.getBoundingClientRect().width;
+    if (!unit) return;
+
+    // 2. Столько копий, чтобы блок был шире экрана.
+    const copies = Math.max(1, Math.ceil((window.innerWidth * 1.1) / unit));
+    const half = `<span class="marquee__group">${base.repeat(copies)}</span>`;
+
+    // 3. Две одинаковые половины — сдвиг на 50% даёт бесконечный цикл.
+    track.innerHTML = half + `<span class="marquee__group" aria-hidden="true">${base.repeat(copies)}</span>`;
+    const halfWidth = track.getBoundingClientRect().width / 2;
+    const seconds = Math.max(16, Math.round(halfWidth / 55));
+
+    track.style.animation = "none";
+    void track.offsetWidth;
+    track.style.animation = "";
+    track.style.animationDuration = `${seconds}s`;
+  }
+
+  build();
+
+  // Шрифты грузятся позже скрипта — пересчитать после загрузки.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => build()).catch(() => {});
+  }
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(build, 240);
+  });
 }
 
 /* ---------- Переключение между общим и личными разделами ---------- */
@@ -694,6 +918,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTree();
   initHubCards();
   initPredictions();
+  initMarquee();
   initRouter();
 
   // 4. Финальный салют

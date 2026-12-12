@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Запрещено · доступ только с 16</title>
+  <meta name="description" content="Страница ограничения: доступ к разделу открыт только с 16 лет." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#06100f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
+  />
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body class="age-body">
+  <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
+
+  <main class="age-card">
+    <div class="age-card__stamp" aria-hidden="true">16+</div>
+    <span class="age-card__eyebrow">Ограничение доступа</span>
+    <h1 class="age-card__title">Запрещено</h1>
+    <p class="age-card__lead">
+      Доступ к этому разделу открыт <strong>только с 16 лет</strong>.
+    </p>
+    <p id="age-note" class="age-card__note">
+      Раздел закрыт до 1 января: подарок ещё не готов.
+    </p>
+    <div class="age-card__actions">
+      <button id="age-confirm" class="btn btn--ghost" type="button">Мне уже есть 16</button>
+      <a class="btn btn--primary" href="index.html">← Назад на сайт</a>
+    </div>
+    <p id="age-result" class="age-card__result" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (function () {
+      var names = { dasha: "Даша", kira: "Кира", vika: "Вика", sofa: "Софа" };
+      var slug = new URLSearchParams(window.location.search).get("g");
+      var name = names[slug] || null;
+      var note = document.getElementById("age-note");
+      var result = document.getElementById("age-result");
+      var button = document.getElementById("age-confirm");
+
+      if (name && note) {
+        note.textContent =
+          "Раздел «" + name + "» закрыт до 1 января: подарок ещё не готов.";
+      }
+      if (name) {
+        document.title = "Запрещено · доступ только с 16 — " + name;
+      }
+
+      button.addEventListener("click", function () {
+        result.textContent = name
+          ? "Возраст принят. Но подарок для " + name + " ещё дозревает — вернись 1 января."
+          : "Возраст принят. Но подарки ещё дозревают — вернись 1 января.";
+        button.disabled = true;
+        button.style.opacity = "0.6";
+      });
+    })();
+  </script>
+</body>
+</html>
