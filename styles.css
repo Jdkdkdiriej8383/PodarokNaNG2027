@@ -775,6 +775,13 @@ body.is-locked {
   color: #fff6ec;
 }
 
+.hub-card__birthday {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffb3d9;
+}
+
 .hub-card__text {
   margin: 0;
   font-size: 14px;
@@ -873,6 +880,13 @@ body.is-locked {
   font-weight: 600;
   line-height: 1.05;
   color: #fff8f0;
+}
+
+.girl-page__birthday {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffb3d9;
 }
 
 .girl-page__lead {
