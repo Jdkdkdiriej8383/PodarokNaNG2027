@@ -430,7 +430,10 @@ function initCountdown() {
 
   function showNewYear() {
     if (countdownEl) countdownEl.hidden = true;
-    if (captionEl) captionEl.textContent = "С НОВЫМ 2027 ГОДОМ!";
+    if (captionEl) {
+      captionEl.textContent = "С НОВЫМ 2027 ГОДОМ!";
+      captionEl.classList.add("is-newyear");
+    }
   }
 
   function tick() {
