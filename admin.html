@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Админка · Новый год 2027 · v38</title>
+  <title>Админка · Новый год 2027 · v40</title>
   <meta name="theme-color" content="#071a18" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -45,7 +45,7 @@
   </style>
 </head>
 <body>
-  <h1>🎉 Админка v38</h1>
+  <h1>🎉 Админка v40</h1>
   <p class="sub">Сайт «С Новым годом, девочки»</p>
   <div id="status" class="status">Загрузка…</div>
   <div id="msg" class="msg"></div>
@@ -211,7 +211,7 @@
     var cdLeft = Math.max(0, Math.ceil((animCdUntil - Date.now()) / 1000));
     if (cdLeft > 0) {
       toggleBtn.disabled = true;
-      toggleBtn.textContent = "Анимация " + (state.on ? "включена" : "выключена") + " (" + cdLeft + " сек)";
+      toggleBtn.textContent = "Анимацию включили (" + cdLeft + " сек)";
       if (!animCdTimer) {
         animCdTimer = setInterval(function () {
           if (Date.now() >= animCdUntil) { clearInterval(animCdTimer); animCdTimer = null; animCdUntil = 0; }
@@ -220,7 +220,7 @@
       }
     } else {
       toggleBtn.disabled = false;
-      toggleBtn.textContent = state.on ? "Выключить анимацию у всех" : "Включить анимацию у всех";
+      toggleBtn.textContent = "Включить анимацию у всех";
     }
     var inp = document.getElementById("banner-input");
     if (inp && document.activeElement !== inp) inp.value = state.banner || "";
@@ -246,10 +246,8 @@
     animCdUntil = Date.now() + 60000;
     if (state) render();
     run(async function () {
-      var fresh = await readState();
-      var next = !fresh.on;
-      return writeState({ on: next, cmd: "" });
-    }, "Сделал.");
+      return writeState({ on: true, cmd: "" });
+    }, "Анимация включена у всех. Выключить её кнопкой нельзя.");
   });
 
   document.getElementById("btn-fireworks").addEventListener("click", function () {
