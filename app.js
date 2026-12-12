@@ -607,7 +607,6 @@ function renderGirlPage(girl) {
   }
 
   renderGirlExtras(girl);
-  DashaPlayer.stop();
   const dBlock = document.getElementById("girl-player-block");
   if (dBlock) {
     const isDasha = girl.slug === "dasha";
@@ -765,7 +764,6 @@ function initRouter() {
       hub.hidden = true;
       document.title = `${girl.name} — с Новым годом ✨`;
     } else {
-      DashaPlayer.stop();
       girlView.hidden = true;
       hub.hidden = false;
       document.title = baseTitle;
@@ -842,6 +840,34 @@ const PLAYER_TRACKS = [
   { artist: "Kevin MacLeod", title: "Winter Reflections", src: "music/Winter%20Reflections.mp3", note: "Зимнее настроение без слов." },
 ];
 
+/* ---------- Плавающая панель управления музыкой ---------- */
+const MusicBar = (() => {
+  let bar = null, toggleBtn = null, nextBtn = null, textEl = null, active = null;
+  const controllers = {};
+  function refresh() {
+    const ctrl = controllers[active];
+    if (!bar || !ctrl) { if (bar) bar.hidden = true; return; }
+    const cur = ctrl.current();
+    if (textEl) textEl.textContent = cur.artist + " — " + cur.title;
+    if (toggleBtn) toggleBtn.textContent = ctrl.isPlaying() ? "⏸" : "▶";
+    bar.hidden = false;
+  }
+  return {
+    init() {
+      bar = document.getElementById("music-bar");
+      toggleBtn = document.getElementById("music-bar-toggle");
+      nextBtn = document.getElementById("music-bar-next");
+      textEl = document.getElementById("music-bar-text");
+      if (!bar || !toggleBtn || !nextBtn) return;
+      toggleBtn.addEventListener("click", () => { const c = controllers[active]; if (c) c.toggle(); });
+      nextBtn.addEventListener("click", () => { const c = controllers[active]; if (c) c.next(); });
+    },
+    register(name, ctrl) { controllers[name] = ctrl; },
+    show(name) { active = name; refresh(); },
+    refresh,
+  };
+})();
+
 function initPlayer() {
   const listEl = document.getElementById("playlist-list");
   const audio = document.getElementById("player-audio");
@@ -866,6 +892,12 @@ function initPlayer() {
     return m + ":" + String(s).padStart(2, "0");
   }
 
+  function playTrack() {
+    DashaPlayer.stop();
+    MusicBar.show("winter");
+    return audio.play().then(() => MusicBar.refresh()).catch(() => { MusicBar.refresh(); });
+  }
+
   function renderList() {
     listEl.innerHTML = "";
     PLAYER_TRACKS.forEach((track, i) => {
@@ -885,8 +917,8 @@ function initPlayer() {
       btn.addEventListener("click", () => {
         const i = Number(btn.dataset.index);
         if (i === index && !audio.paused) { audio.pause(); }
-        else if (i === index) { audio.play().catch(() => {}); }
-        else { load(i); audio.play().catch(() => {}); }
+        else if (i === index) { playTrack(); }
+        else { load(i); playTrack(); }
       });
     });
   }
@@ -908,15 +940,16 @@ function initPlayer() {
     playBtn.textContent = audio.paused ? "▶" : "⏸";
     statusEl.textContent = audio.paused ? "Пауза" : "Играет";
     renderList();
+    MusicBar.refresh();
   }
 
   playBtn.addEventListener("click", () => {
-    if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+    if (audio.paused) playTrack(); else audio.pause();
   });
-  prevBtn.addEventListener("click", () => { load(index - 1); audio.play().catch(() => {}); });
-  nextBtn.addEventListener("click", () => { load(index + 1); audio.play().catch(() => {}); });
+  prevBtn.addEventListener("click", () => { load(index - 1); playTrack(); });
+  nextBtn.addEventListener("click", () => { load(index + 1); playTrack(); });
 
-  audio.addEventListener("ended", () => { load(index + 1); audio.play().catch(() => {}); });
+  audio.addEventListener("ended", () => { load(index + 1); playTrack(); });
   audio.addEventListener("play", syncPlayBtn);
   audio.addEventListener("pause", syncPlayBtn);
   audio.addEventListener("loadedmetadata", () => { totEl.textContent = fmt(audio.duration); });
@@ -933,6 +966,12 @@ function initPlayer() {
   progress.addEventListener("change", () => { seeking = false; });
 
   load(0);
+  MusicBar.register("winter", {
+    isPlaying: () => !audio.paused,
+    toggle: () => { if (audio.paused) playTrack(); else audio.pause(); },
+    next: () => { load(index + 1); playTrack(); },
+    current: () => PLAYER_TRACKS[index],
+  });
 }
 
 /* ---------- Плеер Даши (её 16 треков со старого сайта) ---------- */
@@ -977,7 +1016,10 @@ const DashaPlayer = (() => {
     renderList();
   }
   function play() {
-    audio.play().then(() => { if (statusEl) statusEl.textContent = "Играет: " + DASHA_TRACKS[index].title; if (playBtn) playBtn.textContent = "⏸ " + DASHA_TRACKS[index].title; }).catch(() => { if (statusEl) statusEl.textContent = "Браузер не дал автозапуск без клика. Нажми ▶ выше — песня включится."; });
+    const winterAudio = document.getElementById("player-audio");
+    if (winterAudio && !winterAudio.paused) winterAudio.pause();
+    MusicBar.show("dasha");
+    audio.play().then(() => { if (statusEl) statusEl.textContent = "Играет: " + DASHA_TRACKS[index].title; if (playBtn) playBtn.textContent = "⏸ " + DASHA_TRACKS[index].title; MusicBar.refresh(); }).catch(() => { if (statusEl) statusEl.textContent = "Браузер не дал автозапуск без клика. Нажми ▶ на панели внизу — песня включится."; MusicBar.refresh(); });
   }
   return {
     init() {
@@ -988,9 +1030,15 @@ const DashaPlayer = (() => {
       if (!audio || !listEl || !playBtn) return;
       playBtn.addEventListener("click", () => { if (!loaded) load(0); if (audio.paused) play(); else audio.pause(); });
       audio.addEventListener("ended", () => { load(index + 1); play(); });
-      audio.addEventListener("play", () => { if (playBtn) playBtn.textContent = "⏸ " + DASHA_TRACKS[index].title; renderList(); });
-      audio.addEventListener("pause", () => { if (playBtn) playBtn.textContent = "▶ " + DASHA_TRACKS[index].title; renderList(); });
+      audio.addEventListener("play", () => { if (playBtn) playBtn.textContent = "⏸ " + DASHA_TRACKS[index].title; renderList(); MusicBar.refresh(); });
+      audio.addEventListener("pause", () => { if (playBtn) playBtn.textContent = "▶ " + DASHA_TRACKS[index].title; renderList(); MusicBar.refresh(); });
       load(0);
+      MusicBar.register("dasha", {
+        isPlaying: () => !audio.paused,
+        toggle: () => { if (audio.paused) play(); else audio.pause(); },
+        next: () => { load(index + 1); play(); },
+        current: () => DASHA_TRACKS[index],
+      });
     },
     start() { if (!audio) return; if (!loaded) load(0); play(); },
     stop() { if (audio && !audio.paused) audio.pause(); },
@@ -1035,6 +1083,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTree();
   initHubCards();
   initPredictions();
+  MusicBar.init();
   initPlayer();
   DashaPlayer.init();
   initMarquee();

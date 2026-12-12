@@ -20,7 +20,7 @@
       rel="stylesheet"
     />
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <!-- Snow & confetti canvas -->
@@ -379,6 +379,7 @@
               <ol id="girl-playlist" class="girl-playlist"></ol>
             </div>
             <audio id="girl-audio" preload="none"></audio>
+            <p class="girl-player-hint">Музыка играет дальше, даже если уйдёшь в другой раздел. Остановить — кнопкой внизу экрана.</p>
           </div>
           <div class="girl-page__block">
             <span class="girl-page__label">Эксклюзив раздела</span>
@@ -411,6 +412,13 @@
     </div>
   </footer>
 
-  <script src="app.js?v=12"></script>
+  <!-- Плавающая панель управления музыкой (видна во всех разделах) -->
+  <div id="music-bar" class="music-bar" hidden>
+    <button id="music-bar-toggle" class="music-bar__toggle" type="button" aria-label="Пауза или играть">⏸</button>
+    <span id="music-bar-text" class="music-bar__text" aria-live="polite"></span>
+    <button id="music-bar-next" class="music-bar__next" type="button" aria-label="Следующий трек">⏭</button>
+  </div>
+
+  <script src="app.js?v=13"></script>
 </body>
 </html>

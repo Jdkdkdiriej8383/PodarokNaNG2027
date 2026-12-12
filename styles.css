@@ -1190,6 +1190,43 @@ body.is-locked {
 #girl-player-status { font-size: 13.5px; color: var(--ink-muted); }
 .girl-playlist .playlist__title { font-size: 18px; }
 .girl-playlist .playlist__num { font-size: 18px; }
+.girl-player-hint { font-size: 13px; color: var(--ink-muted); margin-top: 10px; }
+.music-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(8, 32, 28, 0.92);
+  border: 1px solid rgba(242, 199, 110, 0.4);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(10px);
+}
+.music-bar[hidden] { display: none !important; }
+.music-bar__toggle, .music-bar__next {
+  flex: none;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, #f7d894, var(--gold-deep));
+  color: #1a1206;
+  font-size: 17px;
+  cursor: pointer;
+}
+.music-bar__next { background: rgba(255,255,255,0.08); color: var(--ink); }
+.music-bar__text {
+  font-size: 13.5px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 /* ---------- Playlist ---------- */
 .playlist {
