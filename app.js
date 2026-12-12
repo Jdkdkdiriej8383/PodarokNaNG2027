@@ -1114,9 +1114,9 @@ const Celeb = (() => {
   /* --- Салюты на своём canvas поверх экрана --- */
   function resize() {
     if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    canvas.width = Math.min(window.innerWidth, 1100) * dpr;
+    canvas.height = Math.min(window.innerHeight, 1100) * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
@@ -1125,7 +1125,8 @@ const Celeb = (() => {
     const x = w * (0.12 + Math.random() * 0.76);
     const y = h * (0.15 + Math.random() * 0.45);
     const color = FIREWORKS_COLORS[Math.floor(Math.random() * FIREWORKS_COLORS.length)];
-    const count = 70 + Math.floor(Math.random() * 60);
+    const count = 26 + Math.floor(Math.random() * 14);
+    if (fireworks.length > 220) return;
     for (let i = 0; i < count; i += 1) {
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.12;
       const speed = 2.4 + Math.random() * 4.2;
@@ -1135,7 +1136,7 @@ const Celeb = (() => {
         vy: Math.sin(angle) * speed,
         life: 1,
         decay: 0.007 + Math.random() * 0.009,
-        size: 2 + Math.random() * 2.4,
+        size: 2.5 + Math.random() * 2,
         color: Math.random() > 0.22 ? color : FIREWORKS_COLORS[Math.floor(Math.random() * FIREWORKS_COLORS.length)],
       });
     }
@@ -1185,13 +1186,13 @@ const Celeb = (() => {
     const minuteEl = document.getElementById("celeb-minute-hand");
     const minuteAngle = 330 + progress * 30;
     const hourAngle = 357.5 + progress * 2.5;
-    if (minuteEl) minuteEl.setAttribute("transform", "rotate(" + minuteAngle.toFixed(2) + " 120 108)");
-    if (hourEl) hourEl.setAttribute("transform", "rotate(" + hourAngle.toFixed(2) + " 120 108)");
+    if (minuteEl) minuteEl.setAttribute("transform", "rotate(" + minuteAngle.toFixed(2) + " 200 200)");
+    if (hourEl) hourEl.setAttribute("transform", "rotate(" + hourAngle.toFixed(2) + " 200 200)");
   }
   function strikeMoment() {
     phase = "struck";
     if (overlay) overlay.dataset.phase = "struck";
-    launchCorks(26);
+    launchCorks(10);
     launch(); launch(); launch();
   }
   function syncSequence() {
@@ -1205,7 +1206,7 @@ const Celeb = (() => {
       let idx = 0;
       STRIKE_TIMES.forEach((t) => { if (pos >= t) idx += 1; });
       if (idx > lastStrikeIdx) {
-        if (lastStrikeIdx > 0) { launch(); launchCorks(5); }
+        if (lastStrikeIdx > 0) { launch(); launchCorks(2); }
         lastStrikeIdx = idx;
       }
     }
@@ -1223,14 +1224,11 @@ const Celeb = (() => {
       if (p.life <= 0) { fireworks.splice(i, 1); continue; }
       ctx.globalAlpha = Math.max(0, p.life);
       ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color;
-      ctx.shadowBlur = 12;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    ctx.shadowBlur = 0;
     drawCorks();
     rafId = requestAnimationFrame(drawFireworks);
   }
@@ -1307,7 +1305,7 @@ const Celeb = (() => {
     rafId = requestAnimationFrame(drawFireworks);
     setClockHands(0);
     if (spawnTimer) clearInterval(spawnTimer);
-    spawnTimer = setInterval(() => { if (phase === "struck") launch(); }, 1400);
+    spawnTimer = setInterval(() => { if (phase === "struck") launch(); }, 2800);
     if (soundBtn) soundBtn.hidden = source === "admin-preview-disabled";
     updateSoundBtn();
     if (noteEl) noteEl.textContent = source === "flag" ? "Анимацию включил админ для всех 🎉" : "";
