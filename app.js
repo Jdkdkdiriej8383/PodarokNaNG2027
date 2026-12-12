@@ -604,7 +604,6 @@ function initHubCards() {
         <span class="hub-card__tag">${girl.tag}</span>
       </div>
       <h3 class="hub-card__name">${girl.name}</h3>
-      ${girl.birthday ? `<p class="hub-card__birthday">🎂 День рождения: ${girl.birthday}</p>` : ""}
       <p class="hub-card__text">${girl.wish}</p>
       ${
         ready
@@ -640,11 +639,6 @@ function renderGirlPage(girl) {
   setText("girl-tag", girl.tag);
   setText("girl-name", girl.name);
   setText("girl-lead", girl.wish);
-  const birthdayEl = document.getElementById("girl-birthday");
-  if (birthdayEl) {
-    birthdayEl.hidden = !girl.birthday;
-    birthdayEl.textContent = girl.birthday ? `🎂 День рождения: ${girl.birthday}` : "";
-  }
 
   const letterEl = document.getElementById("girl-letter");
   if (letterEl) {

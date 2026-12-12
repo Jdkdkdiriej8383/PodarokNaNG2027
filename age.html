@@ -31,7 +31,7 @@
     </p>
     <ul class="age-card__list">
       <li><strong>Почему:</strong> подарок ещё не готов. Я его доделываю.</li>
-      <li><strong>Когда откроется:</strong> 1 января.</li>
+      <li id="age-when"><strong>Когда откроется:</strong> 1 января.</li>
       <li><strong>Кто может войти:</strong> только с 16 лет.</li>
     </ul>
     <p id="age-note" class="age-card__note">
@@ -50,14 +50,21 @@
   <script>
     (function () {
       var names = { dasha: "Даша", kira: "Кира", vika: "Вика", sofa: "Софа" };
+      var birthdays = { kira: "28 ноября", sofa: "2 июня" };
       var slug = new URLSearchParams(window.location.search).get("g");
       var name = names[slug] || null;
       var note = document.getElementById("age-note");
+      var whenEl = document.getElementById("age-when");
+      var birthday = birthdays[slug] || null;
       var result = document.getElementById("age-result");
       var button = document.getElementById("age-confirm");
 
       if (name) {
         document.title = "Сайт с подарком закрыт — " + name;
+        if (whenEl && birthday) {
+          whenEl.innerHTML =
+            "<strong>Когда откроется:</strong> сайт с подарком откроется в твой день рождения — " + birthday + ".";
+        }
         if (note) {
           note.textContent =
             name +
@@ -66,9 +73,12 @@
       }
 
       button.addEventListener("click", function () {
+        var whenText = birthday
+          ? "Сайт с подарком откроется в твой день рождения — " + birthday + "."
+          : "Сайт откроется 1 января.";
         result.textContent = name
-          ? "Возраст записан. Но подарок для " + name + " ещё доделывается — сайт откроется 1 января."
-          : "Возраст записан. Но подарки ещё доделываются — сайты откроются 1 января.";
+          ? "Возраст записан. Но подарок для " + name + " ещё доделывается. " + whenText
+          : "Возраст записан. Но подарки ещё доделываются. " + whenText;
         button.disabled = true;
         button.style.opacity = "0.6";
       });
