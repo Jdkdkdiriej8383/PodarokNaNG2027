@@ -1,0 +1,587 @@
+/**
+ * Настройка новогоднего сайта-подарка
+ * Меняй имена и пожелания здесь — всё остальное подхватится само.
+ */
+const GIFT_CONFIG = {
+  senderName: "Jdkdkdiriej8383",
+  closingMessage:
+    "С Новым годом, девочки! Пусть следующий год будет добрым к вам: меньше лишних переживаний, больше классных моментов и людей, с которыми легко. Спасибо, что вы есть.",
+  // Открытки для каждой. Добавляй и удаляй сколько нужно.
+  girls: [
+    {
+      name: "Даша",
+      emoji: "🎄",
+      tag: "Дорога",
+      wish:
+        "Пусть год будет щедрым на поездки и неожиданные встречи. И чтобы на каждое «а что если» жизнь отвечала «а почему бы и нет».",
+    },
+    {
+      name: "Кира",
+      emoji: "❄",
+      tag: "Смелость",
+      wish:
+        "Пусть в новом году хватит смелости на всё, что давно хотелось попробовать. И чтобы рядом были люди, которые говорят «давай» вместо «а может, не надо».",
+    },
+    {
+      name: "Вика",
+      emoji: "✨",
+      tag: "Лёгкость",
+      wish:
+        "Пусть учёба и дела идут спокойно, а выходные будут по-настоящему твоими. Больше любимой музыки в наушниках и меньше поводов для лишних переживаний.",
+    },
+    {
+      name: "Софа",
+      emoji: "🎁",
+      tag: "Тепло",
+      wish:
+        "Пусть рядом всегда будут те, с кем тепло и смешно. Чтобы даже обычный вторник превращался в маленький праздник.",
+    },
+  ],
+};
+
+const PREDICTIONS = [
+  {
+    suit: "✦",
+    label: "Карта №1",
+    tag: "Зимняя удача",
+    title: "Отложенная идея",
+    text: "Первая же идея, которую ты отложила «на потом», в январе окажется очень даже рабочей.",
+  },
+  {
+    suit: "❄",
+    label: "Карта №2",
+    tag: "Календарь",
+    title: "Быстрый январь",
+    text: "Месяц пролетит быстрее, чем ты успеешь дописать список желаний, но ничего важного не пропустишь.",
+  },
+  {
+    suit: "☽",
+    label: "Карта №3",
+    tag: "Люди",
+    title: "Тёплая встреча",
+    text: "Случайное сообщение или звонок от старого знакомого станет началом хороших перемен.",
+  },
+  {
+    suit: "⚡",
+    label: "Карта №4",
+    tag: "Решение",
+    title: "Смелый шаг",
+    text: "Одно решение, которое сейчас кажется большим, через месяц будет вспоминаться с улыбкой.",
+  },
+  {
+    suit: "★",
+    label: "Карта №5",
+    tag: "Знакомства",
+    title: "Новые люди",
+    text: "В новом году появится человек, с которым легко молчать и при этом смешно говорить.",
+  },
+  {
+    suit: "◆",
+    label: "Карта №6",
+    tag: "Сюрприз",
+    title: "Приятная мелочь",
+    text: "Что-то из давних сохранёнок наконец окажется у тебя в руках. И это будет очень в тему.",
+  },
+];
+
+/* ---------- Звук (Web Audio API, без внешних файлов) ---------- */
+const SoundFX = (() => {
+  let ctx = null;
+  let enabled = false;
+
+  function ensureCtx() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(freq, duration = 0.25, delay = 0, type = "sine", gainPeak = 0.07) {
+    if (!enabled) return;
+    ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  return {
+    isEnabled: () => enabled,
+    toggle() {
+      enabled = !enabled;
+      if (enabled) {
+        ensureCtx();
+        this.chime();
+      }
+      return enabled;
+    },
+    chime() {
+      playTone(523.25, 0.25, 0, "triangle");
+      playTone(659.25, 0.28, 0.08, "triangle");
+      playTone(783.99, 0.35, 0.16, "triangle");
+    },
+    pop() {
+      playTone(440, 0.12, 0, "sine", 0.05);
+    },
+    celebrate() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        playTone(freq, 0.36, idx * 0.09, "triangle", 0.07);
+      });
+    },
+  };
+})();
+
+/* ---------- Снег и конфетти на одном canvas ---------- */
+const FX = (() => {
+  const canvas = document.getElementById("fx-canvas");
+  const ctx = canvas.getContext("2d");
+  const confetti = [];
+  const flakes = [];
+  const colors = ["#f2c76e", "#7fe3cb", "#ff9f8f", "#9fd0ff", "#fff6ec", "#ffb3d9"];
+  let width = 0;
+  let height = 0;
+  let rafId = null;
+  let snowOn = true;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildFlakes();
+  }
+
+  function buildFlakes() {
+    flakes.length = 0;
+    const count = Math.min(110, Math.round(width / 14));
+    for (let i = 0; i < count; i += 1) {
+      flakes.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 0.9 + Math.random() * 2.2,
+        speed: 0.25 + Math.random() * 0.85,
+        drift: (Math.random() - 0.5) * 0.5,
+        alpha: 0.2 + Math.random() * 0.55,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  function ensureLoop() {
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  }
+
+  function drawSnow() {
+    ctx.fillStyle = "#ffffff";
+    flakes.forEach((f) => {
+      f.y += f.speed;
+      f.phase += 0.01;
+      f.x += Math.sin(f.phase) * f.drift;
+      if (f.y > height + 6) {
+        f.y = -6;
+        f.x = Math.random() * width;
+      }
+      if (f.x < -6) f.x = width + 6;
+      if (f.x > width + 6) f.x = -6;
+      ctx.globalAlpha = f.alpha;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function drawConfetti() {
+    for (let i = confetti.length - 1; i >= 0; i -= 1) {
+      const p = confetti[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.16;
+      p.vx *= 0.99;
+      p.rotation += p.vRot;
+      p.life -= p.decay;
+      if (p.life <= 0 || p.y > height + 40) {
+        confetti.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+      ctx.fillStyle = p.color;
+      if (p.shape === "rect") {
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, width, height);
+    if (snowOn) drawSnow();
+    drawConfetti();
+    if (snowOn || confetti.length > 0) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      rafId = null;
+    }
+  }
+
+  function burst(originX = width / 2, originY = height * 0.45, count = 90) {
+    for (let i = 0; i < count; i += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 3 + Math.random() * 8;
+      confetti.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3.5,
+        size: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.2,
+        life: 1,
+        decay: 0.008 + Math.random() * 0.008,
+        shape: Math.random() > 0.35 ? "rect" : "circle",
+      });
+    }
+    ensureLoop();
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  ensureLoop();
+
+  return {
+    burst,
+    toggleSnow() {
+      snowOn = !snowOn;
+      if (snowOn) {
+        ensureLoop();
+      } else {
+        ctx.clearRect(0, 0, width, height);
+      }
+      return snowOn;
+    },
+    burstFrom(el, count = 60) {
+      const rect = el.getBoundingClientRect();
+      burst(rect.left + rect.width / 2, rect.top + rect.height / 2, count);
+    },
+  };
+})();
+
+/* ---------- Мягкое появление при скролле ---------- */
+function initReveal() {
+  const items = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) {
+    items.forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.14 }
+  );
+  items.forEach((el) => observer.observe(el));
+}
+
+/* ---------- Отсчёт до Нового года ---------- */
+function initCountdown() {
+  const daysEl = document.getElementById("cd-days");
+  const hoursEl = document.getElementById("cd-hours");
+  const minutesEl = document.getElementById("cd-minutes");
+  const secondsEl = document.getElementById("cd-seconds");
+  const captionEl = document.getElementById("countdown-caption");
+  const now = new Date();
+  const target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+
+  let timer = null;
+
+  function pad(value) {
+    return String(value).padStart(2, "0");
+  }
+
+  function tick() {
+    const diff = target - new Date();
+    if (diff <= 0) {
+      daysEl.textContent = "00";
+      hoursEl.textContent = "00";
+      minutesEl.textContent = "00";
+      secondsEl.textContent = "00";
+      captionEl.textContent = "Новый год уже наступил!";
+      clearInterval(timer);
+      return;
+    }
+    const totalSeconds = Math.floor(diff / 1000);
+    daysEl.textContent = pad(Math.floor(totalSeconds / 86400));
+    hoursEl.textContent = pad(Math.floor((totalSeconds % 86400) / 3600));
+    minutesEl.textContent = pad(Math.floor((totalSeconds % 3600) / 60));
+    secondsEl.textContent = pad(totalSeconds % 60);
+  }
+
+  tick();
+  if (timer === null && new Date() < target) {
+    timer = setInterval(tick, 1000);
+  }
+}
+
+/* ---------- Ёлка с гирляндой ---------- */
+function initTree() {
+  const bulbs = Array.from(document.querySelectorAll(".bulb"));
+  const litCountEl = document.getElementById("lit-count");
+  const litTotalEl = document.getElementById("lit-total");
+  const lightAllBtn = document.getElementById("light-all-btn");
+  const lightsOffBtn = document.getElementById("lights-off-btn");
+  const message = document.getElementById("tree-message");
+  const stage = document.querySelector(".tree-stage");
+  const glow = document.getElementById("tree-glow");
+  const lit = bulbs.map(() => false);
+
+  litTotalEl.textContent = String(bulbs.length);
+
+  function updateUI(triggerCelebration = false) {
+    const onCount = lit.filter(Boolean).length;
+    litCountEl.textContent = String(onCount);
+    if (glow) {
+      glow.style.opacity = String(0.18 + (onCount / bulbs.length) * 0.82);
+    }
+
+    if (onCount === bulbs.length) {
+      lightAllBtn.classList.add("is-hidden");
+      lightsOffBtn.classList.remove("is-hidden");
+      message.classList.add("is-visible");
+      if (stage) stage.classList.add("is-complete");
+      if (triggerCelebration) {
+        FX.burstFrom(document.getElementById("newyear-tree"), 140);
+        SoundFX.celebrate();
+      }
+    } else {
+      lightAllBtn.classList.remove("is-hidden");
+      lightsOffBtn.classList.add("is-hidden");
+      message.classList.remove("is-visible");
+      if (stage) stage.classList.remove("is-complete");
+    }
+  }
+
+  function lightBulb(index) {
+    if (lit[index]) return;
+    lit[index] = true;
+    bulbs[index].classList.add("is-lit");
+    bulbs[index].setAttribute("aria-pressed", "true");
+    SoundFX.pop();
+    updateUI(lit.every(Boolean));
+  }
+
+  bulbs.forEach((bulb, index) => {
+    bulb.addEventListener("click", () => lightBulb(index));
+    bulb.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        lightBulb(index);
+      }
+    });
+  });
+
+  lightAllBtn.addEventListener("click", () => {
+    bulbs.forEach((_, index) => {
+      if (!lit[index]) {
+        setTimeout(() => lightBulb(index), index * 90);
+      }
+    });
+  });
+
+  lightsOffBtn.addEventListener("click", () => {
+    lit.fill(false);
+    bulbs.forEach((bulb) => {
+      bulb.classList.remove("is-lit");
+      bulb.setAttribute("aria-pressed", "false");
+    });
+    SoundFX.chime();
+    updateUI(false);
+  });
+
+  updateUI(false);
+}
+
+/* ---------- Открытки для каждой девочки ---------- */
+function initGirlCards() {
+  const grid = document.getElementById("girls-grid");
+  const openAllBtn = document.getElementById("open-all-girls-btn");
+  const cards = [];
+
+  GIFT_CONFIG.girls.forEach((girl) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "girl-card reveal is-visible";
+    card.setAttribute("aria-pressed", "false");
+    card.setAttribute("aria-label", `Открытка для ${girl.name} — нажми, чтобы открыть`);
+    card.innerHTML = `
+      <div class="girl-card__inner">
+        <div class="girl-card__face girl-card__front">
+          <span class="girl-card__emoji" aria-hidden="true">${girl.emoji}</span>
+          <span class="girl-card__name">${girl.name}</span>
+          <span class="girl-card__tap">Нажми, чтобы открыть</span>
+        </div>
+        <div class="girl-card__face girl-card__back">
+          <div>
+            <span class="girl-card__tag">${girl.tag}</span>
+            <h3 class="girl-card__title">Для ${girl.name}</h3>
+          </div>
+          <p class="girl-card__text">${girl.wish}</p>
+        </div>
+      </div>
+    `;
+
+    card.addEventListener("click", () => {
+      const flipped = card.classList.toggle("is-flipped");
+      card.setAttribute("aria-pressed", String(flipped));
+      SoundFX.pop();
+    });
+
+    grid.appendChild(card);
+    cards.push(card);
+  });
+
+  if (openAllBtn) {
+    openAllBtn.addEventListener("click", () => {
+      const allOpen = cards.every((card) => card.classList.contains("is-flipped"));
+      cards.forEach((card, index) => {
+        setTimeout(() => {
+          card.classList.toggle("is-flipped", !allOpen);
+          card.setAttribute("aria-pressed", String(!allOpen));
+        }, index * 80);
+      });
+      openAllBtn.querySelector("span").textContent = allOpen ? "Открыть все" : "Закрыть все";
+      SoundFX.chime();
+    });
+  }
+}
+
+/* ---------- Предсказания ---------- */
+function initPredictions() {
+  const grid = document.getElementById("prediction-grid");
+  const randomBtn = document.getElementById("random-prediction-btn");
+  const cards = [];
+
+  PREDICTIONS.forEach((item) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "fortune-card reveal is-visible";
+    card.setAttribute("aria-pressed", "false");
+    card.setAttribute("aria-label", `${item.label} — нажми, чтобы открыть`);
+    card.innerHTML = `
+      <div class="fortune-card__inner">
+        <div class="fortune-card__face fortune-card__front">
+          <span class="fortune-card__suit" aria-hidden="true">${item.suit}</span>
+          <span class="fortune-card__label">${item.label}</span>
+          <span class="fortune-card__tap">Нажми, чтобы открыть</span>
+        </div>
+        <div class="fortune-card__face fortune-card__back">
+          <div>
+            <span class="fortune-card__back-tag">${item.tag}</span>
+            <h3 class="fortune-card__back-title">${item.title}</h3>
+          </div>
+          <p class="fortune-card__back-text">${item.text}</p>
+        </div>
+      </div>
+    `;
+
+    card.addEventListener("click", () => {
+      const flipped = card.classList.toggle("is-flipped");
+      card.setAttribute("aria-pressed", String(flipped));
+      SoundFX.pop();
+    });
+
+    grid.appendChild(card);
+    cards.push(card);
+  });
+
+  randomBtn.addEventListener("click", () => {
+    const closed = cards.filter((card) => !card.classList.contains("is-flipped"));
+    const pool = closed.length > 0 ? closed : cards;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    chosen.classList.add("is-flipped");
+    chosen.setAttribute("aria-pressed", "true");
+    FX.burstFrom(chosen, 45);
+    SoundFX.chime();
+    chosen.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+}
+
+/* ---------- Запуск ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  const senderDisplay = document.getElementById("sender-name-display");
+  const closingMessage = document.getElementById("closing-message");
+  if (senderDisplay) senderDisplay.textContent = GIFT_CONFIG.senderName;
+  if (closingMessage) closingMessage.textContent = GIFT_CONFIG.closingMessage;
+
+  // 1. Подарочная обёртка
+  const introOverlay = document.getElementById("intro-overlay");
+  const openGiftBtn = document.getElementById("open-gift-btn");
+  document.body.classList.add("is-locked");
+
+  openGiftBtn.addEventListener("click", () => {
+    introOverlay.classList.add("is-opened");
+    document.body.classList.remove("is-locked");
+    FX.burst(window.innerWidth / 2, window.innerHeight * 0.45, 110);
+    SoundFX.celebrate();
+    setTimeout(() => {
+      introOverlay.style.display = "none";
+    }, 750);
+  });
+
+  // 2. Переключатели снега и звука
+  const snowToggle = document.getElementById("snow-toggle");
+  const snowIcon = document.getElementById("snow-icon");
+  snowToggle.addEventListener("click", () => {
+    const on = FX.toggleSnow();
+    snowIcon.textContent = on ? "❄" : "✖";
+    snowToggle.classList.toggle("is-off", !on);
+    snowToggle.setAttribute("aria-pressed", String(on));
+  });
+
+  const soundToggle = document.getElementById("sound-toggle");
+  const soundIcon = document.getElementById("sound-icon");
+  soundToggle.addEventListener("click", () => {
+    const on = SoundFX.toggle();
+    soundIcon.textContent = on ? "🔊" : "🔇";
+    soundToggle.classList.toggle("is-off", !on);
+  });
+
+  // 3. Секции
+  initReveal();
+  initCountdown();
+  initTree();
+  initGirlCards();
+  initPredictions();
+
+  // 4. Финальный салют
+  document.getElementById("celebrate-again-btn").addEventListener("click", () => {
+    FX.burst(window.innerWidth / 2, window.innerHeight * 0.5, 140);
+    SoundFX.celebrate();
+  });
+});

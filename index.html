@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>С Новым годом, девочки ✨</title>
+  <meta name="description" content="Новогодний интерактивный сайт-подарок для группы девочек: ёлка с гирляндой, отсчёт до Нового года, личные открытки и предсказания." />
+  <meta name="theme-color" content="#071a18" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </noscript>
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <!-- Snow & confetti canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Soft ambient glows -->
+  <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
+
+  <!-- Gift Intro Overlay -->
+  <div id="intro-overlay" class="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="gift-card">
+      <div class="gift-card__ribbon-v" aria-hidden="true"></div>
+      <div class="gift-card__ribbon-h" aria-hidden="true"></div>
+      <div class="gift-card__seal" aria-hidden="true">❄</div>
+      <span class="gift-card__badge">Новогодний подарок</span>
+      <h1 id="intro-title" class="gift-card__title">Для вас, девочки</h1>
+      <p class="gift-card__subtitle">
+        Не открытка из интернета и не «с нг» в чате. Здесь ёлка, которая зажигается,
+        открытки для каждой и немного предсказаний на новый год.
+      </p>
+      <button id="open-gift-btn" class="btn btn--primary btn--glow" type="button">
+        <span>Открыть подарок</span>
+        <span class="btn__icon" aria-hidden="true">✨</span>
+      </button>
+      <p class="gift-card__hint">Нажми, чтобы распаковать</p>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a href="#hero" class="brand">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <span>NEW YEAR · 2027</span>
+      </a>
+      <div class="topbar__actions">
+        <button id="snow-toggle" class="icon-btn" type="button" aria-pressed="true" aria-label="Включить или выключить снег" title="Снег">
+          <span id="snow-icon" aria-hidden="true">❄</span>
+          <span class="icon-btn__label">Снег</span>
+        </button>
+        <button id="sound-toggle" class="icon-btn" type="button" aria-label="Включить или выключить звук" title="Звуковые эффекты">
+          <span id="sound-icon" aria-hidden="true">🔇</span>
+          <span class="icon-btn__label">Звук</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero -->
+    <section id="hero" class="hero section">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <div class="pill reveal">
+            <span class="pill__spark" aria-hidden="true">✦</span>
+            <span>Новый год · 2027</span>
+          </div>
+          <h1 class="hero__title reveal">
+            С Новым годом, <span class="accent-italic">девочки!</span>
+          </h1>
+          <p class="hero__lead reveal">
+            Собрал для вас один сайт вместо шести одинаковых открыток: тут ёлка,
+            которую надо зажечь, отдельная открытка для каждой и пачка предсказаний
+            на следующий год. Листайте вниз и открывайте всё.
+          </p>
+          <div class="hero__cta reveal">
+            <a href="#tree-section" class="btn btn--primary">
+              <span>Зажечь ёлку</span>
+              <span aria-hidden="true">🎄</span>
+            </a>
+            <a href="#girls-section" class="btn btn--ghost">
+              <span>Открытки для каждой</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero__visual reveal">
+          <div class="monogram-card">
+            <div class="monogram-card__ring" aria-hidden="true"></div>
+            <div class="monogram-card__inner">
+              <span class="monogram-card__kicker">НОВЫЙ ГОД</span>
+              <span class="monogram-card__letter">2027</span>
+              <div id="countdown" class="countdown" aria-live="off">
+                <div class="countdown__cell">
+                  <span id="cd-days" class="countdown__num">00</span>
+                  <span class="countdown__label">дней</span>
+                </div>
+                <div class="countdown__cell">
+                  <span id="cd-hours" class="countdown__num">00</span>
+                  <span class="countdown__label">часов</span>
+                </div>
+                <div class="countdown__cell">
+                  <span id="cd-minutes" class="countdown__num">00</span>
+                  <span class="countdown__label">минут</span>
+                </div>
+                <div class="countdown__cell">
+                  <span id="cd-seconds" class="countdown__num">00</span>
+                  <span class="countdown__label">секунд</span>
+                </div>
+              </div>
+              <span id="countdown-caption" class="monogram-card__caption">до Нового года</span>
+            </div>
+            <div class="floating-tag floating-tag--1">❄ Зима</div>
+            <div class="floating-tag floating-tag--2">🎁 Для вас</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tree -->
+    <section id="tree-section" class="section section--tinted">
+      <div class="container tree-layout">
+        <div class="tree-stage reveal">
+          <div id="tree-glow" class="tree-glow" aria-hidden="true"></div>
+          <svg
+            id="newyear-tree"
+            class="tree-svg"
+            viewBox="0 0 360 390"
+            role="img"
+            aria-label="Ёлка с гирляндой из тринадцати лампочек"
+          >
+            <!-- Star -->
+            <path
+              class="tree-star"
+              d="M180 24 L188 46 L212 48 L193 63 L200 86 L180 73 L160 86 L167 63 L148 48 L172 46 Z"
+              fill="#f2c76e"
+            />
+
+            <!-- Layers -->
+            <path d="M180 62 L118 152 H242 Z" fill="#14524a" />
+            <path d="M180 112 L98 226 H262 Z" fill="#0f443e" />
+            <path d="M180 168 L78 300 H282 Z" fill="#0b3833" />
+
+            <!-- Snow on branches -->
+            <path d="M118 152 C138 146 158 144 180 144 C202 144 222 146 242 152 L236 160 H124 Z" fill="#dff2ee" opacity="0.14" />
+            <path d="M98 226 C124 218 150 214 180 214 C210 214 236 218 262 226 L254 236 H106 Z" fill="#dff2ee" opacity="0.12" />
+            <path d="M78 300 C112 289 146 284 180 284 C214 284 248 289 282 300 L272 312 H88 Z" fill="#dff2ee" opacity="0.1" />
+
+            <!-- Trunk -->
+            <rect x="165" y="300" width="30" height="34" rx="6" fill="#5b3b2a" />
+            <ellipse cx="180" cy="336" rx="76" ry="12" fill="#0a2a26" opacity="0.55" />
+
+            <!-- Garland bulbs (see app.js for state) -->
+            <g class="bulb" data-bulb="0" style="--c: #f2c76e" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 1 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="180" cy="100" r="13" />
+              <circle class="bulb__core" cx="180" cy="100" r="4.6" />
+            </g>
+            <g class="bulb" data-bulb="1" style="--c: #7fe3cb" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 2 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="152" cy="134" r="13" />
+              <circle class="bulb__core" cx="152" cy="134" r="4.6" />
+            </g>
+            <g class="bulb" data-bulb="2" style="--c: #ff9f8f" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 3 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="208" cy="134" r="13" />
+              <circle class="bulb__core" cx="208" cy="134" r="4.6" />
+            </g>
+            <g class="bulb" data-bulb="3" style="--c: #9fd0ff" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 4 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="162" cy="182" r="13" />
+              <circle class="bulb__core" cx="162" cy="182" r="4.6" />
+            </g>
+            <g class="bulb" data-bulb="4" style="--c: #f2c76e" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 5 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="198" cy="182" r="13" />
+              <circle class="bulb__core" cx="198" cy="182" r="4.6" />
+            </g>
+            <g class="bulb" data-bulb="5" style="--c: #ffb3d9" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 6 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="132" cy="212" r="13" />
+              <circle class="bulb__core" cx="132" cy="212" r="4.6" />
+            </g>
+            <g class="bulb" data-bulb="6" style="--c: #7fe3cb" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 7 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="180" cy="212" r="13" />
+              <circle class="bulb__core" cx="180" cy="212" r="4.6" />
+            </g>
+            <g class="bulb" data-bulb="7" style="--c: #ff9f8f" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 8 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="228" cy="212" r="13" />
+              <circle class="bulb__core" cx="228" cy="212" r="4.6" />
+            </g>
+            <g class="bulb" data-bulb="8" style="--c: #9fd0ff" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 9 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="150" cy="262" r="13" />
+              <circle class="bulb__core" cx="150" cy="262" r="4.6" />
+            </g>
+            <g class="bulb" data-bulb="9" style="--c: #f2c76e" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 10 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="180" cy="250" r="13" />
+              <circle class="bulb__core" cx="180" cy="250" r="4.6" />
+            </g>
+            <g class="bulb" data-bulb="10" style="--c: #ffb3d9" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 11 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="210" cy="262" r="13" />
+              <circle class="bulb__core" cx="210" cy="262" r="4.6" />
+            </g>
+            <g class="bulb" data-bulb="11" style="--c: #7fe3cb" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 12 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="116" cy="292" r="13" />
+              <circle class="bulb__core" cx="116" cy="292" r="4.6" />
+            </g>
+            <g class="bulb" data-bulb="12" style="--c: #ff9f8f" tabindex="0" role="button" aria-pressed="false" aria-label="Лампочка 13 — нажми, чтобы включить">
+              <circle class="bulb__glow" cx="246" cy="292" r="13" />
+              <circle class="bulb__core" cx="246" cy="292" r="4.6" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="tree-copy reveal">
+          <span class="section-eyebrow">Традиция, которую нельзя пропускать</span>
+          <h2 class="section-title">Зажгите ёлку вместе</h2>
+          <p class="section-subtitle">
+            Нажимайте на лампочки по одной — или зажгите все сразу. Когда загорится
+            последняя, ёлка погасит желание и запустит салют.
+          </p>
+
+          <div class="tree-status" id="tree-status">
+            Горит огней: <strong id="lit-count">0</strong> из <strong id="lit-total">13</strong>
+          </div>
+
+          <div class="tree-actions">
+            <button id="light-all-btn" class="btn btn--primary" type="button">
+              <span>Зажечь все огни</span>
+              <span aria-hidden="true">✨</span>
+            </button>
+            <button id="lights-off-btn" class="btn btn--ghost is-hidden" type="button">
+              <span>Погасить и зажечь снова</span>
+              <span aria-hidden="true">🕯️</span>
+            </button>
+          </div>
+
+          <div id="tree-message" class="tree-message" aria-live="polite">
+            <div class="tree-message__badge">✦ Ёлка горит</div>
+            <p class="tree-message__text">
+              Желание загадано за всех сразу: пусть новый год будет добрым, спокойным
+              и полным хороших новостей. И пусть всё, что вы загадали, сбудется.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Personal cards -->
+    <section id="girls-section" class="section">
+      <div class="container">
+        <div class="section-head section-head--row reveal">
+          <div>
+            <span class="section-eyebrow">Каждой — своя</span>
+            <h2 class="section-title">Открытки с именем</h2>
+            <p class="section-subtitle">
+              Одинаковых пожеланий тут нет. Найдите свою карточку и откройте её.
+            </p>
+          </div>
+          <button id="open-all-girls-btn" class="btn btn--ghost" type="button">
+            <span>Открыть все</span>
+            <span aria-hidden="true">✦</span>
+          </button>
+        </div>
+
+        <div id="girls-grid" class="girls-grid">
+          <!-- Cards are built by app.js from GIFT_CONFIG.girls -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Predictions -->
+    <section id="predictions-section" class="section section--tinted">
+      <div class="container">
+        <div class="section-head section-head--row reveal">
+          <div>
+            <span class="section-eyebrow">Немного волшебства</span>
+            <h2 class="section-title">Предсказания на 2027</h2>
+            <p class="section-subtitle">
+              Откройте любую карту или вытяните случайную — кому какая выпадет.
+            </p>
+          </div>
+          <button id="random-prediction-btn" class="btn btn--ghost" type="button">
+            <span>Вытянуть случайную</span>
+            <span aria-hidden="true">🎲</span>
+          </button>
+        </div>
+
+        <div id="prediction-grid" class="fortune-grid">
+          <!-- Cards are built by app.js from PREDICTIONS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing -->
+    <section id="closing-section" class="section closing">
+      <div class="container">
+        <div class="closing-card reveal">
+          <span class="closing-card__spark" aria-hidden="true">✦</span>
+          <h2 class="closing-card__title">Пусть 2027 будет вашим годом</h2>
+          <p id="closing-message" class="closing-card__message">
+            С Новым годом, девочки! Пусть следующий год будет добрым к вам: меньше
+            лишних переживаний, больше классных моментов и людей, с которыми легко.
+          </p>
+          <div class="closing-card__footer">
+            <span class="closing-card__from-label">С Новым годом,</span>
+            <span id="sender-name-display" class="closing-card__from">Jdkdkdiriej8383</span>
+          </div>
+          <button id="celebrate-again-btn" class="btn btn--ghost" type="button">
+            <span>Запустить салют ещё раз</span>
+            <span aria-hidden="true">🎉</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer footer--marquee" aria-label="Подпись разработчика">
+    <div class="marquee">
+      <div class="marquee__track">
+        <span class="marquee__item">С любовью LastCode. Разработчик Jdkdkdiriej8383.</span>
+        <span class="marquee__sep" aria-hidden="true">✦</span>
+        <span class="marquee__item">С Новым годом, девочки.</span>
+        <span class="marquee__sep" aria-hidden="true">✦</span>
+        <span class="marquee__item">С любовью LastCode. Разработчик Jdkdkdiriej8383.</span>
+        <span class="marquee__sep" aria-hidden="true">✦</span>
+        <span class="marquee__item">С Новым годом, девочки.</span>
+        <span class="marquee__sep" aria-hidden="true">✦</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js?v=1"></script>
+</body>
+</html>
