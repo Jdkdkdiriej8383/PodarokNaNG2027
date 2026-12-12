@@ -1125,8 +1125,8 @@ const Celeb = (() => {
     const x = w * (0.12 + Math.random() * 0.76);
     const y = h * (0.15 + Math.random() * 0.45);
     const color = FIREWORKS_COLORS[Math.floor(Math.random() * FIREWORKS_COLORS.length)];
-    const count = 26 + Math.floor(Math.random() * 14);
-    if (fireworks.length > 220) return;
+    const count = 45 + Math.floor(Math.random() * 25);
+    if (fireworks.length > 350) return;
     for (let i = 0; i < count; i += 1) {
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.12;
       const speed = 2.4 + Math.random() * 4.2;
@@ -1305,7 +1305,7 @@ const Celeb = (() => {
     rafId = requestAnimationFrame(drawFireworks);
     setClockHands(0);
     if (spawnTimer) clearInterval(spawnTimer);
-    spawnTimer = setInterval(() => { if (phase === "struck") launch(); }, 2800);
+    spawnTimer = setInterval(() => { if (phase === "struck") launch(); }, 2000);
     if (soundBtn) soundBtn.hidden = source === "admin-preview-disabled";
     updateSoundBtn();
     if (noteEl) noteEl.textContent = source === "flag" ? "Анимацию включил админ для всех 🎉" : "";
