@@ -20,7 +20,7 @@
       rel="stylesheet"
     />
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- Snow & confetti canvas -->
@@ -369,6 +369,17 @@
           <h1 id="girl-name" class="girl-page__title"></h1>
           <p id="girl-lead" class="girl-page__lead"></p>
           <div id="girl-letter" class="girl-page__letter"></div>
+          <div id="girl-player-block" class="girl-page__block girl-player-block" hidden>
+            <span class="girl-page__label">🎧 Твой плейлист</span>
+            <div class="girl-player">
+              <div class="girl-player__now">
+                <button id="girl-play-btn" class="btn btn--primary girl-player__play" type="button">▶ Вселенная бесконечна?</button>
+                <span id="girl-player-status" aria-live="polite"></span>
+              </div>
+              <ol id="girl-playlist" class="girl-playlist"></ol>
+            </div>
+            <audio id="girl-audio" preload="none"></audio>
+          </div>
           <div class="girl-page__block">
             <span class="girl-page__label">Эксклюзив раздела</span>
             <div id="girl-perks" class="perk-grid"></div>
@@ -400,6 +411,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

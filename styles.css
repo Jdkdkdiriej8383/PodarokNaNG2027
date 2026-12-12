@@ -1182,6 +1182,15 @@ body.is-locked {
   .playlist__play { width: 100%; justify-content: center; }
 }
 
+/* ---------- Плеер Даши в её разделе ---------- */
+.girl-player-block { max-width: 620px; }
+.girl-player__now { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.girl-player__play { padding: 12px 22px; font-size: 16px; }
+.girl-playlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#girl-player-status { font-size: 13.5px; color: var(--ink-muted); }
+.girl-playlist .playlist__title { font-size: 18px; }
+.girl-playlist .playlist__num { font-size: 18px; }
+
 /* ---------- Playlist ---------- */
 .playlist {
   list-style: none;

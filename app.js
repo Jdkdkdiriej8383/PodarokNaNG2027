@@ -607,6 +607,13 @@ function renderGirlPage(girl) {
   }
 
   renderGirlExtras(girl);
+  DashaPlayer.stop();
+  const dBlock = document.getElementById("girl-player-block");
+  if (dBlock) {
+    const isDasha = girl.slug === "dasha";
+    dBlock.hidden = !isDasha;
+    if (isDasha) setTimeout(() => DashaPlayer.start(), 150);
+  }
 
   const navEl = document.getElementById("girl-nav");
   if (navEl) {
@@ -758,6 +765,7 @@ function initRouter() {
       hub.hidden = true;
       document.title = `${girl.name} — с Новым годом ✨`;
     } else {
+      DashaPlayer.stop();
       girlView.hidden = true;
       hub.hidden = false;
       document.title = baseTitle;
@@ -927,6 +935,68 @@ function initPlayer() {
   load(0);
 }
 
+/* ---------- Плеер Даши (её 16 треков со старого сайта) ---------- */
+const DASHA_BASE = "https://jdkdkdiriej8383.github.io/PodarokNaDR/assets/audio/";
+const DASHA_TRACKS = [
+  { title: "Вселенная бесконечна?", artist: "Noize MC", file: "playlist_track.mp3" },
+  { title: "where is smiley?", artist: "Serani Poji", file: "track_2_serani_poji.mp3" },
+  { title: "kitty phonk", artist: "soviss", file: "track_3_kitty_phonk.mp3" },
+  { title: "Здравствуй", artist: "Перемотка", file: "track_4_peremotka.mp3" },
+  { title: "Купе", artist: "Электрофорез", file: "track_5_elektroforez_kupe.m4a" },
+  { title: "По разбитым зеркалам", artist: "Электрофорез", file: "track_elektroforez_zerkala.m4a" },
+  { title: "Русская принцесса", artist: "Электрофорез", file: "track_elektroforez_princessa.m4a" },
+  { title: "Чёрное / Белое", artist: "Электрофорез", file: "track_elektroforez_chernoe.m4a" },
+  { title: "Дворы", artist: "ssshhhiiittt!", file: "track_dvor_ssshhhiiittt.m4a" },
+  { title: "Bloom", artist: "J^P^N", file: "track_10_jpn_bloom.m4a" },
+  { title: "Creep tour", artist: "itchyluff", file: "track_11_itchyluff_creeptour.m4a" },
+  { title: "Angel 92", artist: "MARETU", file: "track_12_maretu_angel92.m4a" },
+  { title: "Ослепительна", artist: "KSB muzic", file: "track_13_ksb_oslepitelna.m4a" },
+  { title: "The Feels Sexy", artist: "SuperSolar", file: "track_14_supersolar_feelssexy.m4a" },
+  { title: "LEGACY", artist: "PIXY, North West", file: "track_15_pixy_legacy.m4a" },
+  { title: "Let Go", artist: "Ark Patrol, Veronika Redd", file: "track_16_arkpatrol_letgo.m4a" },
+];
+
+const DashaPlayer = (() => {
+  let audio = null, listEl = null, playBtn = null, statusEl = null, index = 0, loaded = false;
+  function renderList() {
+    if (!listEl) return;
+    listEl.innerHTML = "";
+    DASHA_TRACKS.forEach((t, i) => {
+      const li = document.createElement("li");
+      li.className = "playlist__item" + (i === index ? " is-active" : "");
+      li.innerHTML = '<span class="playlist__num">' + String(i+1).padStart(2,"0") + '</span><div class="playlist__info"><span class="playlist__artist">' + t.artist + '</span><span class="playlist__title">' + t.title + '</span></div><button class="btn btn--ghost btn--small playlist__play" type="button">▶</button>';
+      li.querySelector("button").addEventListener("click", () => { if (i === index && !audio.paused) audio.pause(); else { load(i); play(); } });
+      listEl.appendChild(li);
+    });
+  }
+  function load(i) {
+    index = (i + DASHA_TRACKS.length) % DASHA_TRACKS.length;
+    audio.src = DASHA_BASE + encodeURIComponent(DASHA_TRACKS[index].file);
+    loaded = true;
+    if (playBtn) playBtn.textContent = (audio.paused ? "▶ " : "⏸ ") + DASHA_TRACKS[index].title;
+    renderList();
+  }
+  function play() {
+    audio.play().then(() => { if (statusEl) statusEl.textContent = "Играет: " + DASHA_TRACKS[index].title; if (playBtn) playBtn.textContent = "⏸ " + DASHA_TRACKS[index].title; }).catch(() => { if (statusEl) statusEl.textContent = "Браузер не дал автозапуск без клика. Нажми ▶ выше — песня включится."; });
+  }
+  return {
+    init() {
+      audio = document.getElementById("girl-audio");
+      listEl = document.getElementById("girl-playlist");
+      playBtn = document.getElementById("girl-play-btn");
+      statusEl = document.getElementById("girl-player-status");
+      if (!audio || !listEl || !playBtn) return;
+      playBtn.addEventListener("click", () => { if (!loaded) load(0); if (audio.paused) play(); else audio.pause(); });
+      audio.addEventListener("ended", () => { load(index + 1); play(); });
+      audio.addEventListener("play", () => { if (playBtn) playBtn.textContent = "⏸ " + DASHA_TRACKS[index].title; renderList(); });
+      audio.addEventListener("pause", () => { if (playBtn) playBtn.textContent = "▶ " + DASHA_TRACKS[index].title; renderList(); });
+      load(0);
+    },
+    start() { if (!audio) return; if (!loaded) load(0); play(); },
+    stop() { if (audio && !audio.paused) audio.pause(); },
+  };
+})();
+
 /* ---------- Запуск ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   const senderDisplay = document.getElementById("sender-name-display");
@@ -966,6 +1036,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initHubCards();
   initPredictions();
   initPlayer();
+  DashaPlayer.init();
   initMarquee();
   initRouter();
 
