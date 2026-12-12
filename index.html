@@ -303,8 +303,8 @@
           <span class="section-eyebrow">Включи и листай дальше</span>
           <h2 class="section-title">Зимний плейлист для всех</h2>
           <p class="section-subtitle">
-            Плеер прямо на сайте: современные русские песни со словами и зимние треки без слов.
-            Сначала русские песни, потом Jingle Bells и тихие вальсы. Нажми play — и листай дальше.
+            Плеер прямо на сайте: одна песня — Jingle Bells. Она играет по кругу без конца.
+            Нажми play — и листай дальше.
           </p>
         </div>
 
@@ -317,9 +317,9 @@
               <span class="player__status" id="player-status" aria-live="polite">Нажми play</span>
             </div>
             <div class="player__controls">
-              <button id="player-prev" class="icon-btn player__btn" type="button" aria-label="Предыдущий трек">⏮</button>
+              <button id="player-prev" style="display:none" class="icon-btn player__btn" type="button" aria-label="Предыдущий трек">⏮</button>
               <button id="player-play" class="btn btn--primary player__play" type="button" aria-label="Играть или пауза">▶</button>
-              <button id="player-next" class="icon-btn player__btn" type="button" aria-label="Следующий трек">⏭</button>
+              <button id="player-next" style="display:none" class="icon-btn player__btn" type="button" aria-label="Следующий трек">⏭</button>
             </div>
           </div>
           <div class="player__progress-row">
@@ -331,7 +331,7 @@
         </div>
 
         <ol class="playlist reveal" id="playlist-list"></ol>
-        <p class="playlist__hint reveal">Русские песни — Jamendo / Internet Archive, лицензии CC BY и CC BY-NC-ND на archive.org. Зимние треки — Kevin MacLeod (incompetech.com), CC BY 4.0.</p>
+        <p class="playlist__hint reveal">Jingle Bells — Kevin MacLeod (incompetech.com), лицензия CC BY 4.0.</p>
       </div>
     </section>
 
@@ -420,6 +420,6 @@
     <button id="music-bar-next" class="music-bar__next" type="button" aria-label="Следующий трек">⏭</button>
   </div>
 
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

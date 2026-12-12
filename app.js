@@ -830,26 +830,7 @@ function initPredictions() {
 
 /* ---------- Плеер (MP3 лежат в папке music/) ---------- */
 const PLAYER_TRACKS = [
-  { artist: "Melatronic", title: "Russian Synthpop Song", src: "music/Russian%20Synthpop%20Song.mp3", note: "Современная русская песня со словами. Синтпоп." },
-  { artist: "Monisha", title: "Russian Lovers / Русские женщины самые лучшие", src: "music/Russian%20Lovers.mp3", note: "Русская песня со словами. Диско и поп." },
-  { artist: "Андриниэль", title: "Слово", src: "music/Slovo.mp3", note: "Русская песня со словами. Инди-поп." },
-  { artist: "Андриниэль", title: "Встреча", src: "music/Vstrecha.mp3", note: "Русская песня со словами. Короткая и лёгкая." },
-  { artist: "ALEX NATIVE", title: "Valenki", src: "music/Valenki.mp3", note: "Современная версия «Валенок» со словами." },
-  { artist: "Vladimir Lunev", title: "Russian folk", src: "music/Russian%20Folk%20Lunev.mp3", note: "Русская песня со словами про фолк." },
-  { artist: "Kevin MacLeod", title: "Jingle Bells", src: "music/Jingle%20Bells.mp3", note: "Весёлый старт под ёлку — все сразу узнают песню." },
-  { artist: "Kevin MacLeod", title: "Dance of the Sugar Plum Fairy", src: "music/Dance%20of%20the%20Sugar%20Plum%20Fairy.mp3", note: "Волшебная фея из «Щелкунчика». Лёгкая и сказочная." },
-  { artist: "Kevin MacLeod", title: "We Wish You a Merry Christmas", src: "music/We%20Wish%20You.mp3", note: "Тёплая классика к празднику." },
-  { artist: "Kevin MacLeod", title: "Christmas Rap", src: "music/Christmas%20Rap.mp3", note: "Бодрый и смешной трек с колокольчиками. Для настроения." },
-  { artist: "Kevin MacLeod", title: "Frost Waltz", src: "music/Frost%20Waltz.mp3", note: "Спокойный вальс со снегом." },
-  { artist: "Kevin MacLeod", title: "Deck the Halls", src: "music/Deck%20the%20Halls%20B.mp3", note: "Бодрая версия, можно подпевать." },
-  { artist: "Kevin MacLeod", title: "Oh, Christmas Tree", src: "music/Oh%20Christmas%20Tree.mp3", note: "Короткая и милая песенка про ёлку." },
-  { artist: "Kevin MacLeod", title: "Winter Chimes", src: "music/Winter%20Chimes.mp3", note: "Тихое фортепиано — как снег за окном." },
-  { artist: "Kevin MacLeod", title: "Silent Night", src: "music/Silent%20Night.mp3", note: "Самая тихая и нежная ночь года." },
-  { artist: "Kevin MacLeod", title: "Adeste Fideles Waltz", src: "music/Adeste%20Fideles%20Waltz.mp3", note: "Музыкальная шкатулка и виолончель." },
-  { artist: "Kevin MacLeod", title: "Holiday Weasel", src: "music/Holiday%20Weasel.mp3", note: "Озорной трек — ласка бежит по снегу." },
-  { artist: "Kevin MacLeod", title: "It Came Upon a Midnight Clear", src: "music/It%20Came%20Upon%20a%20Midnight%20Clear.mp3", note: "Тихая ночная зима." },
-  { artist: "Kevin MacLeod", title: "Jingle Bells (Calm)", src: "music/Jingle%20Bells%20Calm.mp3", note: "Спокойная версия той же песни." },
-  { artist: "Kevin MacLeod", title: "Winter Reflections", src: "music/Winter%20Reflections.mp3", note: "Зимнее настроение без слов — под конец листания." },
+  { artist: "Kevin MacLeod", title: "Jingle Bells", src: "music/Jingle%20Bells.mp3", note: "Одна песня. Играет по кругу без конца." },
 ];
 
 /* ---------- Плавающая панель управления музыкой ---------- */
@@ -893,6 +874,7 @@ function initPlayer() {
   const curEl = document.getElementById("player-time-current");
   const totEl = document.getElementById("player-time-total");
   if (!listEl || !audio || !playBtn) return;
+  audio.loop = true;
 
   let index = 0;
   let seeking = false;
