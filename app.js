@@ -1115,7 +1115,7 @@ const Celeb = (() => {
   const STRIKE_TIMES = [21.1, 24.9, 28.3, 31.7, 35.1, 38.5, 41.9, 45.2, 48.5, 51.8, 55.1, 58.5];
   let flagOn = false, lastFlagVersion = 0, adminClosedOnce = false, rafId = null, fireworks = [], spawnTimer = null;
   let visitorId = "", myIp = "", isBlocked = false, banOverlayEl = null, lastVisitSent = 0;
-  let audioCtx = null, chimeTimer = null, chimeCount = 0, soundOn = false;
+  let audioCtx = null, chimeTimer = null, chimeCount = 0, soundOn = false, chimeWanted = false;
 
   function isAutoCelebDay() {
     const now = new Date();
@@ -1288,6 +1288,16 @@ const Celeb = (() => {
     soundBtn.textContent = soundOn ? "🔔 Куранты играют — нажми ещё раз сначала" : "🔔 Включить куранты";
     soundBtn.disabled = false;
   }
+  function unlockChimeAudio() {
+    if (showing && chimeWanted && !soundOn) { startSoundFromGesture(); return; }
+    const a = ensureChimeAudio();
+    const oldVol = a.volume;
+    try { a.volume = 0; } catch (_) {}
+    let p;
+    try { p = a.play(); } catch (_) { p = null; }
+    const restore = () => { try { a.pause(); a.currentTime = 0; a.volume = oldVol; } catch (_) {} };
+    if (p && p.then) p.then(restore).catch(restore); else restore();
+  }
   function startSoundFromGesture() {
     phase = "clock";
     lastStrikeIdx = 0;
@@ -1317,16 +1327,19 @@ const Celeb = (() => {
     pauseAllMusic();
     if (soundBtn) soundBtn.hidden = source === "admin-preview-disabled";
     updateSoundBtn();
-    if (noteEl) noteEl.textContent = (source === "flag" ? "Анимацию включил админ для всех 🎉 " : "") + "Звук играет только по кнопке «Включить куранты» — телефон без нажатия звук не включит.";
-    /* Куранты сами не запускаем. Телефон без нажатия на этом телефоне звук не разрешает, а отложенный запуск потом играет сам после касания экрана. */
+    if (noteEl) noteEl.textContent = (source === "flag" ? "Анимацию включил админ для всех 🎉 " : "") + "Куранты пытаются играть сами. Если телефон молчит — нажми «Включить куранты».";
+    /* Куранты сами: пробуем играть сразу при показе. Телефон может запретить звук без касания — тогда играет по кнопке или после первого касания экрана. */
+    chimeWanted = true;
     soundOn = false;
     updateSoundBtn();
+    playChimes();
     if (closeBtn) closeBtn.focus();
   }
 
   function hide() {
     if (!overlay || !showing) return;
     showing = false;
+    chimeWanted = false;
     overlay.hidden = true;
     document.body.classList.remove("is-locked");
     stopChimes();
@@ -1582,6 +1595,8 @@ const Celeb = (() => {
     ctx = canvas.getContext("2d");
     if (closeBtn) closeBtn.addEventListener("click", () => { adminClosedOnce = true; hide(); });
     if (soundBtn) soundBtn.addEventListener("click", startSoundFromGesture);
+    document.addEventListener("pointerdown", unlockChimeAudio, { once: true });
+    document.addEventListener("touchend", unlockChimeAudio, { once: true });
     initPanel();
     window.addEventListener("resize", () => { if (showing) { resize(); buildGarlands(); } });
     identifyVisitor();
