@@ -1258,6 +1258,8 @@ const Celeb = (() => {
     if (!chimeAudio) {
       chimeAudio = document.getElementById("celeb-audio") || new Audio("music/kuranty.mp3");
       chimeAudio.preload = "auto";
+      chimeAudio.addEventListener("playing", () => { soundOn = true; updateSoundBtn(); });
+      chimeAudio.addEventListener("pause", () => { soundOn = false; updateSoundBtn(); });
       chimeAudio.addEventListener("ended", () => { soundOn = false; updateSoundBtn(); });
       chimeAudio.addEventListener("error", () => { soundOn = false; updateSoundBtn(); });
     }
@@ -1265,7 +1267,6 @@ const Celeb = (() => {
   }
   function playChimes() {
     const a = ensureChimeAudio();
-    try { a.load(); } catch (_) {}
     try { a.currentTime = 0; } catch (_) {}
     let p;
     try { p = a.play(); } catch (_) { p = null; }
@@ -1288,8 +1289,6 @@ const Celeb = (() => {
     soundBtn.disabled = false;
   }
   function startSoundFromGesture() {
-    soundOn = true;
-    updateSoundBtn();
     phase = "clock";
     lastStrikeIdx = 0;
     showStartMs = Date.now();
@@ -1318,11 +1317,10 @@ const Celeb = (() => {
     pauseAllMusic();
     if (soundBtn) soundBtn.hidden = source === "admin-preview-disabled";
     updateSoundBtn();
-    if (noteEl) noteEl.textContent = source === "flag" ? "Анимацию включил админ для всех 🎉" : "";
-    /* Куранты: пробуем играть MP3 сразу. Если браузер запретил без клика — кнопка включит. */
-    soundOn = true;
+    if (noteEl) noteEl.textContent = (source === "flag" ? "Анимацию включил админ для всех 🎉 " : "") + "Звук играет только по кнопке «Включить куранты» — телефон без нажатия звук не включит.";
+    /* Куранты сами не запускаем. Телефон без нажатия на этом телефоне звук не разрешает, а отложенный запуск потом играет сам после касания экрана. */
+    soundOn = false;
     updateSoundBtn();
-    playChimes();
     if (closeBtn) closeBtn.focus();
   }
 
