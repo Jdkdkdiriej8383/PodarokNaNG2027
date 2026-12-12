@@ -422,6 +422,27 @@
     <canvas id="celeb-canvas" class="celeb__canvas" aria-hidden="true"></canvas>
     <div id="celeb-garland" class="celeb__garland" aria-hidden="true"></div>
     <div class="celeb__content">
+      <div id="celeb-clock" class="celeb__clock" aria-hidden="true">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Куранты">
+          <circle class="celeb-clock-face" cx="100" cy="100" r="94"></circle>
+          <text class="celeb-clock-num" x="100" y="24" text-anchor="middle">XII</text>
+          <text class="celeb-clock-num" x="140" y="34" text-anchor="middle">I</text>
+          <text class="celeb-clock-num" x="168" y="62" text-anchor="middle">II</text>
+          <text class="celeb-clock-num" x="178" y="104" text-anchor="middle">III</text>
+          <text class="celeb-clock-num" x="168" y="146" text-anchor="middle">IIII</text>
+          <text class="celeb-clock-num" x="140" y="174" text-anchor="middle">V</text>
+          <text class="celeb-clock-num" x="100" y="184" text-anchor="middle">VI</text>
+          <text class="celeb-clock-num" x="60" y="174" text-anchor="middle">VII</text>
+          <text class="celeb-clock-num" x="32" y="146" text-anchor="middle">VIII</text>
+          <text class="celeb-clock-num" x="22" y="104" text-anchor="middle">IX</text>
+          <text class="celeb-clock-num" x="32" y="62" text-anchor="middle">X</text>
+          <text class="celeb-clock-num" x="60" y="34" text-anchor="middle">XI</text>
+          <g id="celeb-hour-hand"><line class="celeb-clock-hand celeb-clock-hand--hour" x1="100" y1="100" x2="100" y2="56"></line></g>
+          <g id="celeb-minute-hand"><line class="celeb-clock-hand celeb-clock-hand--minute" x1="100" y1="100" x2="100" y2="28"></line></g>
+          <circle class="celeb-clock-pin" cx="100" cy="100" r="6"></circle>
+        </svg>
+        <p class="celeb__clock-text">Куранты играют мелодию… скоро полночь!</p>
+      </div>
       <p class="celeb__kicker">✦ Новый год наступил ✦</p>
       <div class="celeb__year" aria-hidden="true">
         <span class="celeb__digit">2</span><span class="celeb__digit">0</span><span class="celeb__digit">2</span><span class="celeb__digit celeb__digit--last">7</span>
@@ -444,6 +465,6 @@
     <button id="music-bar-next" class="music-bar__next" type="button" aria-label="Следующий трек">⏭</button>
   </div>
 
-  <script src="app.js?v=19"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>

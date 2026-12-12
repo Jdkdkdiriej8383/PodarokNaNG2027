@@ -1751,3 +1751,23 @@ body.is-locked {
 .celeb__text { color: var(--ink-muted); margin: 0 auto 22px; max-width: 480px; }
 .celeb__actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .celeb__admin-note { min-height: 1.4em; color: var(--gold); font-size: 13px; margin: 14px 0 0; }
+/* Циферблат: виден, пока играют куранты до полуночи */
+.celeb__clock { width: min(64vw, 300px); margin: 0 auto 6px; }
+.celeb__clock svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 22px rgba(242,199,110,.45)); }
+.celeb-clock-face { fill: #fff6ec; stroke: var(--gold); stroke-width: 6; }
+.celeb-clock-num { fill: #123b35; font-family: var(--font-serif); font-size: 18px; font-weight: 700; }
+.celeb-clock-hand { stroke: #123b35; stroke-width: 7; stroke-linecap: round; }
+.celeb-clock-hand--minute { stroke-width: 4; stroke: #b4552d; }
+.celeb-clock-pin { fill: var(--gold); stroke: #123b35; stroke-width: 2; }
+.celeb__clock-text { color: var(--gold); font-size: 15px; margin: 10px 0 0; letter-spacing: .02em; }
+.celeb[data-phase="clock"] .celeb__kicker,
+.celeb[data-phase="clock"] .celeb__year,
+.celeb[data-phase="clock"] .celeb__title,
+.celeb[data-phase="clock"] .celeb__text { display: none; }
+.celeb[data-phase="struck"] .celeb__clock { display: none; }
+.celeb[data-phase="struck"] .celeb__year,
+.celeb[data-phase="struck"] .celeb__title { animation: celeb-pop .7s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes celeb-pop {
+  from { opacity: 0; transform: scale(.4) translateY(30px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}

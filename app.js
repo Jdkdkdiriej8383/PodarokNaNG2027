@@ -1090,7 +1090,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* ---------- Новогодняя анимация 2027: цифры, гирлянды, салюты, куранты ---------- */
-/* 1) Сама показывается, когда наступил 2027 год (по времени браузера на телефоне каждого).
+/* 1) Сама показывается только 1 января 2027: в 00:00 и при входе в этот день (время браузера каждого). После 1 января — только по кнопке админа.
    2) Включает админ со своего IP кнопкой в шапке «🎉 Анимация» — флаг лежит в общей базе
       Firebase (Realtime Database, путь celebration), все сайты спрашивают его каждые 5 секунд.
    3) Без базы работает так: у админа свой показ, у остальных — только 1 января. */
@@ -1100,12 +1100,15 @@ const Celeb = (() => {
   const FIREWORKS_COLORS = ["#f2c76e", "#7fe3cb", "#ff9f8f", "#9fd0ff", "#fff6ec", "#ffb3d9"];
   let overlay = null, canvas = null, ctx = null, closeBtn = null, soundBtn = null, noteEl = null;
   let adminBtn = null, isAdmin = false, showing = false, shownThisSession = false;
+  let corks = [], phase = "clock", showStartMs = 0, lastStrikeIdx = 0;
+  const STRIKE_START = 24.3;
+  const STRIKE_TIMES = [24.3, 27.6, 30.9, 34.1, 37.4, 40.6, 43.7, 46.9, 50.0, 53.3, 56.5, 59.8];
   let flagOn = false, lastFlagVersion = 0, rafId = null, fireworks = [], spawnTimer = null;
   let audioCtx = null, chimeTimer = null, chimeCount = 0, soundOn = false;
 
-  function is2027() {
+  function isAutoCelebDay() {
     const now = new Date();
-    return now.getFullYear() >= 2027;
+    return now.getFullYear() === 2027 && now.getMonth() === 0 && now.getDate() === 1;
   }
 
   /* --- Салюты на своём canvas поверх экрана --- */
@@ -1138,8 +1141,79 @@ const Celeb = (() => {
     }
   }
 
+  function launchCorks(count) {
+    const w = window.innerWidth, h = window.innerHeight;
+    for (let i = 0; i < count; i += 1) {
+      const fromLeft = Math.random() > 0.5;
+      corks.push({
+        x: fromLeft ? w * (0.05 + Math.random() * 0.25) : w * (0.7 + Math.random() * 0.25),
+        y: h + 16,
+        vx: (Math.random() - 0.5) * 5 + (fromLeft ? 2.2 : -2.2),
+        vy: -(13 + Math.random() * 6),
+        rot: Math.random() * Math.PI,
+        vRot: (Math.random() - 0.5) * 0.3,
+        size: 9 + Math.random() * 5,
+      });
+    }
+  }
+
+  function drawCorks() {
+    for (let i = corks.length - 1; i >= 0; i -= 1) {
+      const c = corks[i];
+      c.x += c.vx; c.y += c.vy; c.vy += 0.28; c.rot += c.vRot;
+      if (c.y > window.innerHeight + 40) { corks.splice(i, 1); continue; }
+      ctx.save();
+      ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+      ctx.fillStyle = "#d9a066";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-c.size / 2, -c.size, c.size, c.size * 2, c.size / 2);
+      else ctx.rect(-c.size / 2, -c.size, c.size, c.size * 2);
+      ctx.fill();
+      ctx.fillStyle = "#8a5a2b";
+      ctx.fillRect(-c.size / 2, -c.size, c.size, c.size * 0.45);
+      ctx.restore();
+    }
+  }
+
+  /* --- Сцена по времени курантов: мелодия -> циферблат к 12:00 -> удары, пробки, салют, надпись --- */
+  function audioPos() {
+    if (chimeAudio && !chimeAudio.paused && isFinite(chimeAudio.currentTime)) return chimeAudio.currentTime;
+    return (Date.now() - showStartMs) / 1000;
+  }
+  function setClockHands(progress) {
+    const hourEl = document.getElementById("celeb-hour-hand");
+    const minuteEl = document.getElementById("celeb-minute-hand");
+    const minuteAngle = 330 + progress * 30;
+    const hourAngle = 357.5 + progress * 3;
+    if (minuteEl) minuteEl.setAttribute("transform", "rotate(" + minuteAngle.toFixed(2) + " 100 100)");
+    if (hourEl) hourEl.setAttribute("transform", "rotate(" + hourAngle.toFixed(2) + " 100 100)");
+  }
+  function strikeMoment() {
+    phase = "struck";
+    if (overlay) overlay.dataset.phase = "struck";
+    launchCorks(26);
+    launch(); launch(); launch();
+  }
+  function syncSequence() {
+    if (!showing) return;
+    const pos = audioPos();
+    if (phase === "clock") {
+      setClockHands(Math.min(1, Math.max(0, pos / STRIKE_START)));
+      if (pos >= STRIKE_START) strikeMoment();
+    }
+    if (phase === "struck") {
+      let idx = 0;
+      STRIKE_TIMES.forEach((t) => { if (pos >= t) idx += 1; });
+      if (idx > lastStrikeIdx) {
+        if (lastStrikeIdx > 0) { launch(); launchCorks(5); }
+        lastStrikeIdx = idx;
+      }
+    }
+  }
+
   function drawFireworks() {
     if (!showing) return;
+    syncSequence();
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     for (let i = fireworks.length - 1; i >= 0; i -= 1) {
       const p = fireworks[i];
@@ -1157,6 +1231,7 @@ const Celeb = (() => {
     }
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
+    drawCorks();
     rafId = requestAnimationFrame(drawFireworks);
   }
 
@@ -1207,6 +1282,10 @@ const Celeb = (() => {
   function startSoundFromGesture() {
     soundOn = true;
     updateSoundBtn();
+    phase = "clock";
+    lastStrikeIdx = 0;
+    showStartMs = Date.now();
+    if (overlay) overlay.dataset.phase = "clock";
     playChimes();
   }
 
@@ -1215,15 +1294,20 @@ const Celeb = (() => {
     if (!overlay || showing) return;
     showing = true;
     shownThisSession = true;
+    phase = "clock";
+    lastStrikeIdx = 0;
+    corks = [];
+    showStartMs = Date.now();
+    overlay.dataset.phase = "clock";
     overlay.hidden = false;
     document.body.classList.add("is-locked");
     resize();
     buildGarlands();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(drawFireworks);
-    launch();
+    setClockHands(0);
     if (spawnTimer) clearInterval(spawnTimer);
-    spawnTimer = setInterval(launch, 1400);
+    spawnTimer = setInterval(() => { if (phase === "struck") launch(); }, 1400);
     if (soundBtn) soundBtn.hidden = source === "admin-preview-disabled";
     updateSoundBtn();
     if (noteEl) noteEl.textContent = source === "flag" ? "Анимацию включил админ для всех 🎉" : "";
@@ -1246,6 +1330,9 @@ const Celeb = (() => {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = null;
     fireworks = [];
+    corks = [];
+    phase = "clock";
+    if (overlay) overlay.dataset.phase = "clock";
     if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
@@ -1279,7 +1366,7 @@ const Celeb = (() => {
     flagOn = on;
     refreshAdminBtn();
     if (on && !showing) show("flag");
-    if (!on && showing && !is2027()) hide();
+    if (!on && showing && !isAutoCelebDay()) hide();
   }
 
   async function pollFlag() {
@@ -1299,7 +1386,7 @@ const Celeb = (() => {
       const saved = await writeFlag(next);
       handleFlag(saved);
       if (noteEl && showing) noteEl.textContent = next ? "Анимация включена у всех" : "Анимация для всех выключена.";
-      if (!next && showing && !is2027()) hide();
+      if (!next && showing && !isAutoCelebDay()) hide();
     } catch (err) {
       flagOn = !flagOn;
       refreshAdminBtn();
@@ -1337,7 +1424,7 @@ const Celeb = (() => {
     pollFlag();
     setInterval(pollFlag, 5000);
     function autoCheck() {
-      if (is2027() && !shownThisSession && !showing) show("auto");
+      if (isAutoCelebDay() && !shownThisSession && !showing) show("auto");
     }
     autoCheck();
     const now = new Date();
