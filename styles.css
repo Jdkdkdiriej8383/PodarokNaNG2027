@@ -1150,6 +1150,85 @@ body.is-locked {
   color: var(--gold);
 }
 
+/* ---------- Playlist ---------- */
+.playlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.playlist__item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(155deg, #134741, #0a2724);
+  border: 1px solid rgba(242, 199, 110, 0.22);
+  box-shadow: var(--shadow-sm);
+}
+
+.playlist__num {
+  flex: none;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--gold);
+  min-width: 38px;
+  text-align: center;
+}
+
+.playlist__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.playlist__artist {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.playlist__title {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 1.15;
+  color: #fff6ec;
+}
+
+.playlist__note {
+  font-size: 13.5px;
+  color: rgba(238, 247, 243, 0.68);
+}
+
+.playlist__link {
+  flex: none;
+}
+
+.playlist__hint {
+  margin: 16px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .playlist__item {
+    flex-wrap: wrap;
+  }
+
+  .playlist__link {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 /* ---------- Prediction cards ---------- */
 .fortune-grid {
   display: grid;
