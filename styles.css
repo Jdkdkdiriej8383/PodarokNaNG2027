@@ -451,6 +451,7 @@ body.is-locked {
   color: rgba(238, 247, 243, 0.66);
 }
 
+.countdown[hidden] { display: none; }
 .countdown {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
