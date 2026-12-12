@@ -20,7 +20,7 @@
       rel="stylesheet"
     />
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <!-- Snow & confetti canvas -->
@@ -303,104 +303,34 @@
           <span class="section-eyebrow">Включи и листай дальше</span>
           <h2 class="section-title">Зимний плейлист</h2>
           <p class="section-subtitle">
-            Подобрал песни под этот сайт: тёплая зима, ёлка, снег и немного волшебства.
-            Нажми на песню — откроется в Яндекс Музыке.
+            Плеер прямо на сайте. Нажми play — и листай дальше.
           </p>
         </div>
 
-        <ol class="playlist reveal">
-          <li class="playlist__item">
-            <span class="playlist__num" aria-hidden="true">01</span>
-            <div class="playlist__info">
-              <span class="playlist__artist">Монеточка</span>
-              <span class="playlist__title">Каждый раз</span>
-              <span class="playlist__note">Тёплый инди-поп для Викинского настроения.</span>
+        <div class="player reveal">
+          <div class="player__now">
+            <div class="player__cover" aria-hidden="true">❄</div>
+            <div class="player__meta">
+              <span class="player__artist" id="player-artist">Kevin MacLeod</span>
+              <span class="player__title" id="player-title">Jingle Bells</span>
+              <span class="player__status" id="player-status" aria-live="polite">Нажми play</span>
             </div>
-            <a class="btn btn--ghost btn--small playlist__link" href="https://music.yandex.ru/search?text=%D0%9C%D0%BE%D0%BD%D0%B5%D1%82%D0%BE%D1%87%D0%BA%D0%B0%20%D0%9A%D0%B0%D0%B6%D0%B4%D1%8B%D0%B9%20%D1%80%D0%B0%D0%B7" target="_blank" rel="noopener">Слушать ↗</a>
-          </li>
-          <li class="playlist__item">
-            <span class="playlist__num" aria-hidden="true">02</span>
-            <div class="playlist__info">
-              <span class="playlist__artist">Дора</span>
-              <span class="playlist__title">Втюрилась</span>
-              <span class="playlist__note">Лёгкая и смелая — почти как раздел Киры.</span>
+            <div class="player__controls">
+              <button id="player-prev" class="icon-btn player__btn" type="button" aria-label="Предыдущий трек">⏮</button>
+              <button id="player-play" class="btn btn--primary player__play" type="button" aria-label="Играть или пауза">▶</button>
+              <button id="player-next" class="icon-btn player__btn" type="button" aria-label="Следующий трек">⏭</button>
             </div>
-            <a class="btn btn--ghost btn--small playlist__link" href="https://music.yandex.ru/search?text=%D0%94%D0%BE%D1%80%D0%B0%20%D0%92%D1%82%D1%8E%D1%80%D0%B8%D0%BB%D0%B0%D1%81%D1%8C" target="_blank" rel="noopener">Слушать ↗</a>
-          </li>
-          <li class="playlist__item">
-            <span class="playlist__num" aria-hidden="true">03</span>
-            <div class="playlist__info">
-              <span class="playlist__artist">Feduk</span>
-              <span class="playlist__title">На ресницах</span>
-              <span class="playlist__note">Зимняя лирика и снег в городе.</span>
-            </div>
-            <a class="btn btn--ghost btn--small playlist__link" href="https://music.yandex.ru/search?text=Feduk%20%D0%9D%D0%B0%20%D1%80%D0%B5%D1%81%D0%BD%D0%B8%D1%86%D0%B0%D1%85" target="_blank" rel="noopener">Слушать ↗</a>
-          </li>
-          <li class="playlist__item">
-            <span class="playlist__num" aria-hidden="true">04</span>
-            <div class="playlist__info">
-              <span class="playlist__artist">Dabro</span>
-              <span class="playlist__title">С новым годом</span>
-              <span class="playlist__note">Про Новый год без лишнего пафоса.</span>
-            </div>
-            <a class="btn btn--ghost btn--small playlist__link" href="https://music.yandex.ru/search?text=Dabro%20%D0%A1%20%D0%BD%D0%BE%D0%B2%D1%8B%D0%BC%20%D0%B3%D0%BE%D0%B4%D0%BE%D0%BC" target="_blank" rel="noopener">Слушать ↗</a>
-          </li>
-          <li class="playlist__item">
-            <span class="playlist__num" aria-hidden="true">05</span>
-            <div class="playlist__info">
-              <span class="playlist__artist">ABBA</span>
-              <span class="playlist__title">Happy New Year</span>
-              <span class="playlist__note">Классика, с которой всё начинается.</span>
-            </div>
-            <a class="btn btn--ghost btn--small playlist__link" href="https://music.yandex.ru/search?text=ABBA%20Happy%20New%20Year" target="_blank" rel="noopener">Слушать ↗</a>
-          </li>
-          <li class="playlist__item">
-            <span class="playlist__num" aria-hidden="true">06</span>
-            <div class="playlist__info">
-              <span class="playlist__artist">Wham!</span>
-              <span class="playlist__title">Last Christmas</span>
-              <span class="playlist__note">Зимний хит, который знают все.</span>
-            </div>
-            <a class="btn btn--ghost btn--small playlist__link" href="https://music.yandex.ru/search?text=Wham%20Last%20Christmas" target="_blank" rel="noopener">Слушать ↗</a>
-          </li>
-          <li class="playlist__item">
-            <span class="playlist__num" aria-hidden="true">07</span>
-            <div class="playlist__info">
-              <span class="playlist__artist">Mariah Carey</span>
-              <span class="playlist__title">All I Want for Christmas Is You</span>
-              <span class="playlist__note">Праздник в одном треке.</span>
-            </div>
-            <a class="btn btn--ghost btn--small playlist__link" href="https://music.yandex.ru/search?text=Mariah%20Carey%20All%20I%20Want%20for%20Christmas%20Is%20You" target="_blank" rel="noopener">Слушать ↗</a>
-          </li>
-          <li class="playlist__item">
-            <span class="playlist__num" aria-hidden="true">08</span>
-            <div class="playlist__info">
-              <span class="playlist__artist">Стекловата</span>
-              <span class="playlist__title">Новый год</span>
-              <span class="playlist__note">Ностальгия, от которой становится тепло.</span>
-            </div>
-            <a class="btn btn--ghost btn--small playlist__link" href="https://music.yandex.ru/search?text=%D0%A1%D1%82%D0%B5%D0%BA%D0%BB%D0%BE%D0%B2%D0%B0%D1%82%D0%B0%20%D0%9D%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%B3%D0%BE%D0%B4" target="_blank" rel="noopener">Слушать ↗</a>
-          </li>
-          <li class="playlist__item">
-            <span class="playlist__num" aria-hidden="true">09</span>
-            <div class="playlist__info">
-              <span class="playlist__artist">Нина Бродская</span>
-              <span class="playlist__title">Звенит январская вьюга</span>
-              <span class="playlist__note">Главная зимняя песня из кино.</span>
-            </div>
-            <a class="btn btn--ghost btn--small playlist__link" href="https://music.yandex.ru/search?text=%D0%9D%D0%B8%D0%BD%D0%B0%20%D0%91%D1%80%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D1%8F%20%D0%97%D0%B2%D0%B5%D0%BD%D0%B8%D1%82%20%D1%8F%D0%BD%D0%B2%D0%B0%D1%80%D1%81%D0%BA%D0%B0%D1%8F%20%D0%B2%D1%8C%D1%8E%D0%B3%D0%B0" target="_blank" rel="noopener">Слушать ↗</a>
-          </li>
-          <li class="playlist__item">
-            <span class="playlist__num" aria-hidden="true">10</span>
-            <div class="playlist__info">
-              <span class="playlist__artist">Евгений Крылатов</span>
-              <span class="playlist__title">Три белых коня</span>
-              <span class="playlist__note">Снег, сани и детство в одном треке.</span>
-            </div>
-            <a class="btn btn--ghost btn--small playlist__link" href="https://music.yandex.ru/search?text=%D0%A2%D1%80%D0%B8%20%D0%B1%D0%B5%D0%BB%D1%8B%D1%85%20%D0%BA%D0%BE%D0%BD%D1%8F" target="_blank" rel="noopener">Слушать ↗</a>
-          </li>
-        </ol>
-        <p class="playlist__hint reveal">Музыка не включается сама — нажми «Слушать», и песня откроется в Яндекс Музыке.</p>
+          </div>
+          <div class="player__progress-row">
+            <span id="player-time-current">0:00</span>
+            <input id="player-progress" class="player__progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Прогресс трека" />
+            <span id="player-time-total">0:00</span>
+          </div>
+          <audio id="player-audio" preload="metadata"></audio>
+        </div>
+
+        <ol class="playlist reveal" id="playlist-list"></ol>
+        <p class="playlist__hint reveal">Музыка Kevin MacLeod (incompetech.com), лицензия CC BY 4.0. attribution на сайте обязателен — он ниже.</p>
       </div>
     </section>
 
@@ -470,6 +400,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

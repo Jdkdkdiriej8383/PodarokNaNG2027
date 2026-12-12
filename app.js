@@ -822,6 +822,111 @@ function initPredictions() {
   });
 }
 
+/* ---------- Плеер (MP3 лежат в папке music/) ---------- */
+const PLAYER_TRACKS = [
+  { artist: "Kevin MacLeod", title: "Jingle Bells", src: "music/Jingle%20Bells.mp3", note: "Весёлый старт под ёлку." },
+  { artist: "Kevin MacLeod", title: "We Wish You a Merry Christmas", src: "music/We%20Wish%20You.mp3", note: "Тёплая классика к празднику." },
+  { artist: "Kevin MacLeod", title: "Frost Waltz", src: "music/Frost%20Waltz.mp3", note: "Спокойный вальс со снегом." },
+  { artist: "Kevin MacLeod", title: "Deck the Halls", src: "music/Deck%20the%20Halls%20B.mp3", note: "Бодрая версия для sing-along." },
+  { artist: "Kevin MacLeod", title: "Adeste Fideles Waltz", src: "music/Adeste%20Fideles%20Waltz.mp3", note: "Музыкальная шкатулка и виолончель." },
+  { artist: "Kevin MacLeod", title: "It Came Upon a Midnight Clear", src: "music/It%20Came%20Upon%20a%20Midnight%20Clear.mp3", note: "Тихая ночная зима." },
+  { artist: "Kevin MacLeod", title: "Jingle Bells (Calm)", src: "music/Jingle%20Bells%20Calm.mp3", note: "Спокойная версия той же песни." },
+  { artist: "Kevin MacLeod", title: "Winter Reflections", src: "music/Winter%20Reflections.mp3", note: "Зимнее настроение без слов." },
+];
+
+function initPlayer() {
+  const listEl = document.getElementById("playlist-list");
+  const audio = document.getElementById("player-audio");
+  const playBtn = document.getElementById("player-play");
+  const prevBtn = document.getElementById("player-prev");
+  const nextBtn = document.getElementById("player-next");
+  const titleEl = document.getElementById("player-title");
+  const artistEl = document.getElementById("player-artist");
+  const statusEl = document.getElementById("player-status");
+  const progress = document.getElementById("player-progress");
+  const curEl = document.getElementById("player-time-current");
+  const totEl = document.getElementById("player-time-total");
+  if (!listEl || !audio || !playBtn) return;
+
+  let index = 0;
+  let seeking = false;
+
+  function fmt(sec) {
+    if (!isFinite(sec)) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return m + ":" + String(s).padStart(2, "0");
+  }
+
+  function renderList() {
+    listEl.innerHTML = "";
+    PLAYER_TRACKS.forEach((track, i) => {
+      const li = document.createElement("li");
+      li.className = "playlist__item" + (i === index ? " is-active" : "");
+      li.innerHTML =
+        '<span class="playlist__num" aria-hidden="true">' + String(i + 1).padStart(2, "0") + '</span>' +
+        '<div class="playlist__info">' +
+          '<span class="playlist__artist">' + track.artist + '</span>' +
+          '<span class="playlist__title">' + track.title + '</span>' +
+          '<span class="playlist__note">' + track.note + '</span>' +
+        '</div>' +
+        '<button class="btn btn--ghost btn--small playlist__play" type="button" data-index="' + i + '">' + (i === index && !audio.paused ? "⏸ Пауза" : "▶ Играть") + '</button>';
+      listEl.appendChild(li);
+    });
+    listEl.querySelectorAll(".playlist__play").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.index);
+        if (i === index && !audio.paused) { audio.pause(); }
+        else if (i === index) { audio.play().catch(() => {}); }
+        else { load(i); audio.play().catch(() => {}); }
+      });
+    });
+  }
+
+  function load(i) {
+    index = (i + PLAYER_TRACKS.length) % PLAYER_TRACKS.length;
+    const t = PLAYER_TRACKS[index];
+    audio.src = t.src;
+    titleEl.textContent = t.title;
+    artistEl.textContent = t.artist;
+    statusEl.textContent = "Загрузка…";
+    progress.value = 0;
+    curEl.textContent = "0:00";
+    totEl.textContent = "0:00";
+    renderList();
+  }
+
+  function syncPlayBtn() {
+    playBtn.textContent = audio.paused ? "▶" : "⏸";
+    statusEl.textContent = audio.paused ? "Пауза" : "Играет";
+    renderList();
+  }
+
+  playBtn.addEventListener("click", () => {
+    if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+  });
+  prevBtn.addEventListener("click", () => { load(index - 1); audio.play().catch(() => {}); });
+  nextBtn.addEventListener("click", () => { load(index + 1); audio.play().catch(() => {}); });
+
+  audio.addEventListener("ended", () => { load(index + 1); audio.play().catch(() => {}); });
+  audio.addEventListener("play", syncPlayBtn);
+  audio.addEventListener("pause", syncPlayBtn);
+  audio.addEventListener("loadedmetadata", () => { totEl.textContent = fmt(audio.duration); });
+  audio.addEventListener("timeupdate", () => {
+    if (seeking) return;
+    curEl.textContent = fmt(audio.currentTime);
+    if (audio.duration) progress.value = (audio.currentTime / audio.duration) * 100;
+  });
+  progress.addEventListener("input", () => {
+    seeking = true;
+    if (audio.duration) audio.currentTime = (progress.value / 100) * audio.duration;
+    curEl.textContent = fmt(audio.currentTime);
+  });
+  progress.addEventListener("change", () => { seeking = false; });
+
+  load(0);
+}
+
 /* ---------- Запуск ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   const senderDisplay = document.getElementById("sender-name-display");
@@ -860,6 +965,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTree();
   initHubCards();
   initPredictions();
+  initPlayer();
   initMarquee();
   initRouter();
 
