@@ -830,6 +830,12 @@ function initPredictions() {
 
 /* ---------- Плеер (MP3 лежат в папке music/) ---------- */
 const PLAYER_TRACKS = [
+  { artist: "Melatronic", title: "Russian Synthpop Song", src: "music/Russian%20Synthpop%20Song.mp3", note: "Современная русская песня со словами. Синтпоп." },
+  { artist: "Monisha", title: "Russian Lovers / Русские женщины самые лучшие", src: "music/Russian%20Lovers.mp3", note: "Русская песня со словами. Диско и поп." },
+  { artist: "Андриниэль", title: "Слово", src: "music/Slovo.mp3", note: "Русская песня со словами. Инди-поп." },
+  { artist: "Андриниэль", title: "Встреча", src: "music/Vstrecha.mp3", note: "Русская песня со словами. Короткая и лёгкая." },
+  { artist: "ALEX NATIVE", title: "Valenki", src: "music/Valenki.mp3", note: "Современная версия «Валенок» со словами." },
+  { artist: "Vladimir Lunev", title: "Russian folk", src: "music/Russian%20Folk%20Lunev.mp3", note: "Русская песня со словами про фолк." },
   { artist: "Kevin MacLeod", title: "Jingle Bells", src: "music/Jingle%20Bells.mp3", note: "Весёлый старт под ёлку — все сразу узнают песню." },
   { artist: "Kevin MacLeod", title: "Dance of the Sugar Plum Fairy", src: "music/Dance%20of%20the%20Sugar%20Plum%20Fairy.mp3", note: "Волшебная фея из «Щелкунчика». Лёгкая и сказочная." },
   { artist: "Kevin MacLeod", title: "We Wish You a Merry Christmas", src: "music/We%20Wish%20You.mp3", note: "Тёплая классика к празднику." },
