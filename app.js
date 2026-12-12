@@ -1180,69 +1180,31 @@ const Celeb = (() => {
     });
   }
 
-  /* --- Куранты: Web Audio, без файла. 12 ударов, если звук разрешён. --- */
-  function ensureAudio() {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      audioCtx = new AC();
+  /* --- Куранты: настоящий MP3 (бой на Красной площади + 12 ударов). --- */
+  let chimeAudio = null;
+  function ensureChimeAudio() {
+    if (!chimeAudio) {
+      chimeAudio = new Audio("music/kuranty.mp3");
+      chimeAudio.preload = "auto";
+      chimeAudio.addEventListener("ended", () => { soundOn = false; updateSoundBtn(); });
     }
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-    return audioCtx;
+    return chimeAudio;
   }
-
-  function chime() {
-    const acx = ensureAudio();
-    if (!acx) return;
-    const t = acx.currentTime;
-    const osc = acx.createOscillator();
-    const gain = acx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(659.25, t);
-    osc.frequency.exponentialRampToValueAtTime(659.25 * 0.985, t + 1.4);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.32, t + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
-    osc.connect(gain).connect(acx.destination);
-    osc.start(t);
-    osc.stop(t + 1.9);
-    const partial = acx.createOscillator();
-    const pg = acx.createGain();
-    partial.type = "sine";
-    partial.frequency.setValueAtTime(1318.5, t);
-    pg.gain.setValueAtTime(0.0001, t);
-    pg.gain.exponentialRampToValueAtTime(0.09, t + 0.03);
-    pg.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-    partial.connect(pg).connect(acx.destination);
-    partial.start(t);
-    partial.stop(t + 1);
-  }
-
   function playChimes() {
-    stopChimes();
-    chimeCount = 0;
-    chime();
-    chimeCount += 1;
-    chimeTimer = setInterval(() => {
-      chime();
-      chimeCount += 1;
-      if (chimeCount >= 12) stopChimes();
-    }, 1600);
+    const a = ensureChimeAudio();
+    a.currentTime = 0;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { soundOn = false; updateSoundBtn(); });
   }
-
   function stopChimes() {
-    if (chimeTimer) { clearInterval(chimeTimer); chimeTimer = null; }
+    if (chimeAudio) { try { chimeAudio.pause(); chimeAudio.currentTime = 0; } catch (_) {} }
   }
-
   function updateSoundBtn() {
     if (!soundBtn) return;
     soundBtn.textContent = soundOn ? "🔔 Куранты играют" : "🔔 Включить куранты";
     soundBtn.disabled = soundOn;
   }
-
   function startSoundFromGesture() {
-    const acx = ensureAudio();
-    if (!acx) { if (noteEl) noteEl.textContent = "Куранты в этом браузере не играются."; return; }
     soundOn = true;
     updateSoundBtn();
     playChimes();
@@ -1265,13 +1227,10 @@ const Celeb = (() => {
     if (soundBtn) soundBtn.hidden = source === "admin-preview-disabled";
     updateSoundBtn();
     if (noteEl) noteEl.textContent = source === "flag" ? "Анимацию включил админ для всех 🎉" : "";
-    /* Куранты пробуем сразу. Если браузер не дал звук без клика — кнопка под цифрами. */
-    const acx = ensureAudio();
-    if (acx && acx.state === "running") {
-      soundOn = true;
-      updateSoundBtn();
-      playChimes();
-    }
+    /* Куранты: пробуем играть MP3 сразу. Если браузер запретил без клика — кнопка включит. */
+    soundOn = true;
+    updateSoundBtn();
+    playChimes();
     if (closeBtn) closeBtn.focus();
   }
 
