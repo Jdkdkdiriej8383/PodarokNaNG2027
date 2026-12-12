@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>С Новым годом, девочки ✨</title>
-  <meta name="description" content="Новогодний интерактивный сайт-подарок для группы девочек: ёлка с гирляндой, отсчёт до Нового года, личные открытки и предсказания." />
+  <meta name="description" content="Новогодний интерактивный сайт-подарок для группы девочек: ёлка с гирляндой, отсчёт до Нового года, личный раздел для каждой и предсказания." />
   <meta name="theme-color" content="#071a18" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +20,7 @@
       rel="stylesheet"
     />
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=1" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <!-- Snow & confetti canvas -->
@@ -40,7 +40,7 @@
       <h1 id="intro-title" class="gift-card__title">Для вас, девочки</h1>
       <p class="gift-card__subtitle">
         Не открытка из интернета и не «с нг» в чате. Здесь ёлка, которая зажигается,
-        открытки для каждой и немного предсказаний на новый год.
+        отсчёт до Нового года и отдельный раздел для каждой.
       </p>
       <button id="open-gift-btn" class="btn btn--primary btn--glow" type="button">
         <span>Открыть подарок</span>
@@ -53,7 +53,7 @@
   <!-- Header -->
   <header class="topbar">
     <div class="container topbar__inner">
-      <a href="#hero" class="brand">
+      <a href="#/" class="brand">
         <span class="brand__dot" aria-hidden="true"></span>
         <span>NEW YEAR · 2027</span>
       </a>
@@ -71,6 +71,8 @@
   </header>
 
   <main id="main-content">
+  <!-- Общий раздел: главная страница сайта -->
+  <div id="view-hub" class="view">
     <!-- Hero -->
     <section id="hero" class="hero section">
       <div class="container hero__grid">
@@ -83,8 +85,8 @@
             С Новым годом, <span class="accent-italic">девочки!</span>
           </h1>
           <p class="hero__lead reveal">
-            Собрал для вас один сайт вместо шести одинаковых открыток: тут ёлка,
-            которую надо зажечь, отдельная открытка для каждой и пачка предсказаний
+            Собрал для вас один сайт вместо одинаковых открыток: тут ёлка,
+            которую надо зажечь, отдельный раздел для каждой и пачка предсказаний
             на следующий год. Листайте вниз и открывайте всё.
           </p>
           <div class="hero__cta reveal">
@@ -93,7 +95,7 @@
               <span aria-hidden="true">🎄</span>
             </a>
             <a href="#girls-section" class="btn btn--ghost">
-              <span>Открытки для каждой</span>
+              <span>Разделы для каждой</span>
               <span aria-hidden="true">↓</span>
             </a>
           </div>
@@ -255,25 +257,20 @@
       </div>
     </section>
 
-    <!-- Personal cards -->
+    <!-- Личные разделы -->
     <section id="girls-section" class="section">
       <div class="container">
-        <div class="section-head section-head--row reveal">
-          <div>
-            <span class="section-eyebrow">Каждой — своя</span>
-            <h2 class="section-title">Открытки с именем</h2>
-            <p class="section-subtitle">
-              Одинаковых пожеланий тут нет. Найдите свою карточку и откройте её.
-            </p>
-          </div>
-          <button id="open-all-girls-btn" class="btn btn--ghost" type="button">
-            <span>Открыть все</span>
-            <span aria-hidden="true">✦</span>
-          </button>
+        <div class="section-head reveal">
+          <span class="section-eyebrow">Каждой — своя</span>
+          <h2 class="section-title">Комната каждой</h2>
+          <p class="section-subtitle">
+            У каждой девочки свой раздел: пожелание и подарок. Где подарок уже готов —
+            сразу ссылка. Где ещё нет — кнопка закрыта.
+          </p>
         </div>
 
         <div id="girls-grid" class="girls-grid">
-          <!-- Cards are built by app.js from GIFT_CONFIG.girls -->
+          <!-- Карточки строит app.js из GIFT_CONFIG.girls -->
         </div>
       </div>
     </section>
@@ -322,6 +319,26 @@
         </div>
       </div>
     </section>
+  </div>
+  <!-- /view-hub -->
+
+  <!-- Личный раздел: открывается по адресу #/girl/<slug> -->
+  <div id="view-girl" class="view" hidden>
+    <section class="girl-page section">
+      <div class="container">
+        <a class="back-link" href="#/">← Общий раздел</a>
+        <article class="girl-page__card">
+          <span id="girl-emoji" class="girl-page__emoji" aria-hidden="true"></span>
+          <span id="girl-tag" class="girl-page__tag"></span>
+          <h1 id="girl-name" class="girl-page__title"></h1>
+          <p id="girl-lead" class="girl-page__lead"></p>
+          <div id="girl-letter" class="girl-page__letter"></div>
+          <div id="girl-gift" class="girl-page__gift"></div>
+          <nav id="girl-nav" class="girl-page__nav" aria-label="Другие разделы"></nav>
+        </article>
+      </div>
+    </section>
+  </div>
   </main>
 
   <footer class="footer footer--marquee" aria-label="Подпись разработчика">
@@ -339,6 +356,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

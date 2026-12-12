@@ -6,35 +6,77 @@ const GIFT_CONFIG = {
   senderName: "Jdkdkdiriej8383",
   closingMessage:
     "С Новым годом, девочки! Пусть следующий год будет добрым к вам: меньше лишних переживаний, больше классных моментов и людей, с которыми легко. Спасибо, что вы есть.",
-  // Открытки для каждой. Добавляй и удаляй сколько нужно.
+  // Личный раздел для каждой. Порядок здесь = порядок карточек на сайте.
+  // gift.ready: true — подарок уже подарен, есть ссылка.
+  // gift.ready: false — вместо ссылки кнопка «Пока недоступно».
   girls: [
     {
+      slug: "dasha",
       name: "Даша",
       emoji: "🎄",
       tag: "Дорога",
       wish:
         "Пусть год будет щедрым на поездки и неожиданные встречи. И чтобы на каждое «а что если» жизнь отвечала «а почему бы и нет».",
+      letter: [
+        "Даша, с Новым годом! Ты из тех, кто всегда придумает, куда поехать, даже если до этого никто не собирался. Пусть в 2027-м таких «а давай» будет больше.",
+        "Этот раздел — только твой. Ниже пожелание и ссылка на подарок, который уже открыт.",
+      ],
+      gift: {
+        ready: true,
+        title: "Твой прошлый подарок",
+        url: "https://jdkdkdiriej8383.github.io/PodarokNaDR/",
+      },
     },
     {
+      slug: "kira",
       name: "Кира",
       emoji: "❄",
       tag: "Смелость",
       wish:
         "Пусть в новом году хватит смелости на всё, что давно хотелось попробовать. И чтобы рядом были люди, которые говорят «давай» вместо «а может, не надо».",
+      letter: [
+        "Кира, с Новым годом! Ты делаешь то, о чём другие только говорят, что это страшно. Пусть в новом году таких моментов будет больше.",
+        "Пожелание простое: не откладывай то, что давно хочется попробовать. Остальное получится.",
+      ],
+      gift: {
+        ready: false,
+        title: "Новогодний подарок",
+        url: "",
+      },
     },
     {
+      slug: "vika",
       name: "Вика",
       emoji: "✨",
       tag: "Лёгкость",
       wish:
         "Пусть учёба и дела идут спокойно, а выходные будут по-настоящему твоими. Больше любимой музыки в наушниках и меньше поводов для лишних переживаний.",
+      letter: [
+        "Вика, с Новым годом! Пусть дела идут ровно, а выходные будут твоими, без «надо» и «срочно».",
+        "Ниже — подарок, который ты уже получила раньше. Открывай, если захочется вспомнить.",
+      ],
+      gift: {
+        ready: true,
+        title: "Твой прошлый подарок",
+        url: "https://jdkdkdiriej8383.github.io/PodarokVike/",
+      },
     },
     {
+      slug: "sofa",
       name: "Софа",
       emoji: "🎁",
       tag: "Тепло",
       wish:
         "Пусть рядом всегда будут те, с кем тепло и смешно. Чтобы даже обычный вторник превращался в маленький праздник.",
+      letter: [
+        "Софа, с Новым годом! Пусть рядом будут люди, с которыми легко и смешно, а на душе будет спокойно.",
+        "Подарок для тебя я ещё доделываю. Как только всё будет готово, здесь появится кнопка. Пока она закрыта.",
+      ],
+      gift: {
+        ready: false,
+        title: "Новогодний подарок",
+        url: "",
+      },
     },
   ],
 };
@@ -427,58 +469,132 @@ function initTree() {
   updateUI(false);
 }
 
-/* ---------- Открытки для каждой девочки ---------- */
-function initGirlCards() {
+/* ---------- Карточки личных разделов на общей странице ---------- */
+function initHubCards() {
   const grid = document.getElementById("girls-grid");
-  const openAllBtn = document.getElementById("open-all-girls-btn");
-  const cards = [];
+  if (!grid) return;
 
   GIFT_CONFIG.girls.forEach((girl) => {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "girl-card reveal is-visible";
-    card.setAttribute("aria-pressed", "false");
-    card.setAttribute("aria-label", `Открытка для ${girl.name} — нажми, чтобы открыть`);
+    const ready = Boolean(girl.gift && girl.gift.ready && girl.gift.url);
+    const card = document.createElement("article");
+    card.className = "hub-card reveal is-visible";
     card.innerHTML = `
-      <div class="girl-card__inner">
-        <div class="girl-card__face girl-card__front">
-          <span class="girl-card__emoji" aria-hidden="true">${girl.emoji}</span>
-          <span class="girl-card__name">${girl.name}</span>
-          <span class="girl-card__tap">Нажми, чтобы открыть</span>
-        </div>
-        <div class="girl-card__face girl-card__back">
-          <div>
-            <span class="girl-card__tag">${girl.tag}</span>
-            <h3 class="girl-card__title">Для ${girl.name}</h3>
-          </div>
-          <p class="girl-card__text">${girl.wish}</p>
-        </div>
+      <div class="hub-card__top">
+        <span class="hub-card__emoji" aria-hidden="true">${girl.emoji}</span>
+        <span class="hub-card__tag">${girl.tag}</span>
+      </div>
+      <h3 class="hub-card__name">${girl.name}</h3>
+      <p class="hub-card__text">${girl.wish}</p>
+      <div class="hub-card__actions">
+        <a class="btn btn--primary btn--small" href="#/girl/${girl.slug}">Её раздел</a>
+        ${
+          ready
+            ? `<a class="btn btn--ghost btn--small" href="${girl.gift.url}" target="_blank" rel="noopener">Открыть подарок ↗</a>`
+            : `<span class="btn btn--ghost btn--small btn--locked" aria-disabled="true">🔒 Пока недоступно</span>`
+        }
       </div>
     `;
-
-    card.addEventListener("click", () => {
-      const flipped = card.classList.toggle("is-flipped");
-      card.setAttribute("aria-pressed", String(flipped));
-      SoundFX.pop();
-    });
-
     grid.appendChild(card);
-    cards.push(card);
   });
+}
 
-  if (openAllBtn) {
-    openAllBtn.addEventListener("click", () => {
-      const allOpen = cards.every((card) => card.classList.contains("is-flipped"));
-      cards.forEach((card, index) => {
-        setTimeout(() => {
-          card.classList.toggle("is-flipped", !allOpen);
-          card.setAttribute("aria-pressed", String(!allOpen));
-        }, index * 80);
-      });
-      openAllBtn.querySelector("span").textContent = allOpen ? "Открыть все" : "Закрыть все";
-      SoundFX.chime();
+/* ---------- Содержимое личного раздела ---------- */
+function renderGirlPage(girl) {
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+
+  setText("girl-emoji", girl.emoji);
+  setText("girl-tag", girl.tag);
+  setText("girl-name", girl.name);
+  setText("girl-lead", girl.wish);
+
+  const letterEl = document.getElementById("girl-letter");
+  if (letterEl) {
+    letterEl.textContent = "";
+    (girl.letter || []).forEach((paragraph) => {
+      const p = document.createElement("p");
+      p.textContent = paragraph;
+      letterEl.appendChild(p);
     });
   }
+
+  const giftEl = document.getElementById("girl-gift");
+  if (giftEl) {
+    const ready = Boolean(girl.gift && girl.gift.ready && girl.gift.url);
+    giftEl.innerHTML = `
+      <span class="girl-page__gift-title">${(girl.gift && girl.gift.title) || "Подарок"}</span>
+      <p class="girl-page__gift-note">${
+        ready
+          ? "Сайт откроется в новой вкладке."
+          : "Пока недоступно. Кнопка откроется, когда подарок будет готов."
+      }</p>
+      ${
+        ready
+          ? `<a class="btn btn--primary" href="${girl.gift.url}" target="_blank" rel="noopener">Открыть подарок ↗</a>`
+          : `<span class="btn btn--ghost btn--locked" aria-disabled="true">🔒 Пока недоступно</span>`
+      }
+    `;
+  }
+
+  const navEl = document.getElementById("girl-nav");
+  if (navEl) {
+    navEl.textContent = "";
+    GIFT_CONFIG.girls
+      .filter((item) => item.slug !== girl.slug)
+      .forEach((item) => {
+        const link = document.createElement("a");
+        link.className = "btn btn--ghost btn--small";
+        link.href = `#/girl/${item.slug}`;
+        link.textContent = `${item.emoji} ${item.name}`;
+        navEl.appendChild(link);
+      });
+    const back = document.createElement("a");
+    back.className = "btn btn--ghost btn--small";
+    back.href = "#/";
+    back.textContent = "← Общий раздел";
+    navEl.appendChild(back);
+  }
+}
+
+/* ---------- Переключение между общим и личными разделами ---------- */
+function initRouter() {
+  const hub = document.getElementById("view-hub");
+  const girlView = document.getElementById("view-girl");
+  if (!hub || !girlView) return;
+
+  const baseTitle = document.title;
+  let currentSlug = null;
+
+  function readSlug() {
+    const match = /^#\/girl\/([^/?]+)/.exec(window.location.hash);
+    return match ? match[1] : null;
+  }
+
+  function apply() {
+    const slug = readSlug();
+    const girl = GIFT_CONFIG.girls.find((item) => item.slug === slug);
+
+    if (girl) {
+      renderGirlPage(girl);
+      girlView.hidden = false;
+      hub.hidden = true;
+      document.title = `${girl.name} — с Новым годом ✨`;
+    } else {
+      girlView.hidden = true;
+      hub.hidden = false;
+      document.title = baseTitle;
+    }
+
+    if (currentSlug !== slug) {
+      currentSlug = slug;
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }
+
+  window.addEventListener("hashchange", apply);
+  apply();
 }
 
 /* ---------- Предсказания ---------- */
@@ -576,8 +692,9 @@ document.addEventListener("DOMContentLoaded", () => {
   initReveal();
   initCountdown();
   initTree();
-  initGirlCards();
+  initHubCards();
   initPredictions();
+  initRouter();
 
   // 4. Финальный салют
   document.getElementById("celebrate-again-btn").addEventListener("click", () => {

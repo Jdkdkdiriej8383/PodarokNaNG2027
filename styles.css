@@ -720,110 +720,202 @@ body.is-locked {
   color: var(--ink);
 }
 
-/* ---------- Girl cards ---------- */
+/* ---------- Карточки личных разделов ---------- */
+.view[hidden] {
+  display: none !important;
+}
+
 .girls-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 
-.girl-card {
-  perspective: 1200px;
-  height: 250px;
-  cursor: pointer;
-  background: none;
-  border: none;
-  padding: 0;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-}
-
-.girl-card__inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.girl-card.is-flipped .girl-card__inner {
-  transform: rotateY(180deg);
-}
-
-.girl-card__face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  border-radius: var(--radius-md);
-  padding: 24px;
+.hub-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  overflow: hidden;
-}
-
-.girl-card__front {
-  justify-content: space-between;
+  gap: 10px;
+  padding: 26px;
+  border-radius: var(--radius-md);
   background: linear-gradient(155deg, #134741, #0a2724);
   border: 1px solid rgba(242, 199, 110, 0.22);
   box-shadow: var(--shadow-sm);
   transition: border-color 0.25s ease, transform 0.25s ease;
 }
 
-.girl-card:hover .girl-card__front {
+.hub-card:hover {
   border-color: var(--gold);
+  transform: translateY(-3px);
 }
 
-.girl-card__emoji {
+.hub-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hub-card__emoji {
   font-size: 26px;
 }
 
-.girl-card__name {
+.hub-card__tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.hub-card__name {
+  margin: 0;
   font-family: var(--font-serif);
   font-size: 34px;
   line-height: 1.1;
   color: #fff6ec;
 }
 
-.girl-card__tap {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(238, 247, 243, 0.6);
+.hub-card__text {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(238, 247, 243, 0.72);
 }
 
-.girl-card__back {
-  transform: rotateY(180deg);
-  justify-content: space-between;
-  background: linear-gradient(160deg, #f7f2e4, #e9e2cf);
-  border: 1px solid rgba(242, 199, 110, 0.5);
+.hub-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.btn--small {
+  padding: 10px 16px;
+  font-size: 13.5px;
+}
+
+.btn--locked {
+  color: var(--ink-muted);
+  border-style: dashed;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn--locked:hover {
+  transform: none;
+  border-color: var(--border);
+}
+
+/* ---------- Личный раздел ---------- */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.back-link:hover {
+  color: var(--gold);
+}
+
+.girl-page {
+  padding-top: 48px;
+}
+
+.girl-page__card {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 48px 40px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, #12433c 0%, #071c19 100%);
+  border: 1px solid rgba(242, 199, 110, 0.22);
   box-shadow: var(--shadow-md);
-  color: #1c2b28;
+  text-align: center;
 }
 
-.girl-card__tag {
+.girl-page__emoji {
+  display: block;
+  font-size: 40px;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.girl-page__tag {
+  display: inline-block;
+  margin-bottom: 12px;
   font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.girl-page__title {
+  margin: 0 0 14px;
+  font-family: var(--font-serif);
+  font-size: clamp(38px, 7vw, 64px);
+  font-weight: 600;
+  line-height: 1.05;
+  color: #fff8f0;
+}
+
+.girl-page__lead {
+  margin: 0 auto 30px;
+  max-width: 560px;
+  font-size: 17px;
+  color: rgba(255, 248, 240, 0.85);
+}
+
+.girl-page__letter {
+  display: grid;
+  gap: 14px;
+  max-width: 620px;
+  margin: 0 auto 30px;
+  text-align: left;
+}
+
+.girl-page__letter p {
+  margin: 0;
+  font-size: 16.5px;
+  color: rgba(255, 248, 240, 0.88);
+}
+
+.girl-page__gift {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  max-width: 620px;
+  margin: 0 auto 26px;
+  padding: 24px 20px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+}
+
+.girl-page__gift-title {
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #8a6a1f;
+  color: var(--gold);
 }
 
-.girl-card__title {
-  margin: 2px 0 4px;
-  font-family: var(--font-serif);
-  font-size: 25px;
-  line-height: 1.12;
-  color: #10201d;
-}
-
-.girl-card__text {
+.girl-page__gift-note {
   margin: 0;
   font-size: 13.5px;
-  line-height: 1.55;
-  color: #35433f;
-  overflow-y: auto;
+  color: var(--ink-muted);
+}
+
+.girl-page__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
 }
 
 /* ---------- Prediction cards ---------- */
@@ -1084,9 +1176,25 @@ body.is-locked {
 
   .hero__cta .btn,
   .tree-actions .btn,
-  #random-prediction-btn,
-  #open-all-girls-btn {
+  #random-prediction-btn {
     width: 100%;
+  }
+
+  .hub-card__actions .btn,
+  .girl-page__nav .btn {
+    flex: 1 1 100%;
+  }
+
+  .girl-page {
+    padding-top: 28px;
+  }
+
+  .girl-page__card {
+    padding: 32px 20px;
+  }
+
+  .girl-page__lead {
+    font-size: 15.5px;
   }
 
   .girls-grid,
@@ -1095,21 +1203,20 @@ body.is-locked {
     gap: 14px;
   }
 
-  .girl-card {
-    height: 220px;
+  .hub-card {
+    padding: 22px;
+  }
+
+  .hub-card__name {
+    font-size: 30px;
   }
 
   .fortune-card {
     height: 190px;
   }
 
-  .girl-card__face,
   .fortune-card__face {
     padding: 18px 20px;
-  }
-
-  .girl-card__name {
-    font-size: 30px;
   }
 
   .tree-stage {
