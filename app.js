@@ -1062,6 +1062,12 @@ document.addEventListener("DOMContentLoaded", () => {
   document.body.classList.add("is-locked");
 
   openGiftBtn.addEventListener("click", () => {
+    /* Первая кнопка: включаем Jingle Bells и заранее открываем звук курантов. Телефон разрешает звук после нажатия на этой же странице. */
+    try {
+      const wa = document.getElementById("player-audio");
+      if (wa && wa.paused) { wa.loop = true; wa.play().then(() => MusicBar.refresh()).catch(() => {}); }
+    } catch (_) {}
+    try { Celeb.unlockAudio(); } catch (_) {}
     introOverlay.classList.add("is-opened");
     document.body.classList.remove("is-locked");
     FX.burst(window.innerWidth / 2, window.innerHeight * 0.45, 110);
@@ -1302,6 +1308,7 @@ const Celeb = (() => {
     soundBtn.disabled = false;
     soundBtn.textContent = "🔔 Включить куранты";
   }
+  function unlockAudio() { unlockChimeAudio(); }
   function startSoundFromGesture() {
     if (Date.now() < soundCdUntil) return;
     soundCdUntil = Date.now() + 60000;
@@ -1634,7 +1641,7 @@ const Celeb = (() => {
     setInterval(autoCheck, 30000);
   }
 
-  return { init, show, hide };
+  return { init, show, hide, unlockAudio };
 })();
 
 document.addEventListener("DOMContentLoaded", () => {
