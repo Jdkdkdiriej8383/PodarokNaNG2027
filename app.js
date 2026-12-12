@@ -1101,8 +1101,8 @@ const Celeb = (() => {
   let overlay = null, canvas = null, ctx = null, closeBtn = null, soundBtn = null, noteEl = null;
   let adminBtn = null, isAdmin = false, showing = false, shownThisSession = false;
   let corks = [], phase = "clock", showStartMs = 0, lastStrikeIdx = 0;
-  const STRIKE_START = 71.7;
-  const STRIKE_TIMES = [71.7, 75.5, 79.1, 82.6, 86.2, 89.6, 93.0, 96.4, 99.8, 103.3, 106.8, 110.2];
+  const STRIKE_START = 16.4;
+  const STRIKE_TIMES = [16.4, 20.2, 23.8, 27.3, 30.9, 34.3, 37.7, 41.1, 44.5, 48.0, 51.5, 54.9];
   let flagOn = false, lastFlagVersion = 0, rafId = null, fireworks = [], spawnTimer = null;
   let audioCtx = null, chimeTimer = null, chimeCount = 0, soundOn = false;
 
@@ -1177,7 +1177,7 @@ const Celeb = (() => {
 
   /* --- Сцена по времени курантов: мелодия -> циферблат к 12:00 -> удары, пробки, салют, надпись --- */
   function audioPos() {
-    if (chimeAudio && !chimeAudio.paused && isFinite(chimeAudio.currentTime)) return chimeAudio.currentTime;
+    if (chimeAudio && isFinite(chimeAudio.currentTime) && chimeAudio.currentTime > 0) return chimeAudio.currentTime;
     return (Date.now() - showStartMs) / 1000;
   }
   function setClockHands(progress) {
@@ -1351,7 +1351,7 @@ const Celeb = (() => {
     const res = await fetch(FLAG_URL, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ on, v: Date.now() }),
+      body: JSON.stringify({ src: "admin", on, v: Date.now() }),
     });
     if (!res.ok) throw new Error("flag write failed " + res.status);
     return res.json();
@@ -1359,9 +1359,10 @@ const Celeb = (() => {
 
   function handleFlag(flag) {
     if (!flag || typeof flag !== "object") return;
+    if (flag.src !== "admin") return;
     const on = Boolean(flag.on);
     const version = Number(flag.v || 0);
-    if (version && version <= lastFlagVersion && on === flagOn) return;
+    if (version && lastFlagVersion && version <= lastFlagVersion) return;
     lastFlagVersion = version;
     flagOn = on;
     refreshAdminBtn();
