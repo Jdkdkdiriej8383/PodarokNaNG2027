@@ -1107,7 +1107,7 @@ const Celeb = (() => {
   let phase = "clock", showStartMs = 0, lastStrikeIdx = 0;
   const STRIKE_START = 21.1;
   const STRIKE_TIMES = [21.1, 24.9, 28.3, 31.7, 35.1, 38.5, 41.9, 45.2, 48.5, 51.8, 55.1, 58.5];
-  let flagOn = false, lastFlagVersion = 0, rafId = null, fireworks = [], spawnTimer = null;
+  let flagOn = false, lastFlagVersion = 0, adminClosedOnce = false, rafId = null, fireworks = [], spawnTimer = null;
   let audioCtx = null, chimeTimer = null, chimeCount = 0, soundOn = false;
 
   function isAutoCelebDay() {
@@ -1337,16 +1337,20 @@ const Celeb = (() => {
     return res.json();
   }
 
+  let flagPrimed = false;
   function handleFlag(flag) {
     if (!flag || typeof flag !== "object") return;
     if (flag.src !== "admin") return;
     const on = Boolean(flag.on);
     const version = Number(flag.v || 0);
     if (version && lastFlagVersion && version <= lastFlagVersion) return;
+    const firstRead = !flagPrimed;
+    flagPrimed = true;
     lastFlagVersion = version;
     flagOn = on;
     refreshAdminBtn();
-    if (on && !showing) show("flag");
+    // При входе/обновлении не показываем: только если админ включил уже после загрузки страницы.
+    if (on && !showing && !firstRead && !adminClosedOnce) show("flag");
     if (!on && showing && !isAutoCelebDay()) hide();
   }
 
@@ -1364,12 +1368,14 @@ const Celeb = (() => {
   async function onAdminClick() {
     try {
       const next = !flagOn;
+      if (next) adminClosedOnce = false;
       const saved = await writeFlag(next);
       handleFlag(saved);
       if (noteEl && showing) noteEl.textContent = next ? "Анимация включена у всех" : "Анимация для всех выключена.";
       if (!next && showing && !isAutoCelebDay()) hide();
     } catch (err) {
       flagOn = !flagOn;
+      adminClosedOnce = false;
       refreshAdminBtn();
       if (!showing) show("flag");
       if (noteEl) noteEl.textContent = "Общая база ещё не создана. Пока анимация видна только тебе.";
@@ -1397,7 +1403,7 @@ const Celeb = (() => {
     adminBtn = document.getElementById("admin-celeb-btn");
     if (!overlay || !canvas) return;
     ctx = canvas.getContext("2d");
-    if (closeBtn) closeBtn.addEventListener("click", hide);
+    if (closeBtn) closeBtn.addEventListener("click", () => { adminClosedOnce = true; hide(); });
     if (soundBtn) soundBtn.addEventListener("click", startSoundFromGesture);
     if (adminBtn) adminBtn.addEventListener("click", onAdminClick);
     window.addEventListener("resize", () => { if (showing) { resize(); buildGarlands(); } });
