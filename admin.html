@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Админка · Новый год 2027</title>
+  <meta name="theme-color" content="#071a18" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px 14px 32px; min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(120% 90% at 50% 0%, #12433c 0%, #071a18 60%, #040d0c 100%);
+      color: #fff6ec;
+    }
+    h1 { font-size: 20px; margin: 4px 0 2px; text-align: center; }
+    .sub { text-align: center; color: #b7c9c2; font-size: 13px; margin: 0 0 16px; }
+    .status {
+      border: 1px solid rgba(242,199,110,.4); border-radius: 14px;
+      padding: 10px 14px; font-size: 14px; margin-bottom: 14px;
+      background: rgba(255,255,255,.05); text-align: center;
+    }
+    button {
+      display: block; width: 100%; margin: 0 0 10px; padding: 14px 16px;
+      border-radius: 14px; border: 1px solid rgba(242,199,110,.45);
+      background: rgba(255,255,255,.07); color: #fff6ec;
+      font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active { transform: scale(.99); }
+    button.primary {
+      background: linear-gradient(135deg, #f7d894, #d9a84e); color: #1a1206;
+      border-color: transparent;
+    }
+    button:disabled { opacity: .55; }
+    label { display: block; font-size: 13px; color: #b7c9c2; margin: 16px 0 6px; }
+    input {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(242,199,110,.45); background: rgba(255,255,255,.07);
+      color: #fff6ec; font: inherit; font-size: 16px; margin-bottom: 10px;
+    }
+    .note { font-size: 12px; color: #8fa79d; text-align: center; margin-top: 14px; }
+    .msg { min-height: 20px; text-align: center; font-size: 14px; color: #f2c76e; margin: 6px 0 10px; }
+  </style>
+</head>
+<body>
+  <h1>🎉 Админка</h1>
+  <p class="sub">Сайт «С Новым годом, девочки»</p>
+  <div id="status" class="status">Загрузка…</div>
+  <div id="msg" class="msg"></div>
+
+  <button id="btn-toggle" class="primary" type="button">Включить анимацию у всех</button>
+  <button id="btn-fireworks" type="button">🎆 Салют у всех</button>
+  <button id="btn-snow" type="button">❄ Снег вкл / выкл у всех</button>
+  <button id="btn-music" type="button">⏸ Остановить музыку у всех</button>
+  <button id="btn-reload" type="button">🔄 Перезагрузить сайт у всех</button>
+
+  <label for="banner-input">Надпись на сайте</label>
+  <input id="banner-input" type="text" placeholder="С Новым годом!" maxlength="120" />
+  <button id="btn-banner" type="button">Показать надпись</button>
+  <button id="btn-banner-off" type="button">Скрыть надпись</button>
+
+  <p class="note">Команды доходят до открытых сайтов за 5 секунд.</p>
+
+<script>
+  var FLAG_URL = "https://ny2027girl-default-rtdb.firebaseio.com/celebration.json";
+  var statusEl = document.getElementById("status");
+  var msgEl = document.getElementById("msg");
+  var toggleBtn = document.getElementById("btn-toggle");
+  var state = null;
+  var busy = false;
+
+  try {
+    if (window.Telegram && Telegram.WebApp) {
+      Telegram.WebApp.ready();
+      Telegram.WebApp.expand();
+    }
+  } catch (_) {}
+
+  function say(text) { msgEl.textContent = text || ""; }
+
+  async function readState() {
+    var res = await fetch(FLAG_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("bad " + res.status);
+    return res.json();
+  }
+
+  async function writeState(patch) {
+    var fresh = state || (await readState());
+    var payload = Object.assign({}, fresh, { src: "admin", v: Date.now() }, patch || {});
+    if (patch && patch.cmd) payload.cmdV = Date.now();
+    else if (patch && payload.cmd) { payload.cmd = ""; payload.cmdV = 0; }
+    var res = await fetch(FLAG_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error("bad " + res.status);
+    return res.json();
+  }
+
+  function render() {
+    if (!state) { statusEl.textContent = "Загрузка…"; return; }
+    var snow = state.snow === false ? "выкл" : "вкл";
+    var banner = state.banner ? ' Надпись: «' + state.banner + '».' : "";
+    statusEl.textContent =
+      (state.on ? "Анимация включена у всех." : "Анимация выключена.") +
+      " Снег: " + snow + "." + banner;
+    toggleBtn.textContent = state.on ? "Выключить анимацию у всех" : "Включить анимацию у всех";
+    var inp = document.getElementById("banner-input");
+    if (inp && document.activeElement !== inp) inp.value = state.banner || "";
+  }
+
+  async function run(fn, doneText) {
+    if (busy) return;
+    busy = true;
+    say("Секунду…");
+    try {
+      state = await fn();
+      render();
+      say(doneText || "Готово.");
+    } catch (_) {
+      say("Не получилось. Проверь интернет и попробуй ещё раз.");
+    }
+    busy = false;
+  }
+
+  toggleBtn.addEventListener("click", function () {
+    run(async function () {
+      var fresh = await readState();
+      var next = !fresh.on;
+      return writeState({ on: next, cmd: "" });
+    }, "Сделал.");
+  });
+
+  document.getElementById("btn-fireworks").addEventListener("click", function () {
+    run(function () { return writeState({ cmd: "fireworks" }); }, "Салют у всех!");
+  });
+  document.getElementById("btn-music").addEventListener("click", function () {
+    run(function () { return writeState({ cmd: "stopMusic" }); }, "Музыка остановлена у всех.");
+  });
+  document.getElementById("btn-reload").addEventListener("click", function () {
+    run(function () { return writeState({ cmd: "reload" }); }, "Сайты перезагрузятся.");
+  });
+  document.getElementById("btn-snow").addEventListener("click", function () {
+    run(async function () {
+      var fresh = await readState();
+      var cur = typeof fresh.snow === "boolean" ? fresh.snow : true;
+      return writeState({ snow: !cur });
+    }, "Снег переключён.");
+  });
+  document.getElementById("btn-banner").addEventListener("click", function () {
+    var text = document.getElementById("banner-input").value.trim();
+    run(function () { return writeState({ banner: text }); }, "Надпись показана.");
+  });
+  document.getElementById("btn-banner-off").addEventListener("click", function () {
+    document.getElementById("banner-input").value = "";
+    run(function () { return writeState({ banner: "" }); }, "Надпись скрыта.");
+  });
+
+  (async function () {
+    try { state = await readState(); } catch (_) { state = null; }
+    render();
+    setInterval(async function () {
+      try { state = await readState(); render(); } catch (_) {}
+    }, 5000);
+  })();
+</script>
+</body>
+</html>

@@ -1347,6 +1347,7 @@ const Celeb = (() => {
     const now = Date.now();
     const payload = Object.assign({}, fresh, { src: "admin", v: now }, patch || {});
     if (patch && patch.cmd) payload.cmdV = now;
+    else if (patch && payload.cmd) { payload.cmd = ""; payload.cmdV = 0; }
     const res = await fetch(FLAG_URL, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -1404,7 +1405,7 @@ const Celeb = (() => {
       lastCmdV = cmdV;
       let own = false;
       try { own = String(sessionStorage.getItem("adminSentCmdV") || "") === String(cmdV); } catch (_) {}
-      if (!firstRead && !own) execCmd(flag.cmd);
+      if (!own) execCmd(flag.cmd);
     }
     if (version && lastFlagVersion && version <= lastFlagVersion) return;
     lastFlagVersion = version;
@@ -1437,9 +1438,8 @@ const Celeb = (() => {
   }
 
   async function sendCmd(cmd) {
-    const now = Date.now();
-    try { sessionStorage.setItem("adminSentCmdV", String(now)); } catch (_) {}
-    const saved = await writeState({ cmd, cmdV: now });
+    const saved = await writeState({ cmd });
+    try { sessionStorage.setItem("adminSentCmdV", String(saved.cmdV || "")); } catch (_) {}
     handleFlag(saved);
     execCmd(cmd);
   }
@@ -1465,6 +1465,8 @@ const Celeb = (() => {
   }
 
   function openPanel() {
+    const viaParam = new URLSearchParams(window.location.search).has("admin");
+    if (!isAdmin && !viaParam) return;
     const panel = document.getElementById("admin-panel");
     if (panel) panel.hidden = false;
     pollFlag();
@@ -1518,7 +1520,6 @@ const Celeb = (() => {
         if (adminBtn) adminBtn.hidden = false;
         const panel = document.getElementById("admin-panel");
         if (panel) panel.hidden = false;
-        initPanel();
       }
     } catch (_) {}
   }
@@ -1535,6 +1536,13 @@ const Celeb = (() => {
     if (closeBtn) closeBtn.addEventListener("click", () => { adminClosedOnce = true; hide(); });
     if (soundBtn) soundBtn.addEventListener("click", startSoundFromGesture);
     if (adminBtn) adminBtn.addEventListener("click", openPanel);
+    initPanel();
+    if (new URLSearchParams(window.location.search).has("admin")) {
+      isAdmin = true;
+      if (adminBtn) adminBtn.hidden = false;
+      const panel = document.getElementById("admin-panel");
+      if (panel) panel.hidden = false;
+    }
     window.addEventListener("resize", () => { if (showing) { resize(); buildGarlands(); } });
     detectAdmin();
     pollFlag();
