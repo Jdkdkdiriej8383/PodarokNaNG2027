@@ -423,23 +423,25 @@
     <div id="celeb-garland" class="celeb__garland" aria-hidden="true"></div>
     <div class="celeb__content">
       <div id="celeb-clock" class="celeb__clock" aria-hidden="true">
-        <svg viewBox="0 0 200 200" role="img" aria-label="Куранты">
-          <circle class="celeb-clock-face" cx="100" cy="100" r="94"></circle>
-          <text class="celeb-clock-num" x="100" y="24" text-anchor="middle">XII</text>
-          <text class="celeb-clock-num" x="140" y="34" text-anchor="middle">I</text>
-          <text class="celeb-clock-num" x="168" y="62" text-anchor="middle">II</text>
-          <text class="celeb-clock-num" x="178" y="104" text-anchor="middle">III</text>
-          <text class="celeb-clock-num" x="168" y="146" text-anchor="middle">IIII</text>
-          <text class="celeb-clock-num" x="140" y="174" text-anchor="middle">V</text>
-          <text class="celeb-clock-num" x="100" y="184" text-anchor="middle">VI</text>
-          <text class="celeb-clock-num" x="60" y="174" text-anchor="middle">VII</text>
-          <text class="celeb-clock-num" x="32" y="146" text-anchor="middle">VIII</text>
-          <text class="celeb-clock-num" x="22" y="104" text-anchor="middle">IX</text>
-          <text class="celeb-clock-num" x="32" y="62" text-anchor="middle">X</text>
-          <text class="celeb-clock-num" x="60" y="34" text-anchor="middle">XI</text>
-          <g id="celeb-hour-hand"><line class="celeb-clock-hand celeb-clock-hand--hour" x1="100" y1="100" x2="100" y2="56"></line></g>
-          <g id="celeb-minute-hand"><line class="celeb-clock-hand celeb-clock-hand--minute" x1="100" y1="100" x2="100" y2="28"></line></g>
-          <circle class="celeb-clock-pin" cx="100" cy="100" r="6"></circle>
+        <svg viewBox="0 0 240 280" role="img" aria-label="Куранты на Спасской башне">
+          <path class="celeb-tower-roof" d="M78 78 L120 18 L162 78 Z"></path>
+          <circle class="celeb-tower-star" cx="120" cy="26" r="7"></circle>
+          <path class="celeb-tower-star-rays" d="M120 8 V16 M120 36 V44 M102 26 H110 M130 26 H138 M107 13 L113 19 M133 13 L127 19 M107 39 L113 33 M133 39 L127 33"></path>
+          <rect class="celeb-tower-top" x="82" y="74" width="76" height="16" rx="3"></rect>
+          <rect class="celeb-tower-body" x="72" y="88" width="96" height="150" rx="4"></rect>
+          <rect class="celeb-tower-band" x="72" y="126" width="96" height="6"></rect>
+          <path class="celeb-tower-gate" d="M104 238 L104 208 A16 16 0 0 1 136 208 L136 238 Z"></path>
+          <rect class="celeb-tower-window" x="112" y="142" width="16" height="20" rx="7"></rect>
+          <circle class="celeb-clock-face" cx="120" cy="108" r="27"></circle>
+          <circle class="celeb-clock-rim" cx="120" cy="108" r="27"></circle>
+          <circle class="celeb-clock-rim-inner" cx="120" cy="108" r="22.5"></circle>
+          <g class="celeb-clock-ticks">
+            <line x1="120" y1="84" x2="120" y2="89"></line><line x1="132" y1="87.3" x2="131" y2="91.7"></line><line x1="140.8" y1="96" x2="136.5" y2="99"></line><line x1="144" y1="108" x2="139" y2="108"></line><line x1="140.8" y1="120" x2="136.5" y2="117"></line><line x1="132" y1="128.7" x2="131" y2="124.3"></line><line x1="120" y1="132" x2="120" y2="127"></line><line x1="108" y1="128.7" x2="109" y2="124.3"></line><line x1="99.2" y1="120" x2="103.5" y2="117"></line><line x1="96" y1="108" x2="101" y2="108"></line><line x1="99.2" y1="96" x2="103.5" y2="99"></line><line x1="108" y1="87.3" x2="109" y2="91.7"></line>
+          </g>
+          <text class="celeb-clock-num celeb-clock-num--xii" x="120" y="95" text-anchor="middle">XII</text>
+          <g id="celeb-hour-hand"><line class="celeb-clock-hand celeb-clock-hand--hour" x1="120" y1="108" x2="120" y2="94"></line></g>
+          <g id="celeb-minute-hand"><line class="celeb-clock-hand celeb-clock-hand--minute" x1="120" y1="108" x2="120" y2="88"></line></g>
+          <circle class="celeb-clock-pin" cx="120" cy="108" r="3.2"></circle>
         </svg>
         <p class="celeb__clock-text">Куранты играют мелодию… скоро полночь!</p>
       </div>
@@ -465,6 +467,6 @@
     <button id="music-bar-next" class="music-bar__next" type="button" aria-label="Следующий трек">⏭</button>
   </div>
 
-  <script src="app.js?v=22"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>

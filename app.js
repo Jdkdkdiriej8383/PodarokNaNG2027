@@ -1101,8 +1101,8 @@ const Celeb = (() => {
   let overlay = null, canvas = null, ctx = null, closeBtn = null, soundBtn = null, noteEl = null;
   let adminBtn = null, isAdmin = false, showing = false, shownThisSession = false;
   let corks = [], phase = "clock", showStartMs = 0, lastStrikeIdx = 0;
-  const STRIKE_START = 16.4;
-  const STRIKE_TIMES = [16.4, 20.2, 23.8, 27.3, 30.9, 34.3, 37.7, 41.1, 44.5, 48.0, 51.5, 54.9];
+  const STRIKE_START = 21.1;
+  const STRIKE_TIMES = [21.1, 24.9, 28.3, 31.7, 35.1, 38.5, 41.9, 45.2, 48.5, 51.8, 55.1, 58.5];
   let flagOn = false, lastFlagVersion = 0, rafId = null, fireworks = [], spawnTimer = null;
   let audioCtx = null, chimeTimer = null, chimeCount = 0, soundOn = false;
 
@@ -1185,8 +1185,8 @@ const Celeb = (() => {
     const minuteEl = document.getElementById("celeb-minute-hand");
     const minuteAngle = 330 + progress * 30;
     const hourAngle = 357.5 + progress * 2.5;
-    if (minuteEl) minuteEl.setAttribute("transform", "rotate(" + minuteAngle.toFixed(2) + " 100 100)");
-    if (hourEl) hourEl.setAttribute("transform", "rotate(" + hourAngle.toFixed(2) + " 100 100)");
+    if (minuteEl) minuteEl.setAttribute("transform", "rotate(" + minuteAngle.toFixed(2) + " 120 108)");
+    if (hourEl) hourEl.setAttribute("transform", "rotate(" + hourAngle.toFixed(2) + " 120 108)");
   }
   function strikeMoment() {
     phase = "struck";

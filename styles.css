@@ -1752,13 +1752,24 @@ body.is-locked {
 .celeb__actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .celeb__admin-note { min-height: 1.4em; color: var(--gold); font-size: 13px; margin: 14px 0 0; }
 /* Циферблат: виден, пока играют куранты до полуночи */
-.celeb__clock { width: min(64vw, 300px); margin: 0 auto 6px; }
+.celeb__clock { width: min(58vw, 300px); margin: 0 auto 6px; }
 .celeb__clock svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 22px rgba(242,199,110,.45)); }
-.celeb-clock-face { fill: #fff6ec; stroke: var(--gold); stroke-width: 6; }
-.celeb-clock-num { fill: #123b35; font-family: var(--font-serif); font-size: 18px; font-weight: 700; }
-.celeb-clock-hand { stroke: #123b35; stroke-width: 7; stroke-linecap: round; }
-.celeb-clock-hand--minute { stroke-width: 4; stroke: #b4552d; }
-.celeb-clock-pin { fill: var(--gold); stroke: #123b35; stroke-width: 2; }
+.celeb-tower-roof { fill: #14532d; stroke: #0c2e1f; stroke-width: 2; stroke-linejoin: round; }
+.celeb-tower-star { fill: #f2c76e; stroke: #b4552d; stroke-width: 1.5; }
+.celeb-tower-star-rays { stroke: #f2c76e; stroke-width: 2; stroke-linecap: round; }
+.celeb-tower-top { fill: #fff6ec; stroke: #d9c7a3; stroke-width: 2; }
+.celeb-tower-body { fill: #f6e8c8; stroke: #d9c7a3; stroke-width: 2; }
+.celeb-tower-band { fill: #b4552d; opacity: .85; }
+.celeb-tower-gate { fill: #123b35; stroke: #d9c7a3; stroke-width: 2; }
+.celeb-tower-window { fill: #123b35; opacity: .85; }
+.celeb-clock-face { fill: #fff6ec; stroke: none; }
+.celeb-clock-rim { fill: none; stroke: #b4552d; stroke-width: 4; }
+.celeb-clock-rim-inner { fill: none; stroke: #f2c76e; stroke-width: 1.5; }
+.celeb-clock-ticks line { stroke: #123b35; stroke-width: 2; stroke-linecap: round; }
+.celeb-clock-num { fill: #123b35; font-family: var(--font-serif); font-size: 9px; font-weight: 700; letter-spacing: .02em; }
+.celeb-clock-hand { stroke: #123b35; stroke-width: 3.2; stroke-linecap: round; }
+.celeb-clock-hand--minute { stroke-width: 2; stroke: #b4552d; }
+.celeb-clock-pin { fill: #b4552d; stroke: #fff6ec; stroke-width: 1; }
 .celeb__clock-text { color: var(--gold); font-size: 15px; margin: 10px 0 0; letter-spacing: .02em; }
 .celeb[data-phase="clock"] .celeb__kicker,
 .celeb[data-phase="clock"] .celeb__year,
