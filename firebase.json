@@ -1,0 +1,19 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      ".github/**",
+      "**/node_modules/**",
+      "**/*.zip",
+      "**/*.toml",
+      "**/*.md",
+      "**/*.ps1"
+    ],
+    "cleanUrls": false,
+    "rewrites": [
+      { "source": "**", "destination": "/index.html" }
+    ]
+  }
+}
