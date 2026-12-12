@@ -384,6 +384,12 @@ const FX = (() => {
       }
       return snowOn;
     },
+    setSnow(on) {
+      snowOn = Boolean(on);
+      if (snowOn) ensureLoop(); else ctx.clearRect(0, 0, width, height);
+      return snowOn;
+    },
+    isSnowOn() { return snowOn; },
     burstFrom(el, count = 60) {
       const rect = el.getBoundingClientRect();
       burst(rect.left + rect.width / 2, rect.top + rect.height / 2, count);
@@ -1239,6 +1245,14 @@ const Celeb = (() => {
 
   /* --- Куранты: настоящий MP3 (бой на Красной площади + 12 ударов). --- */
   let chimeAudio = null;
+  function pauseAllMusic() {
+    ["player-audio", "girl-audio"].forEach((id) => {
+      const a = document.getElementById(id);
+      if (a && !a.paused) { try { a.pause(); } catch (_) {} }
+    });
+    try { if (typeof MusicBar !== "undefined") MusicBar.refresh(); } catch (_) {}
+  }
+
   function ensureChimeAudio() {
     if (!chimeAudio) {
       chimeAudio = new Audio("music/kuranty.mp3");
@@ -1289,6 +1303,7 @@ const Celeb = (() => {
     setClockHands(0);
     if (spawnTimer) clearInterval(spawnTimer);
     spawnTimer = setInterval(() => { if (phase === "struck") launch(); }, 2000);
+    pauseAllMusic();
     if (soundBtn) soundBtn.hidden = source === "admin-preview-disabled";
     updateSoundBtn();
     if (noteEl) noteEl.textContent = source === "flag" ? "Анимацию включил админ для всех 🎉" : "";
@@ -1327,31 +1342,78 @@ const Celeb = (() => {
     }
   }
 
-  async function writeFlag(on) {
+  async function writeState(patch) {
+    const fresh = (await readFlag()) || {};
+    const now = Date.now();
+    const payload = Object.assign({}, fresh, { src: "admin", v: now }, patch || {});
+    if (patch && patch.cmd) payload.cmdV = now;
     const res = await fetch(FLAG_URL, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ src: "admin", on, v: Date.now() }),
+      body: JSON.stringify(payload),
     });
     if (!res.ok) throw new Error("flag write failed " + res.status);
     return res.json();
   }
 
-  let flagPrimed = false;
+  let flagPrimed = false, lastCmdV = 0, panelState = { snow: null, banner: "" };
+
+  function applySnow(flag) {
+    if (typeof flag.snow === "boolean" && flag.snow !== panelState.snow) {
+      panelState.snow = flag.snow;
+      try { FX.setSnow(flag.snow); } catch (_) {}
+      const t = document.getElementById("snow-icon");
+      const b = document.getElementById("snow-toggle");
+      if (t) t.textContent = flag.snow ? "❄" : "✖";
+      if (b) { b.classList.toggle("is-off", !flag.snow); b.setAttribute("aria-pressed", String(flag.snow)); }
+    }
+  }
+
+  function applyBanner(flag) {
+    const text = typeof flag.banner === "string" ? flag.banner.trim() : "";
+    panelState.banner = text;
+    const el = document.getElementById("admin-banner");
+    if (!el) return;
+    if (text) { el.textContent = text; el.hidden = false; } else { el.hidden = true; }
+  }
+
+  function execCmd(cmd) {
+    if (cmd === "fireworks") {
+      try {
+        FX.burst(window.innerWidth / 2, window.innerHeight * 0.45, 120);
+        setTimeout(() => FX.burst(window.innerWidth * 0.3, window.innerHeight * 0.4, 90), 350);
+        setTimeout(() => FX.burst(window.innerWidth * 0.7, window.innerHeight * 0.4, 90), 700);
+      } catch (_) {}
+    } else if (cmd === "stopMusic") {
+      pauseAllMusic();
+    } else if (cmd === "reload") {
+      window.location.reload();
+    }
+  }
+
   function handleFlag(flag) {
     if (!flag || typeof flag !== "object") return;
     if (flag.src !== "admin") return;
-    const on = Boolean(flag.on);
     const version = Number(flag.v || 0);
-    if (version && lastFlagVersion && version <= lastFlagVersion) return;
     const firstRead = !flagPrimed;
     flagPrimed = true;
+    applySnow(flag);
+    applyBanner(flag);
+    const cmdV = Number(flag.cmdV || 0);
+    if (flag.cmd && cmdV > lastCmdV) {
+      lastCmdV = cmdV;
+      let own = false;
+      try { own = String(sessionStorage.getItem("adminSentCmdV") || "") === String(cmdV); } catch (_) {}
+      if (!firstRead && !own) execCmd(flag.cmd);
+    }
+    if (version && lastFlagVersion && version <= lastFlagVersion) return;
     lastFlagVersion = version;
-    flagOn = on;
+    flagOn = Boolean(flag.on);
     refreshAdminBtn();
+    refreshPanel();
     // При входе/обновлении не показываем: только если админ включил уже после загрузки страницы.
-    if (on && !showing && !firstRead && !adminClosedOnce) show("flag");
-    if (!on && showing && !isAutoCelebDay()) hide();
+    if (flagOn && !showing && !firstRead && !adminClosedOnce) show("flag");
+    if (!flagOn && showing && !isAutoCelebDay()) hide();
   }
 
   async function pollFlag() {
@@ -1362,17 +1424,37 @@ const Celeb = (() => {
   function refreshAdminBtn() {
     if (!adminBtn) return;
     adminBtn.setAttribute("aria-pressed", String(flagOn));
-    adminBtn.title = flagOn ? "Админ: анимация включена у всех — нажми, чтобы выключить" : "Админ: включить анимацию у всех";
+    adminBtn.title = flagOn ? "Админ-панель" : "Админ-панель";
   }
 
-  async function onAdminClick() {
+  function refreshPanel() {
+    const st = document.getElementById("admin-panel-status");
+    if (st) st.textContent = (flagOn ? "Анимация включена у всех." : "Анимация выключена.") +
+      " Снег: " + (panelState.snow === false ? "выкл" : "вкл.") +
+      (panelState.banner ? " Надпись на сайте есть." : "");
+    const t = document.getElementById("admin-panel-toggle");
+    if (t) t.textContent = flagOn ? "Выключить анимацию у всех" : "Включить анимацию у всех";
+  }
+
+  async function sendCmd(cmd) {
+    const now = Date.now();
+    try { sessionStorage.setItem("adminSentCmdV", String(now)); } catch (_) {}
+    const saved = await writeState({ cmd, cmdV: now });
+    handleFlag(saved);
+    execCmd(cmd);
+  }
+
+  async function onAdminToggle() {
     try {
-      const next = !flagOn;
+      const fresh = (await readFlag()) || {};
+      const next = !Boolean(fresh.on);
       if (next) adminClosedOnce = false;
-      const saved = await writeFlag(next);
+      const saved = await writeState({ on: next, cmd: "" });
       handleFlag(saved);
+      if (next && !showing) show("flag");
       if (noteEl && showing) noteEl.textContent = next ? "Анимация включена у всех" : "Анимация для всех выключена.";
       if (!next && showing && !isAutoCelebDay()) hide();
+      refreshPanel();
     } catch (err) {
       flagOn = !flagOn;
       adminClosedOnce = false;
@@ -1380,6 +1462,50 @@ const Celeb = (() => {
       if (!showing) show("flag");
       if (noteEl) noteEl.textContent = "Общая база ещё не создана. Пока анимация видна только тебе.";
     }
+  }
+
+  function openPanel() {
+    const panel = document.getElementById("admin-panel");
+    if (panel) panel.hidden = false;
+    pollFlag();
+  }
+  function closePanel() {
+    const panel = document.getElementById("admin-panel");
+    if (panel) panel.hidden = true;
+  }
+
+  function initPanel() {
+    const toggle = document.getElementById("admin-panel-toggle");
+    const fw = document.getElementById("admin-panel-fireworks");
+    const snow = document.getElementById("admin-panel-snow");
+    const music = document.getElementById("admin-panel-music");
+    const reload = document.getElementById("admin-panel-reload");
+    const bannerBtn = document.getElementById("admin-panel-banner-btn");
+    const bannerInput = document.getElementById("admin-panel-banner-input");
+    const bannerOff = document.getElementById("admin-panel-banner-off");
+    const close = document.getElementById("admin-panel-close");
+    if (close) close.addEventListener("click", closePanel);
+    if (toggle) toggle.addEventListener("click", onAdminToggle);
+    if (fw) fw.addEventListener("click", () => sendCmd("fireworks").catch(() => {}));
+    if (music) music.addEventListener("click", () => sendCmd("stopMusic").catch(() => {}));
+    if (reload) reload.addEventListener("click", () => sendCmd("reload").catch(() => {}));
+    if (snow) snow.addEventListener("click", async () => {
+      try {
+        const fresh = (await readFlag()) || {};
+        const cur = typeof fresh.snow === "boolean" ? fresh.snow : true;
+        const saved = await writeState({ snow: !cur });
+        handleFlag(saved);
+      } catch (_) {}
+    });
+    if (bannerBtn) bannerBtn.addEventListener("click", async () => {
+      const text = bannerInput ? bannerInput.value.trim() : "";
+      try { handleFlag(await writeState({ banner: text })); } catch (_) {}
+    });
+    if (bannerOff) bannerOff.addEventListener("click", async () => {
+      if (bannerInput) bannerInput.value = "";
+      try { handleFlag(await writeState({ banner: "" })); } catch (_) {}
+    });
+    refreshPanel();
   }
 
   async function detectAdmin() {
@@ -1390,6 +1516,9 @@ const Celeb = (() => {
       if (data && ADMIN_IPS.indexOf(String(data.ip)) !== -1) {
         isAdmin = true;
         if (adminBtn) adminBtn.hidden = false;
+        const panel = document.getElementById("admin-panel");
+        if (panel) panel.hidden = false;
+        initPanel();
       }
     } catch (_) {}
   }
@@ -1405,7 +1534,7 @@ const Celeb = (() => {
     ctx = canvas.getContext("2d");
     if (closeBtn) closeBtn.addEventListener("click", () => { adminClosedOnce = true; hide(); });
     if (soundBtn) soundBtn.addEventListener("click", startSoundFromGesture);
-    if (adminBtn) adminBtn.addEventListener("click", onAdminClick);
+    if (adminBtn) adminBtn.addEventListener("click", openPanel);
     window.addEventListener("resize", () => { if (showing) { resize(); buildGarlands(); } });
     detectAdmin();
     pollFlag();

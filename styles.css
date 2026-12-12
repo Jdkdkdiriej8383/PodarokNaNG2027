@@ -1783,3 +1783,31 @@ body.is-locked {
   from { opacity: 0; transform: scale(.4) translateY(30px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
+
+/* --- Админ-панель и надпись --- */
+.admin-banner {
+  position: fixed; top: 74px; left: 50%; transform: translateX(-50%);
+  z-index: 250; max-width: calc(100vw - 24px); text-align: center;
+  padding: 10px 22px; border-radius: 999px;
+  background: rgba(8,32,28,.92); border: 1px solid rgba(242,199,110,.65);
+  color: var(--gold); font-weight: 700; font-size: 15px;
+  box-shadow: var(--shadow-md); pointer-events: none;
+}
+.admin-banner[hidden] { display: none !important; }
+.admin-panel {
+  position: fixed; top: 74px; right: 12px; z-index: 260;
+  width: min(320px, calc(100vw - 24px));
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px; border-radius: var(--radius-lg);
+  background: rgba(8,32,28,.97); border: 1px solid rgba(242,199,110,.55);
+  box-shadow: var(--shadow-md); color: var(--ink);
+}
+.admin-panel[hidden] { display: none !important; }
+.admin-panel__head { display: flex; justify-content: space-between; align-items: center; }
+.admin-panel__status { margin: 0; font-size: 13px; color: var(--ink-muted); }
+.admin-panel__label { font-size: 13px; color: var(--ink-muted); margin-top: 4px; }
+.admin-panel__input {
+  padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border);
+  background: rgba(255,255,255,.06); color: var(--ink); font: inherit; font-size: 14px;
+}
+.admin-panel__row { display: flex; gap: 8px; flex-wrap: wrap; }
