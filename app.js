@@ -625,7 +625,7 @@ function initHubCards() {
 
 /* Адрес страницы-заглушки для ещё не готовых подарков */
 function agePageUrl(girl) {
-  return `age.html?g=${encodeURIComponent(girl.slug)}`;
+  return `age.html?g=${encodeURIComponent(girl.slug)}&v=2`;
 }
 
 /* ---------- Содержимое личного раздела ---------- */
