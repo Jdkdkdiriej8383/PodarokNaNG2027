@@ -1101,8 +1101,8 @@ const Celeb = (() => {
   let overlay = null, canvas = null, ctx = null, closeBtn = null, soundBtn = null, noteEl = null;
   let adminBtn = null, isAdmin = false, showing = false, shownThisSession = false;
   let corks = [], phase = "clock", showStartMs = 0, lastStrikeIdx = 0;
-  const STRIKE_START = 24.3;
-  const STRIKE_TIMES = [24.3, 27.6, 30.9, 34.1, 37.4, 40.6, 43.7, 46.9, 50.0, 53.3, 56.5, 59.8];
+  const STRIKE_START = 71.7;
+  const STRIKE_TIMES = [71.7, 75.5, 79.1, 82.6, 86.2, 89.6, 93.0, 96.4, 99.8, 103.3, 106.8, 110.2];
   let flagOn = false, lastFlagVersion = 0, rafId = null, fireworks = [], spawnTimer = null;
   let audioCtx = null, chimeTimer = null, chimeCount = 0, soundOn = false;
 
@@ -1184,7 +1184,7 @@ const Celeb = (() => {
     const hourEl = document.getElementById("celeb-hour-hand");
     const minuteEl = document.getElementById("celeb-minute-hand");
     const minuteAngle = 330 + progress * 30;
-    const hourAngle = 357.5 + progress * 3;
+    const hourAngle = 357.5 + progress * 2.5;
     if (minuteEl) minuteEl.setAttribute("transform", "rotate(" + minuteAngle.toFixed(2) + " 100 100)");
     if (hourEl) hourEl.setAttribute("transform", "rotate(" + hourAngle.toFixed(2) + " 100 100)");
   }
