@@ -1088,3 +1088,309 @@ document.addEventListener("DOMContentLoaded", () => {
     FX.burst(window.innerWidth / 2, window.innerHeight * 0.5, 140);
   });
 });
+
+/* ---------- Новогодняя анимация 2027: цифры, гирлянды, салюты, куранты ---------- */
+/* 1) Сама показывается, когда наступил 2027 год (по времени браузера на телефоне каждого).
+   2) Включает админ со своего IP кнопкой в шапке «🎉 Анимация» — флаг лежит в общей базе
+      Firebase (Realtime Database, путь celebration), все сайты спрашивают его каждые 5 секунд.
+   3) Без базы работает так: у админа свой показ, у остальных — только 1 января. */
+const Celeb = (() => {
+  const ADMIN_IPS = ["31.56.15.20"];
+  const FLAG_URL = "https://ny2027girl-default-rtdb.firebaseio.com/celebration.json";
+  const FIREWORKS_COLORS = ["#f2c76e", "#7fe3cb", "#ff9f8f", "#9fd0ff", "#fff6ec", "#ffb3d9"];
+  let overlay = null, canvas = null, ctx = null, closeBtn = null, soundBtn = null, noteEl = null;
+  let adminBtn = null, isAdmin = false, showing = false, shownThisSession = false;
+  let flagOn = false, lastFlagVersion = 0, rafId = null, fireworks = [], spawnTimer = null;
+  let audioCtx = null, chimeTimer = null, chimeCount = 0, soundOn = false;
+
+  function is2027() {
+    const now = new Date();
+    return now.getFullYear() >= 2027;
+  }
+
+  /* --- Салюты на своём canvas поверх экрана --- */
+  function resize() {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function launch() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const x = w * (0.12 + Math.random() * 0.76);
+    const y = h * (0.15 + Math.random() * 0.45);
+    const color = FIREWORKS_COLORS[Math.floor(Math.random() * FIREWORKS_COLORS.length)];
+    const count = 70 + Math.floor(Math.random() * 60);
+    for (let i = 0; i < count; i += 1) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.12;
+      const speed = 2.4 + Math.random() * 4.2;
+      fireworks.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        decay: 0.007 + Math.random() * 0.009,
+        size: 2 + Math.random() * 2.4,
+        color: Math.random() > 0.22 ? color : FIREWORKS_COLORS[Math.floor(Math.random() * FIREWORKS_COLORS.length)],
+      });
+    }
+  }
+
+  function drawFireworks() {
+    if (!showing) return;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = fireworks.length - 1; i >= 0; i -= 1) {
+      const p = fireworks[i];
+      p.x += p.vx; p.y += p.vy;
+      p.vy += 0.055; p.vx *= 0.985; p.vy *= 0.992;
+      p.life -= p.decay;
+      if (p.life <= 0) { fireworks.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    rafId = requestAnimationFrame(drawFireworks);
+  }
+
+  /* --- Гирлянды сверху и снизу --- */
+  function buildGarlands() {
+    ["celeb-garland", "celeb-garland-bottom"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = "";
+      const colors = ["#f2c76e", "#7fe3cb", "#ff9f8f", "#9fd0ff", "#ffb3d9"];
+      const n = Math.max(8, Math.floor(window.innerWidth / 56));
+      for (let i = 0; i < n; i += 1) {
+        const b = document.createElement("span");
+        b.className = "celeb__bulb";
+        const c = colors[i % colors.length];
+        b.style.background = c;
+        b.style.color = c;
+        b.style.animationDelay = (i % 5) * 0.18 + "s";
+        el.appendChild(b);
+      }
+    });
+  }
+
+  /* --- Куранты: Web Audio, без файла. 12 ударов, если звук разрешён. --- */
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function chime() {
+    const acx = ensureAudio();
+    if (!acx) return;
+    const t = acx.currentTime;
+    const osc = acx.createOscillator();
+    const gain = acx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(659.25, t);
+    osc.frequency.exponentialRampToValueAtTime(659.25 * 0.985, t + 1.4);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.32, t + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+    osc.connect(gain).connect(acx.destination);
+    osc.start(t);
+    osc.stop(t + 1.9);
+    const partial = acx.createOscillator();
+    const pg = acx.createGain();
+    partial.type = "sine";
+    partial.frequency.setValueAtTime(1318.5, t);
+    pg.gain.setValueAtTime(0.0001, t);
+    pg.gain.exponentialRampToValueAtTime(0.09, t + 0.03);
+    pg.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    partial.connect(pg).connect(acx.destination);
+    partial.start(t);
+    partial.stop(t + 1);
+  }
+
+  function playChimes() {
+    stopChimes();
+    chimeCount = 0;
+    chime();
+    chimeCount += 1;
+    chimeTimer = setInterval(() => {
+      chime();
+      chimeCount += 1;
+      if (chimeCount >= 12) stopChimes();
+    }, 1600);
+  }
+
+  function stopChimes() {
+    if (chimeTimer) { clearInterval(chimeTimer); chimeTimer = null; }
+  }
+
+  function updateSoundBtn() {
+    if (!soundBtn) return;
+    soundBtn.textContent = soundOn ? "🔔 Куранты играют" : "🔔 Включить куранты";
+    soundBtn.disabled = soundOn;
+  }
+
+  function startSoundFromGesture() {
+    const acx = ensureAudio();
+    if (!acx) { if (noteEl) noteEl.textContent = "Куранты в этом браузере не играются."; return; }
+    soundOn = true;
+    updateSoundBtn();
+    playChimes();
+  }
+
+  /* --- Показ --- */
+  function show(source) {
+    if (!overlay || showing) return;
+    showing = true;
+    shownThisSession = true;
+    overlay.hidden = false;
+    document.body.classList.add("is-locked");
+    resize();
+    buildGarlands();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(drawFireworks);
+    launch();
+    if (spawnTimer) clearInterval(spawnTimer);
+    spawnTimer = setInterval(launch, 1400);
+    if (soundBtn) soundBtn.hidden = source === "admin-preview-disabled";
+    updateSoundBtn();
+    if (noteEl) noteEl.textContent = source === "flag" ? "Анимацию включил админ для всех 🎉" : "";
+    /* Куранты пробуем сразу. Если браузер не дал звук без клика — кнопка под цифрами. */
+    const acx = ensureAudio();
+    if (acx && acx.state === "running") {
+      soundOn = true;
+      updateSoundBtn();
+      playChimes();
+    }
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function hide() {
+    if (!overlay || !showing) return;
+    showing = false;
+    overlay.hidden = true;
+    document.body.classList.remove("is-locked");
+    stopChimes();
+    soundOn = false;
+    updateSoundBtn();
+    if (spawnTimer) { clearInterval(spawnTimer); spawnTimer = null; }
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    fireworks = [];
+    if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  /* --- Общий флаг у всех (Firebase Realtime Database) --- */
+  async function readFlag() {
+    try {
+      const res = await fetch(FLAG_URL, { cache: "no-store" });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function writeFlag(on) {
+    const res = await fetch(FLAG_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ on, v: Date.now() }),
+    });
+    if (!res.ok) throw new Error("flag write failed " + res.status);
+    return res.json();
+  }
+
+  function handleFlag(flag) {
+    if (!flag || typeof flag !== "object") return;
+    const on = Boolean(flag.on);
+    const version = Number(flag.v || 0);
+    if (version && version <= lastFlagVersion && on === flagOn) return;
+    lastFlagVersion = version;
+    flagOn = on;
+    refreshAdminBtn();
+    if (on && !showing) show("flag");
+    if (!on && showing && !is2027()) hide();
+  }
+
+  async function pollFlag() {
+    const flag = await readFlag();
+    if (flag) handleFlag(flag);
+  }
+
+  function refreshAdminBtn() {
+    if (!adminBtn) return;
+    adminBtn.setAttribute("aria-pressed", String(flagOn));
+    adminBtn.title = flagOn ? "Админ: анимация включена у всех — нажми, чтобы выключить" : "Админ: включить анимацию у всех";
+  }
+
+  async function onAdminClick() {
+    try {
+      const next = !flagOn;
+      const saved = await writeFlag(next);
+      handleFlag(saved);
+      if (noteEl && showing) noteEl.textContent = next ? "Анимация включена у всех" : "Анимация для всех выключена.";
+      if (!next && showing && !is2027()) hide();
+    } catch (err) {
+      flagOn = !flagOn;
+      refreshAdminBtn();
+      if (!showing) show("flag");
+      if (noteEl) noteEl.textContent = "Общая база ещё не создана. Пока анимация видна только тебе.";
+    }
+  }
+
+  async function detectAdmin() {
+    try {
+      const res = await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && ADMIN_IPS.indexOf(String(data.ip)) !== -1) {
+        isAdmin = true;
+        if (adminBtn) adminBtn.hidden = false;
+      }
+    } catch (_) {}
+  }
+
+  function init() {
+    overlay = document.getElementById("celeb-overlay");
+    canvas = document.getElementById("celeb-canvas");
+    closeBtn = document.getElementById("celeb-close-btn");
+    soundBtn = document.getElementById("celeb-sound-btn");
+    noteEl = document.getElementById("celeb-admin-note");
+    adminBtn = document.getElementById("admin-celeb-btn");
+    if (!overlay || !canvas) return;
+    ctx = canvas.getContext("2d");
+    if (closeBtn) closeBtn.addEventListener("click", hide);
+    if (soundBtn) soundBtn.addEventListener("click", startSoundFromGesture);
+    if (adminBtn) adminBtn.addEventListener("click", onAdminClick);
+    window.addEventListener("resize", () => { if (showing) { resize(); buildGarlands(); } });
+    detectAdmin();
+    pollFlag();
+    setInterval(pollFlag, 5000);
+    function autoCheck() {
+      if (is2027() && !shownThisSession && !showing) show("auto");
+    }
+    autoCheck();
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+    const wait = Math.min(Math.max(midnight - now, 0), 2147483647);
+    if (wait <= 86400000) setTimeout(autoCheck, wait);
+    setInterval(autoCheck, 30000);
+  }
+
+  return { init, show, hide };
+})();
+
+document.addEventListener("DOMContentLoaded", () => {
+  try { Celeb.init(); } catch (_) {}
+});
