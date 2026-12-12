@@ -419,8 +419,8 @@ function initCountdown() {
   const minutesEl = document.getElementById("cd-minutes");
   const secondsEl = document.getElementById("cd-seconds");
   const captionEl = document.getElementById("countdown-caption");
-  const now = new Date();
-  const target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+  const countdownEl = document.getElementById("countdown");
+  const target = new Date(2027, 0, 1, 0, 0, 0);
 
   let timer = null;
 
@@ -428,14 +428,15 @@ function initCountdown() {
     return String(value).padStart(2, "0");
   }
 
+  function showNewYear() {
+    if (countdownEl) countdownEl.hidden = true;
+    if (captionEl) captionEl.textContent = "С НОВЫМ 2027 ГОДОМ!";
+  }
+
   function tick() {
     const diff = target - new Date();
     if (diff <= 0) {
-      daysEl.textContent = "00";
-      hoursEl.textContent = "00";
-      minutesEl.textContent = "00";
-      secondsEl.textContent = "00";
-      captionEl.textContent = "Новый год уже наступил!";
+      showNewYear();
       clearInterval(timer);
       return;
     }
@@ -1100,7 +1101,7 @@ const Celeb = (() => {
   const FIREWORKS_COLORS = ["#f2c76e", "#7fe3cb", "#ff9f8f", "#9fd0ff", "#fff6ec", "#ffb3d9"];
   let overlay = null, canvas = null, ctx = null, closeBtn = null, soundBtn = null, noteEl = null;
   let adminBtn = null, isAdmin = false, showing = false, shownThisSession = false;
-  let corks = [], phase = "clock", showStartMs = 0, lastStrikeIdx = 0;
+  let phase = "clock", showStartMs = 0, lastStrikeIdx = 0;
   const STRIKE_START = 21.1;
   const STRIKE_TIMES = [21.1, 24.9, 28.3, 31.7, 35.1, 38.5, 41.9, 45.2, 48.5, 51.8, 55.1, 58.5];
   let flagOn = false, lastFlagVersion = 0, rafId = null, fireworks = [], spawnTimer = null;
@@ -1125,58 +1126,28 @@ const Celeb = (() => {
     const x = w * (0.12 + Math.random() * 0.76);
     const y = h * (0.15 + Math.random() * 0.45);
     const color = FIREWORKS_COLORS[Math.floor(Math.random() * FIREWORKS_COLORS.length)];
-    const count = 45 + Math.floor(Math.random() * 25);
-    if (fireworks.length > 350) return;
+    const count = 55 + Math.floor(Math.random() * 25);
+    if (fireworks.length > 420) return;
+    fireworks.push({ flash: true, x, y, r: 2, life: 1, decay: 0.07, color });
     for (let i = 0; i < count; i += 1) {
-      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.12;
-      const speed = 2.4 + Math.random() * 4.2;
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.1;
+      const inner = Math.random() < 0.3;
+      const base = inner ? 1.4 + Math.random() * 1.2 : 2.6 + Math.random() * 3.2;
+      const speed = base + Math.random() * 0.8;
       fireworks.push({
-        x, y,
+        x, y, px: x, py: y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
+        vy: Math.sin(angle) * speed - (inner ? 0.2 : 0),
         life: 1,
-        decay: 0.007 + Math.random() * 0.009,
-        size: 2.5 + Math.random() * 2,
-        color: Math.random() > 0.22 ? color : FIREWORKS_COLORS[Math.floor(Math.random() * FIREWORKS_COLORS.length)],
+        decay: inner ? 0.012 + Math.random() * 0.01 : 0.006 + Math.random() * 0.008,
+        size: inner ? 1.6 + Math.random() * 1.2 : 2.2 + Math.random() * 1.8,
+        color: Math.random() > 0.25 ? color : FIREWORKS_COLORS[Math.floor(Math.random() * FIREWORKS_COLORS.length)],
       });
     }
   }
 
-  function launchCorks(count) {
-    const w = window.innerWidth, h = window.innerHeight;
-    for (let i = 0; i < count; i += 1) {
-      const fromLeft = Math.random() > 0.5;
-      corks.push({
-        x: fromLeft ? w * (0.05 + Math.random() * 0.25) : w * (0.7 + Math.random() * 0.25),
-        y: h + 16,
-        vx: (Math.random() - 0.5) * 5 + (fromLeft ? 2.2 : -2.2),
-        vy: -(13 + Math.random() * 6),
-        rot: Math.random() * Math.PI,
-        vRot: (Math.random() - 0.5) * 0.3,
-        size: 9 + Math.random() * 5,
-      });
-    }
-  }
 
-  function drawCorks() {
-    for (let i = corks.length - 1; i >= 0; i -= 1) {
-      const c = corks[i];
-      c.x += c.vx; c.y += c.vy; c.vy += 0.28; c.rot += c.vRot;
-      if (c.y > window.innerHeight + 40) { corks.splice(i, 1); continue; }
-      ctx.save();
-      ctx.translate(c.x, c.y); ctx.rotate(c.rot);
-      ctx.fillStyle = "#d9a066";
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(-c.size / 2, -c.size, c.size, c.size * 2, c.size / 2);
-      else ctx.rect(-c.size / 2, -c.size, c.size, c.size * 2);
-      ctx.fill();
-      ctx.fillStyle = "#8a5a2b";
-      ctx.fillRect(-c.size / 2, -c.size, c.size, c.size * 0.45);
-      ctx.restore();
-    }
-  }
-
-  /* --- Сцена по времени курантов: мелодия -> циферблат к 12:00 -> удары, пробки, салют, надпись --- */
+  /* --- Сцена по времени курантов: мелодия -> циферблат к 12:00 -> удары, салют, надпись --- */
   function audioPos() {
     if (chimeAudio && isFinite(chimeAudio.currentTime) && chimeAudio.currentTime > 0) return chimeAudio.currentTime;
     return (Date.now() - showStartMs) / 1000;
@@ -1192,7 +1163,6 @@ const Celeb = (() => {
   function strikeMoment() {
     phase = "struck";
     if (overlay) overlay.dataset.phase = "struck";
-    launchCorks(10);
     launch(); launch(); launch();
   }
   function syncSequence() {
@@ -1206,7 +1176,7 @@ const Celeb = (() => {
       let idx = 0;
       STRIKE_TIMES.forEach((t) => { if (pos >= t) idx += 1; });
       if (idx > lastStrikeIdx) {
-        if (lastStrikeIdx > 0) { launch(); launchCorks(2); }
+        if (lastStrikeIdx > 0) { launch(); }
         lastStrikeIdx = idx;
       }
     }
@@ -1216,20 +1186,31 @@ const Celeb = (() => {
     if (!showing) return;
     syncSequence();
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
     for (let i = fireworks.length - 1; i >= 0; i -= 1) {
       const p = fireworks[i];
-      p.x += p.vx; p.y += p.vy;
-      p.vy += 0.055; p.vx *= 0.985; p.vy *= 0.992;
       p.life -= p.decay;
       if (p.life <= 0) { fireworks.splice(i, 1); continue; }
       ctx.globalAlpha = Math.max(0, p.life);
+      if (p.flash) {
+        p.r += 2.4;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+        continue;
+      }
+      p.px = p.x; p.py = p.y;
+      p.x += p.vx; p.y += p.vy;
+      p.vy += 0.045; p.vx *= 0.985; p.vy *= 0.994;
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = Math.max(1, p.size * 0.55);
+      ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
       ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
-    drawCorks();
+    ctx.globalCompositeOperation = "source-over";
     rafId = requestAnimationFrame(drawFireworks);
   }
 
@@ -1294,7 +1275,6 @@ const Celeb = (() => {
     shownThisSession = true;
     phase = "clock";
     lastStrikeIdx = 0;
-    corks = [];
     showStartMs = Date.now();
     overlay.dataset.phase = "clock";
     overlay.hidden = false;
@@ -1328,7 +1308,6 @@ const Celeb = (() => {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = null;
     fireworks = [];
-    corks = [];
     phase = "clock";
     if (overlay) overlay.dataset.phase = "clock";
     if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
