@@ -246,65 +246,6 @@ const PREDICTIONS = [
   },
 ];
 
-/* ---------- Звук (Web Audio API, без внешних файлов) ---------- */
-const SoundFX = (() => {
-  let ctx = null;
-  let enabled = false;
-
-  function ensureCtx() {
-    if (!ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) ctx = new AudioCtx();
-    }
-    if (ctx && ctx.state === "suspended") {
-      ctx.resume().catch(() => {});
-    }
-  }
-
-  function playTone(freq, duration = 0.25, delay = 0, type = "sine", gainPeak = 0.07) {
-    if (!enabled) return;
-    ensureCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + duration + 0.02);
-  }
-
-  return {
-    isEnabled: () => enabled,
-    toggle() {
-      enabled = !enabled;
-      if (enabled) {
-        ensureCtx();
-        this.chime();
-      }
-      return enabled;
-    },
-    chime() {
-      playTone(523.25, 0.25, 0, "triangle");
-      playTone(659.25, 0.28, 0.08, "triangle");
-      playTone(783.99, 0.35, 0.16, "triangle");
-    },
-    pop() {
-      playTone(440, 0.12, 0, "sine", 0.05);
-    },
-    celebrate() {
-      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-        playTone(freq, 0.36, idx * 0.09, "triangle", 0.07);
-      });
-    },
-  };
-})();
-
 /* ---------- Снег и конфетти на одном canvas ---------- */
 const FX = (() => {
   const canvas = document.getElementById("fx-canvas");
@@ -539,7 +480,6 @@ function initTree() {
       if (stage) stage.classList.add("is-complete");
       if (triggerCelebration) {
         FX.burstFrom(document.getElementById("newyear-tree"), 140);
-        SoundFX.celebrate();
       }
     } else {
       lightAllBtn.classList.remove("is-hidden");
@@ -554,7 +494,6 @@ function initTree() {
     lit[index] = true;
     bulbs[index].classList.add("is-lit");
     bulbs[index].setAttribute("aria-pressed", "true");
-    SoundFX.pop();
     updateUI(lit.every(Boolean));
   }
 
@@ -582,7 +521,6 @@ function initTree() {
       bulb.classList.remove("is-lit");
       bulb.setAttribute("aria-pressed", "false");
     });
-    SoundFX.chime();
     updateUI(false);
   });
 
@@ -736,12 +674,10 @@ function renderGirlExtras(girl) {
       result.textContent = secret.text;
       input.disabled = true;
       button.disabled = true;
-      SoundFX.celebrate();
       FX.burstFrom(secretEl, 60);
     } else {
       result.classList.add("is-error");
       result.textContent = "Не тот код. Подсказка рядом.";
-      SoundFX.pop();
     }
   }
 
@@ -869,7 +805,6 @@ function initPredictions() {
     card.addEventListener("click", () => {
       const flipped = card.classList.toggle("is-flipped");
       card.setAttribute("aria-pressed", String(flipped));
-      SoundFX.pop();
     });
 
     grid.appendChild(card);
@@ -883,7 +818,6 @@ function initPredictions() {
     chosen.classList.add("is-flipped");
     chosen.setAttribute("aria-pressed", "true");
     FX.burstFrom(chosen, 45);
-    SoundFX.chime();
     chosen.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 }
@@ -904,13 +838,12 @@ document.addEventListener("DOMContentLoaded", () => {
     introOverlay.classList.add("is-opened");
     document.body.classList.remove("is-locked");
     FX.burst(window.innerWidth / 2, window.innerHeight * 0.45, 110);
-    SoundFX.celebrate();
     setTimeout(() => {
       introOverlay.style.display = "none";
     }, 750);
   });
 
-  // 2. Переключатели снега и звука
+  // 2. Переключатель снега
   const snowToggle = document.getElementById("snow-toggle");
   const snowIcon = document.getElementById("snow-icon");
   snowToggle.addEventListener("click", () => {
@@ -920,13 +853,6 @@ document.addEventListener("DOMContentLoaded", () => {
     snowToggle.setAttribute("aria-pressed", String(on));
   });
 
-  const soundToggle = document.getElementById("sound-toggle");
-  const soundIcon = document.getElementById("sound-icon");
-  soundToggle.addEventListener("click", () => {
-    const on = SoundFX.toggle();
-    soundIcon.textContent = on ? "🔊" : "🔇";
-    soundToggle.classList.toggle("is-off", !on);
-  });
 
   // 3. Секции
   initReveal();
@@ -940,6 +866,5 @@ document.addEventListener("DOMContentLoaded", () => {
   // 4. Финальный салют
   document.getElementById("celebrate-again-btn").addEventListener("click", () => {
     FX.burst(window.innerWidth / 2, window.innerHeight * 0.5, 140);
-    SoundFX.celebrate();
   });
 });
