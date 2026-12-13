@@ -883,8 +883,32 @@ function initPlayer() {
   const progress = document.getElementById("player-progress");
   const curEl = document.getElementById("player-time-current");
   const totEl = document.getElementById("player-time-total");
+  const collapseBtn = document.getElementById("player-collapse");
+  const playerEl = playBtn ? playBtn.closest(".player") : null;
   if (!listEl || !audio || !playBtn) return;
   audio.loop = true;
+
+  /* Сворачивание плеера в одну строку. Состояние запоминается. */
+  const COLLAPSE_KEY = "winterPlayerCollapsed";
+  function setCollapsed(collapsed) {
+    if (!playerEl) return;
+    playerEl.classList.toggle("is-collapsed", collapsed);
+    if (collapseBtn) {
+      collapseBtn.textContent = collapsed ? "▾" : "▴";
+      collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+      collapseBtn.setAttribute("aria-label", collapsed ? "Развернуть плеер" : "Свернуть плеер");
+    }
+  }
+  let collapsed = false;
+  try { collapsed = localStorage.getItem(COLLAPSE_KEY) === "1"; } catch (_) {}
+  setCollapsed(collapsed);
+  if (collapseBtn) {
+    collapseBtn.addEventListener("click", () => {
+      collapsed = !collapsed;
+      setCollapsed(collapsed);
+      try { localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0"); } catch (_) {}
+    });
+  }
 
   let index = 0;
   let seeking = false;
