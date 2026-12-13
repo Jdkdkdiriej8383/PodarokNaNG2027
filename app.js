@@ -845,17 +845,23 @@ const PLAYER_TRACKS = [
 
 /* ---------- Плавающая панель управления музыкой ---------- */
 const MusicBar = (() => {
-  let bar = null, toggleBtn = null, nextBtn = null, textEl = null, collapseBtn = null, active = null;
-  const COLLAPSE_KEY = "musicBarCollapsed";
+  let bar = null, toggleBtn = null, nextBtn = null, textEl = null, active = null;
+  let collapseTimer = null, swallowClick = false;
   const controllers = {};
   function setCollapsed(collapsed) {
     if (!bar) return;
     bar.classList.toggle("is-collapsed", collapsed);
-    if (collapseBtn) {
-      collapseBtn.textContent = collapsed ? "⌃" : "⌄";
-      collapseBtn.setAttribute("aria-expanded", String(!collapsed));
-      collapseBtn.setAttribute("aria-label", collapsed ? "Развернуть плеер" : "Свернуть плеер");
-    }
+  }
+  /* Раскрыть панель. */
+  function expand() {
+    clearTimeout(collapseTimer);
+    setCollapsed(false);
+  }
+  /* Свернуть панель через ms миллисекунд. */
+  function scheduleCollapse(ms) {
+    clearTimeout(collapseTimer);
+    if (!bar || bar.hidden) return;
+    collapseTimer = setTimeout(() => setCollapsed(true), ms);
   }
   function refresh() {
     const ctrl = controllers[active];
@@ -871,23 +877,34 @@ const MusicBar = (() => {
       toggleBtn = document.getElementById("music-bar-toggle");
       nextBtn = document.getElementById("music-bar-next");
       textEl = document.getElementById("music-bar-text");
-      collapseBtn = document.getElementById("music-bar-collapse");
       if (!bar || !toggleBtn || !nextBtn) return;
-      toggleBtn.addEventListener("click", () => { const c = controllers[active]; if (c) c.toggle(); });
-      nextBtn.addEventListener("click", () => { const c = controllers[active]; if (c) c.next(); });
-      let collapsed = false;
-      try { collapsed = localStorage.getItem(COLLAPSE_KEY) === "1"; } catch (_) {}
-      setCollapsed(collapsed);
-      if (collapseBtn) {
-        collapseBtn.addEventListener("click", () => {
-          const next = !bar.classList.contains("is-collapsed");
-          setCollapsed(next);
-          try { localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0"); } catch (_) {}
-        });
-      }
+      /* Если панель свёрнута, первое касание только раскрывает её. */
+      bar.addEventListener("pointerdown", () => {
+        if (bar.classList.contains("is-collapsed")) {
+          swallowClick = true;
+          expand();
+          scheduleCollapse(5000);
+        }
+      }, true);
+      toggleBtn.addEventListener("click", () => {
+        if (swallowClick) { swallowClick = false; return; }
+        const c = controllers[active]; if (c) c.toggle();
+        scheduleCollapse(5000);
+      });
+      nextBtn.addEventListener("click", () => {
+        if (swallowClick) { swallowClick = false; return; }
+        const c = controllers[active]; if (c) c.next();
+        scheduleCollapse(5000);
+      });
+      /* Наведение мышки раскрывает панель. */
+      bar.addEventListener("mouseenter", () => { if (!bar.hidden) expand(); });
+      bar.addEventListener("mouseleave", () => scheduleCollapse(1200));
+      bar.addEventListener("focusin", () => expand());
+      bar.addEventListener("focusout", () => scheduleCollapse(1200));
+      setCollapsed(true);
     },
     register(name, ctrl) { controllers[name] = ctrl; },
-    show(name) { active = name; refresh(); },
+    show(name) { active = name; refresh(); expand(); scheduleCollapse(5000); },
     refresh,
   };
 })();
@@ -904,32 +921,8 @@ function initPlayer() {
   const progress = document.getElementById("player-progress");
   const curEl = document.getElementById("player-time-current");
   const totEl = document.getElementById("player-time-total");
-  const collapseBtn = document.getElementById("player-collapse");
-  const playerEl = playBtn ? playBtn.closest(".player") : null;
   if (!listEl || !audio || !playBtn) return;
   audio.loop = true;
-
-  /* Сворачивание плеера в одну строку. Состояние запоминается. */
-  const COLLAPSE_KEY = "winterPlayerCollapsed";
-  function setCollapsed(collapsed) {
-    if (!playerEl) return;
-    playerEl.classList.toggle("is-collapsed", collapsed);
-    if (collapseBtn) {
-      collapseBtn.textContent = collapsed ? "▾" : "▴";
-      collapseBtn.setAttribute("aria-expanded", String(!collapsed));
-      collapseBtn.setAttribute("aria-label", collapsed ? "Развернуть плеер" : "Свернуть плеер");
-    }
-  }
-  let collapsed = false;
-  try { collapsed = localStorage.getItem(COLLAPSE_KEY) === "1"; } catch (_) {}
-  setCollapsed(collapsed);
-  if (collapseBtn) {
-    collapseBtn.addEventListener("click", () => {
-      collapsed = !collapsed;
-      setCollapsed(collapsed);
-      try { localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0"); } catch (_) {}
-    });
-  }
 
   let index = 0;
   let seeking = false;
