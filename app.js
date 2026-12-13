@@ -845,8 +845,18 @@ const PLAYER_TRACKS = [
 
 /* ---------- Плавающая панель управления музыкой ---------- */
 const MusicBar = (() => {
-  let bar = null, toggleBtn = null, nextBtn = null, textEl = null, active = null;
+  let bar = null, toggleBtn = null, nextBtn = null, textEl = null, collapseBtn = null, active = null;
+  const COLLAPSE_KEY = "musicBarCollapsed";
   const controllers = {};
+  function setCollapsed(collapsed) {
+    if (!bar) return;
+    bar.classList.toggle("is-collapsed", collapsed);
+    if (collapseBtn) {
+      collapseBtn.textContent = collapsed ? "⌃" : "⌄";
+      collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+      collapseBtn.setAttribute("aria-label", collapsed ? "Развернуть плеер" : "Свернуть плеер");
+    }
+  }
   function refresh() {
     const ctrl = controllers[active];
     if (!bar || !ctrl) { if (bar) bar.hidden = true; return; }
@@ -861,9 +871,20 @@ const MusicBar = (() => {
       toggleBtn = document.getElementById("music-bar-toggle");
       nextBtn = document.getElementById("music-bar-next");
       textEl = document.getElementById("music-bar-text");
+      collapseBtn = document.getElementById("music-bar-collapse");
       if (!bar || !toggleBtn || !nextBtn) return;
       toggleBtn.addEventListener("click", () => { const c = controllers[active]; if (c) c.toggle(); });
       nextBtn.addEventListener("click", () => { const c = controllers[active]; if (c) c.next(); });
+      let collapsed = false;
+      try { collapsed = localStorage.getItem(COLLAPSE_KEY) === "1"; } catch (_) {}
+      setCollapsed(collapsed);
+      if (collapseBtn) {
+        collapseBtn.addEventListener("click", () => {
+          const next = !bar.classList.contains("is-collapsed");
+          setCollapsed(next);
+          try { localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0"); } catch (_) {}
+        });
+      }
     },
     register(name, ctrl) { controllers[name] = ctrl; },
     show(name) { active = name; refresh(); },
