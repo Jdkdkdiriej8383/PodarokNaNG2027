@@ -846,7 +846,7 @@ const PLAYER_TRACKS = [
 /* ---------- Плавающая панель управления музыкой ---------- */
 const MusicBar = (() => {
   let bar = null, toggleBtn = null, nextBtn = null, textEl = null, active = null;
-  let collapseTimer = null, swallowClick = false;
+  let collapseTimer = null, swallowClick = false, inited = false, hovered = false;
   const controllers = {};
   function setCollapsed(collapsed) {
     if (!bar) return;
@@ -857,11 +857,11 @@ const MusicBar = (() => {
     clearTimeout(collapseTimer);
     setCollapsed(false);
   }
-  /* Свернуть панель через ms миллисекунд. */
+  /* Свернуть панель через ms миллисекунд. Пока мышка на панели, не сворачиваем. */
   function scheduleCollapse(ms) {
     clearTimeout(collapseTimer);
     if (!bar || bar.hidden) return;
-    collapseTimer = setTimeout(() => setCollapsed(true), ms);
+    collapseTimer = setTimeout(() => { if (!hovered) setCollapsed(true); }, ms);
   }
   function refresh() {
     const ctrl = controllers[active];
@@ -871,41 +871,62 @@ const MusicBar = (() => {
     if (toggleBtn) toggleBtn.textContent = ctrl.isPlaying() ? "⏸" : "▶";
     bar.hidden = false;
   }
+  function init() {
+    if (inited) return;
+    bar = document.getElementById("music-bar");
+    toggleBtn = document.getElementById("music-bar-toggle");
+    nextBtn = document.getElementById("music-bar-next");
+    textEl = document.getElementById("music-bar-text");
+    if (!bar || !toggleBtn || !nextBtn) return;
+    inited = true;
+    /* Если панель свёрнута, первое касание только раскрывает её. */
+    bar.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse") hovered = false;
+      if (bar.classList.contains("is-collapsed")) {
+        swallowClick = true;
+        expand();
+        scheduleCollapse(5000);
+      } else {
+        scheduleCollapse(5000);
+      }
+    }, true);
+    toggleBtn.addEventListener("click", () => {
+      if (swallowClick) { swallowClick = false; return; }
+      const c = controllers[active]; if (c) c.toggle();
+      scheduleCollapse(5000);
+    });
+    nextBtn.addEventListener("click", () => {
+      if (swallowClick) { swallowClick = false; return; }
+      const c = controllers[active]; if (c) c.next();
+      scheduleCollapse(5000);
+    });
+    /* Только настоящая мышка держит панель раскрытой. Касание пальцем — нет. */
+    bar.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse" || bar.hidden) return;
+      hovered = true;
+      expand();
+    });
+    bar.addEventListener("pointerleave", (e) => {
+      if (e.pointerType !== "mouse") return;
+      hovered = false;
+      scheduleCollapse(1200);
+    });
+    bar.addEventListener("focusin", () => { expand(); scheduleCollapse(5000); });
+    bar.addEventListener("focusout", () => scheduleCollapse(1200));
+    window.addEventListener("blur", () => { hovered = false; scheduleCollapse(1200); });
+    setCollapsed(true);
+  }
   return {
-    init() {
-      bar = document.getElementById("music-bar");
-      toggleBtn = document.getElementById("music-bar-toggle");
-      nextBtn = document.getElementById("music-bar-next");
-      textEl = document.getElementById("music-bar-text");
-      if (!bar || !toggleBtn || !nextBtn) return;
-      /* Если панель свёрнута, первое касание только раскрывает её. */
-      bar.addEventListener("pointerdown", () => {
-        if (bar.classList.contains("is-collapsed")) {
-          swallowClick = true;
-          expand();
-          scheduleCollapse(5000);
-        }
-      }, true);
-      toggleBtn.addEventListener("click", () => {
-        if (swallowClick) { swallowClick = false; return; }
-        const c = controllers[active]; if (c) c.toggle();
-        scheduleCollapse(5000);
-      });
-      nextBtn.addEventListener("click", () => {
-        if (swallowClick) { swallowClick = false; return; }
-        const c = controllers[active]; if (c) c.next();
-        scheduleCollapse(5000);
-      });
-      /* Наведение мышки раскрывает панель. */
-      bar.addEventListener("mouseenter", () => { if (!bar.hidden) expand(); });
-      bar.addEventListener("mouseleave", () => scheduleCollapse(1200));
-      bar.addEventListener("focusin", () => expand());
-      bar.addEventListener("focusout", () => scheduleCollapse(1200));
-      setCollapsed(true);
-    },
+    init,
     register(name, ctrl) { controllers[name] = ctrl; },
-    show(name) { active = name; refresh(); expand(); scheduleCollapse(5000); },
-    refresh,
+    show(name) {
+      init();
+      active = name;
+      refresh();
+      expand();
+      scheduleCollapse(5000);
+    },
+    refresh() { init(); refresh(); },
   };
 })();
 
