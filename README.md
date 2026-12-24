@@ -1,95 +1,32 @@
-# 🎄 С Новым годом, девочки
+# React + TypeScript + Vite
 
-Новогодний интерактивный сайт-подарок для группы девочек.
-Статичный сайт без сборки: открыл `index.html` — и всё работает.
+This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-## ✨ Как устроен сайт
+Currently, two official plugins are available:
 
-Есть **один общий раздел** и **четыре личных** — по одному на каждую девочку.
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-1. **Общий раздел** (главная, адрес `index.html`). Внутри: подарочная обёртка, отсчёт до Нового года, ёлка с гирляндой, карточки разделов, предсказания и общее поздравление.
-2. **Карточки разделов.** У каждой девочки на главной своя карточка с двумя кнопками:
-   * «Её раздел» — переход в личный раздел;
-   * «Открыть подарок» — ссылка на уже подаренный сайт;
-   * если подарок ещё не готов — на карточке стоит плашка «🔒 Сайт с подарком для тебя пока закрыт», а кнопка «🔒 Сайт закрыт — узнать когда» ведёт на `age.html`.
-3. **Личный раздел** (адрес `#/girl/имя`). Внутри: имя, пожелание, личное письмо, эксклюзив (карточки `perks`), секретный код (`secret`), блок подарка и ссылки на разделы других девочек.
-4. **Страница ограничения** (`age.html?g=имя`). Тёмная страница с заголовком «Сайт с подарком закрыт», тремя пунктами (почему, когда откроется, кто может войти) и пометкой «16+». Кнопка «Мне уже есть 16» отвечает, что подарок доделывается и сайт откроется 1 января.
-5. **Бегущая строка в подвале** бесконечная: `app.js` копирует текст столько раз, сколько нужно по ширине экрана, и делит ленту на две одинаковые половины.
-6. **Ёлка с гирляндой.** 13 лампочек. Можно жать по одной или «Зажечь все огни». Когда горят все — салют и общее пожелание.
-7. **Предсказания на 2027.** Шесть карт, переворачиваются по клику. Кнопка «Вытянуть случайную» выбирает одну за вас.
-8. **Снег и звук.** Снегопад на canvas и мягкие звуки на Web Audio API — без внешних файлов. Оба включаются и выключаются в шапке.
+## React Compiler
 
-Плюс адаптив под телефон, `prefers-reduced-motion` и клавиатуру (лампочки и карточки работают с Tab и Enter).
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-## ✏️ Как поменять имена, тексты и ссылки
+## Expanding the Oxlint configuration
 
-Всё лежит в одном месте — в начале `app.js`. Порядок записей = порядок карточек на сайте.
+If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
 
-```js
-const GIFT_CONFIG = {
-  senderName: "Jdkdkdiriej8383",
-  closingMessage: "…общее поздравление внизу…",
-  girls: [
-    {
-      slug: "dasha",              // адрес раздела: #/girl/dasha
-      name: "Даша",
-      emoji: "🎄",
-      tag: "Дорога",
-      wish: "…короткое пожелание для карточки…",
-      letter: ["…первый абзац личного письма…", "…второй абзац…"],
-      perks: [
-        { icon: "🧧", title: "Заголовок карточки", text: "…текст эксклюзива…" },
-      ],
-      secret: {
-        hint: "…подсказка к коду…",
-        code: "67",
-        text: "…что покажется после верного кода…",
-      },
-      gift: {
-        ready: true,                                                     // подарок уже подарен
-        title: "Твой прошлый подарок",
-        url: "https://jdkdkdiriej8383.github.io/PodarokNaDR/",            // ссылка на сайт
-      },
-    },
-    {
-      slug: "kira",
-      name: "Кира",
-      // …
-      gift: { ready: false, title: "Новогодний подарок", url: "" },      // ведёт на age.html
-    },
-  ],
-};
+```json
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}
 ```
 
-* `ready: true` — на сайте появится кнопка «Открыть подарок» со ссылкой из `url`.
-* `ready: false` — кнопка «🔒 Сайт закрыт — узнать когда» ведёт на `age.html` («Сайт с подарком закрыт»). Когда подарок будет готов, впиши ссылку в `url` и поменяй `ready` на `true`.
-* `perks` — карточки эксклюзива в личном разделе. `secret` — загадка с кодом: верный код показывает `text`.
-* `letter` — текст личного раздела. Один элемент массива = один абзац.
-* `slug` — только латиницей, без пробелов. Это адрес личного раздела.
-* `PREDICTIONS` — предсказания, там же в `app.js`.
-* Цвета — переменные в начале `styles.css` (`--gold`, `--accent`, `--bg` и т.д.).
-
-## 🚀 Запуск
-
-Просто открой `index.html` в браузере. Локальный сервер тоже подойдёт:
-
-```bash
-npx serve .
-```
-
-## 🌐 Деплой на Render (бесплатно)
-
-1. Зайди на [dashboard.render.com](https://dashboard.render.com).
-2. **New +** → **Static Site** → выбери этот репозиторий.
-3. **Build Command**: оставить пустым. **Publish Directory**: `.`
-4. **Create Static Site**.
-
-GitHub Pages тоже работает: Settings → Pages → Branch `main`, папка `/ (root)`.
-
-## 📁 Файлы
-
-* `index.html` — разметка, SVG-ёлка, общий и личный разделы
-* `age.html` — страница ограничения «Запрещено, доступ только с 16»
-* `styles.css` — оформление и анимации
-* `app.js` — конфиг, снег, отсчёт, гирлянда, карточки и переход по разделам
-* `.nojekyll` — чтобы GitHub Pages не ломал статику
+See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.

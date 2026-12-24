@@ -1,0 +1,119 @@
+import { useState } from "react";
+import { GIFT_CONFIG } from "../data";
+
+function agePageUrl(slug: string) {
+  return `age.html?g=${encodeURIComponent(slug)}&v=2`;
+}
+
+export function GirlPage({ slug, onBack }: { slug: string; onBack: () => void }) {
+  const girl = GIFT_CONFIG.girls.find((g) => g.slug === slug);
+  const [secretCode, setSecretCode] = useState("");
+  const [secretResult, setSecretResult] = useState("");
+  const [resultError, setResultError] = useState(false);
+
+  if (!girl) return null;
+
+  const ready = Boolean(girl.gift && girl.gift.ready && girl.gift.url);
+
+  const checkSecret = () => {
+    if (!secretCode.trim()) return;
+    if (secretCode.toLowerCase() === String(girl.secret.code).toLowerCase()) {
+      setSecretResult(girl.secret.text);
+      setResultError(false);
+    } else {
+      setSecretResult("Не тот код. Подсказка рядом.");
+      setResultError(true);
+    }
+  };
+
+  return (
+    <section className="girl-page section">
+      <div className="container">
+        <a className="back-link" href="#/" onClick={(e) => { e.preventDefault(); onBack(); }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          ← Общий раздел
+        </a>
+        <article className="girl-page__card">
+          <span className="girl-page__emoji" aria-hidden="true">{girl.emoji}</span>
+          <span className="girl-page__tag">{girl.tag}</span>
+          <h1 id="girl-name" className="girl-page__title">{girl.name}</h1>
+          <p id="girl-lead" className="girl-page__lead">{girl.wish}</p>
+          <div id="girl-letter" className="girl-page__letter">
+            {(girl.letter || []).map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+          <div className="girl-page__block">
+            <span className="girl-page__label">Эксклюзив раздела</span>
+            <div className="perk-grid">
+              {(girl.perks || []).map((perk, i) => (
+                <div key={i} className="perk">
+                  <span className="perk__icon" aria-hidden="true">{perk.icon}</span>
+                  <div>
+                    <p className="perk__title">{perk.title}</p>
+                    <p className="perk__text">{perk.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="girl-page__block">
+            <span className="girl-page__label">Секретный код</span>
+            <div id="girl-secret" className="secret-box">
+              <p className="secret-box__hint">{girl.secret.hint}</p>
+              <div className="secret-box__row">
+                <input
+                  id="secret-input"
+                  className="secret-box__input"
+                  type="text"
+                  maxLength={12}
+                  autoComplete="off"
+                  placeholder="Код"
+                  aria-label="Секретный код"
+                  value={secretCode}
+                  onChange={(e) => setSecretCode(e.target.value)}
+                />
+                <button id="secret-btn" className="btn btn--primary btn--small" type="button" onClick={checkSecret}>
+                  Проверить
+                </button>
+              </div>
+              <p id="secret-result" className={`secret-box__result${resultError ? " is-error" : ""}`} aria-live="polite">
+                {secretResult}
+              </p>
+            </div>
+          </div>
+          <div id="girl-gift" className="girl-page__gift">
+            <span className="girl-page__gift-title">{girl.gift.title || "Подарок"}</span>
+            <p className="girl-page__gift-note">
+              {ready ? "Сайт откроется в новой вкладке." : "Сайт с вашим подарком пока закрыт: подарок ещё не готов."}
+            </p>
+            {ready ? (
+              <a className="btn btn--primary" href={girl.gift.url} target="_blank" rel="noopener">
+                Открыть подарок
+              </a>
+            ) : (
+              <a className="btn btn--age" href={agePageUrl(slug)}>
+                Сайт закрыт — узнать когда
+              </a>
+            )}
+          </div>
+          <nav id="girl-nav" className="girl-page__nav" aria-label="Другие разделы">
+            {GIFT_CONFIG.girls
+              .filter((item) => item.slug !== girl.slug)
+              .map((item) => (
+                <a key={item.slug} className="btn btn--ghost btn--small" href={`#/girl/${item.slug}`}>
+                  {item.emoji} {item.name}
+                </a>
+              ))}
+            <a className="btn btn--ghost btn--small" href="#/" onClick={(e) => { e.preventDefault(); onBack(); }}>
+              ← Общий раздел
+            </a>
+          </nav>
+        </article>
+      </div>
+    </section>
+  );
+}
