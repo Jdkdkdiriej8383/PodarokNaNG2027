@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Админка · Новый год 2027 · v40</title>
-  <meta name="theme-color" content="#071a18" />
+  <meta name="theme-color" content="#0a1412" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -45,32 +45,32 @@
   </style>
 </head>
 <body>
-  <h1>🎉 Админка v40</h1>
-  <p class="sub">Сайт «С Новым годом, девочки»</p>
+  <h1>Админка v40</h1>
+  <p class="sub">Сайт «Новый год 2027»</p>
   <div id="status" class="status">Загрузка…</div>
   <div id="msg" class="msg"></div>
 
   <button id="btn-toggle" class="primary" type="button">Включить анимацию у всех</button>
-  <button id="btn-fireworks" type="button">🎆 Салют у всех</button>
-  <button id="btn-snow" type="button">❄ Снег вкл / выкл у всех</button>
-  <button id="btn-music" type="button">⏸ Остановить музыку у всех</button>
+  <button id="btn-fireworks" type="button">Салют у всех</button>
+  <button id="btn-snow" type="button">Снег вкл / выкл у всех</button>
+  <button id="btn-music" type="button">Остановить музыку у всех</button>
 
   <label for="banner-input">Надпись на сайте</label>
-  <input id="banner-input" type="text" placeholder="С Новым годом!" maxlength="120" />
+  <input id="banner-input" type="text" placeholder="Новый год 2027" maxlength="120" />
   <button id="btn-banner" type="button">Показать надпись</button>
   <button id="btn-banner-off" type="button">Скрыть надпись</button>
 
   <p class="note">Команды доходят до открытых сайтов за 5 секунд.</p>
 
-  <h2 style="font-size:17px;margin:22px 0 6px;">🚫 Баны</h2>
+  <h2 style="font-size:17px;margin:22px 0 6px;">Баны</h2>
   <p class="sub" style="margin-bottom:10px;">Забанить можно по id устройства или по IP из списка внизу. Разбан — кнопкой рядом.</p>
   <div id="bans-list" class="status" style="text-align:left;">Загрузка банов…</div>
   <div id="visitors-list" class="status" style="text-align:left;">Загрузка посетителей…</div>
 
   <div id="gate" style="display:none;position:fixed;inset:0;z-index:10;background:#071a18;color:#fff6ec;padding:32px 20px;text-align:center;">
-    <h1 style="font-size:22px;">⛔ Доступ закрыт</h1>
+    <h1 style="font-size:22px;">Доступ закрыт</h1>
     <p style="color:#b7c9c2;">Админка работает только внутри бота и только для владельца.</p>
-    <p style="color:#b7c9c2;">Открой её кнопкой «Админка» в боте @hfjdnvbot.</p>
+    <p style="color:#b7c9c2;">Открой её кнопкой «Админка» в боте.</p>
   </div>
 
 <script>
@@ -124,13 +124,13 @@
     var keys = Object.keys(bans);
     if (!keys.length) html += "— пока никого —";
     keys.forEach(function (k) {
-      html += "🔒 " + k + ' <button type="button" data-unban-device="' + k + '" style="display:inline-block;width:auto;margin:4px 0;padding:6px 10px;font-size:13px;">Снять</button><br>';
+      html += k + ' <button type="button" data-unban-device="' + k + '" style="display:inline-block;width:auto;margin:4px 0;padding:6px 10px;font-size:13px;">Снять</button><br>';
     });
     html += "<strong>Забанены по IP:</strong><br>";
     var ipKeys = Object.keys(ips);
     if (!ipKeys.length) html += "— пока никого —";
     ipKeys.forEach(function (k) {
-      html += "🔒 " + k + ' <button type="button" data-unban-ip="' + k + '" style="display:inline-block;width:auto;margin:4px 0;padding:6px 10px;font-size:13px;">Снять</button><br>';
+      html += k + ' <button type="button" data-unban-ip="' + k + '" style="display:inline-block;width:auto;margin:4px 0;padding:6px 10px;font-size:13px;">Снять</button><br>';
     });
     bansEl.innerHTML = html;
     var vhtml = "<strong>Кто заходил:</strong><br>";
@@ -140,8 +140,8 @@
       var r = vis[k] || {};
       var when = r.last ? new Date(r.last).toLocaleString("ru-RU") : "?";
       vhtml += "• " + k + "<br>IP: " + (r.ip || "?") + " · " + when +
-        ' <button type="button" data-ban-device="' + k + '" style="display:inline-block;width:auto;margin:4px 6px 4px 0;padding:6px 10px;font-size:13px;">🚫 Забанить устройство</button>' +
-        (r.ip ? '<button type="button" data-ban-ip="' + ipKey(r.ip) + '" style="display:inline-block;width:auto;margin:4px 0;padding:6px 10px;font-size:13px;">🚫 Забанить IP</button>' : "") + "<br>";
+        ' <button type="button" data-ban-device="' + k + '" style="display:inline-block;width:auto;margin:4px 6px 4px 0;padding:6px 10px;font-size:13px;">Забанить устройство</button>' +
+        (r.ip ? '<button type="button" data-ban-ip="' + ipKey(r.ip) + '" style="display:inline-block;width:auto;margin:4px 0;padding:6px 10px;font-size:13px;">Забанить IP</button>' : "") + "<br>";
     });
     visEl.innerHTML = vhtml;
     bansEl.querySelectorAll("[data-unban-device]").forEach(function (b) {
@@ -236,13 +236,13 @@
       render();
       say(doneText || "Готово.");
     } catch (_) {
-      say("Не получилось. Проверь интернет и попробуй ещё раз.");
+      say("Не получилось. Проверьте интернет и попробуйте ещё раз.");
     }
     busy = false;
   }
 
   toggleBtn.addEventListener("click", function () {
-    if (Date.now() < animCdUntil) { say("Подожди, ещё не время."); return; }
+    if (Date.now() < animCdUntil) { say("Подождите, ещё не время."); return; }
     animCdUntil = Date.now() + 60000;
     if (state) render();
     run(async function () {

@@ -5,7 +5,7 @@
 const GIFT_CONFIG = {
   senderName: "Jdkdkdiriej8383",
   closingMessage:
-    "С Новым годом, девочки! Пусть следующий год будет добрым к вам: меньше лишних переживаний, больше классных моментов и людей, с которыми легко. Спасибо, что вы есть.",
+    "Новый год, девочки. Пусть следующий год будет добрым к вам: меньше лишних переживаний, больше классных моментов и людей, с которыми легко. Спасибо, что вы есть.",
   // Личный раздел для каждой. Порядок здесь = порядок карточек на сайте.
   // gift.ready: true — подарок уже подарен, есть ссылка.
   // gift.ready: false — кнопка ведёт на страницу age.html («Запрещено, доступ с 16»).
@@ -14,35 +14,35 @@ const GIFT_CONFIG = {
     {
       slug: "dasha",
       name: "Даша",
-      emoji: "🎄",
+      emoji: "❅",
       tag: "Дорога",
       wish:
         "Пусть год будет щедрым на поездки и неожиданные встречи. И чтобы на каждое «а что если» жизнь отвечала «а почему бы и нет».",
       letter: [
-        "Привет, Дашко! 🎄",
+        "Привет, Дашко!",
         "С наступающим — или уже наступившим — Новым 2027 годом!",
         "Этот год станет финальным в школе: попрощаемся с учёбой и некоторыми школьными НПС, но впереди ждут новые знакомства и движ в колледже (или куда ты там решишь поступать).",
         "По традиции, на часах сейчас 12.12.2026, 17:43 — до праздника ещё две с лишним недели, а я уже весь в работе. И я пока не знаю, как повернутся нити судьбы: может, к моменту прочтения мы уже не общаемся, а может, кое-что похуже. Но это и неважно.",
-        "В общем, с Новым 2027 годом! Пусть он будет крутым, лёгким и прекрасным. ✨",
+        "В общем, с Новым 2027 годом! Пусть он будет крутым, лёгким и прекрасным.",
       ],
       perks: [
         {
-          icon: "🧧",
+          icon: "▣",
           title: "Код 67",
           text: "С прошлого сайта: 67 — не просто число, а твой личный код солидности. Он всё ещё работает.",
         },
         {
-          icon: "🐱",
+          icon: "▣",
           title: "Букет из Hello Kitty",
           text: "Плюшевые котята из того подарка не завянут, в отличие от обычных цветов.",
         },
         {
-          icon: "🎧",
+          icon: "▣",
           title: "Плейлист на 254 трека",
           text: "На том сайте играла «Вселенная бесконечна?» Noize MC. Плейлист живёт отдельно и никуда не делся.",
         },
         {
-          icon: "🕊",
+          icon: "▣",
           title: "1000+ журавликов",
           text: "Тысяча сложенных журавликов — рекорд, который не побить за один вечер.",
         },
@@ -62,34 +62,34 @@ const GIFT_CONFIG = {
       slug: "kira",
       name: "Кира",
       birthday: "28 ноября",
-      emoji: "❄",
+      emoji: "❅",
       tag: "Смелость",
       wish:
         "Пусть в новом году хватит смелости на всё, что давно хотелось попробовать. И чтобы рядом были люди, которые говорят «давай» вместо «а может, не надо».",
       letter: [
-        "Привет, Кира! ❄️",
+        "Привет, Кира!",
         "С наступающим или уже наступившим Новым 2027 годом!",
         "Впереди год ОГЭ и большого исхода народа из школы. Не парься, если кто-то отвалится: большинство из уходящих — обычные НПС, которые тебе и не нужны. Свои люди никуда не денутся.",
-        "Я о тебе знаю примерно ничего, но это не мешает пожелать тебе крутого года. С Новым 2027 годом! 🚀",
+        "Я о тебе знаю примерно ничего, но это не мешает пожелать тебе крутого года. С Новым 2027 годом!",
       ],
       perks: [
         {
-          icon: "⚡",
+          icon: "▣",
           title: "Проверка на смелость",
           text: "Один раз в год можно согласиться на то, на что обычно не соглашаешься. Считай, что этот раз — сейчас.",
         },
         {
-          icon: "🎟",
+          icon: "▣",
           title: "Билет без даты",
           text: "Он лежит в этом разделе. Куда — решишь сама, когда захочешь.",
         },
         {
-          icon: "🌙",
+          icon: "▣",
           title: "Ночной список",
           text: "Запиши три вещи, которые давно хочешь попробовать. Через год сверь — половина уже случится.",
         },
         {
-          icon: "🔒",
+          icon: "▣",
           title: "Глава 4",
           text: "Закрыта до 1 января. Откроется здесь же, на этой странице.",
         },
@@ -108,34 +108,34 @@ const GIFT_CONFIG = {
     {
       slug: "vika",
       name: "Вика",
-      emoji: "✨",
+      emoji: "✦",
       tag: "Лёгкость",
       wish:
         "Пусть учёба и дела идут спокойно, а выходные будут по-настоящему твоими. Больше любимой музыки в наушниках и меньше поводов для лишних переживаний.",
       letter: [
-        "Приветствую, Виктория! ❄️",
+        "Приветствую, Виктория!",
         "С наступающим или уже наступившим Новым 2027 годом!",
         "В этом году вам предстоит пройти через один из сложнейших экзаменов на Руси. Уверен, вы справитесь без проблем — но не будем о грустном в праздник.",
-        "Пусть этот год принесёт побольше крутых знакомств и ярких открытий. С Новым 2027 годом! 🥂",
+        "Пусть этот год принесёт побольше крутых знакомств и ярких открытий. С Новым 2027 годом!",
       ],
       perks: [
         {
-          icon: "🏆",
+          icon: "▣",
           title: "Имя = победа",
           text: "Вика значит «победа». Это было на твоём сайте и остаётся правдой.",
         },
         {
-          icon: "🎂",
+          icon: "▣",
           title: "Свечи можно задуть ещё раз",
           text: "На том сайте было пять свечей. Ничего не мешает загадать ещё одно желание.",
         },
         {
-          icon: "🎨",
+          icon: "▣",
           title: "Профиль в твоём стиле",
           text: "Пудровый цвет, минимализм, инди в наушниках — так ты ответила в анкете. Здесь то же настроение.",
         },
         {
-          icon: "❄",
+          icon: "▣",
           title: "16 — отличный старт",
           text: "Возраст, когда уже есть свой стиль и планы. Так и было написано на твоём сайте.",
         },
@@ -155,34 +155,34 @@ const GIFT_CONFIG = {
       slug: "sofa",
       name: "Софа",
       birthday: "2 июня",
-      emoji: "🎁",
+      emoji: "▣",
       tag: "Тепло",
       wish:
         "Пусть рядом всегда будут те, с кем тепло и смешно. Чтобы даже обычный вторник превращался в маленький праздник.",
       letter: [
-        "Привет, Софа! 🎄",
+        "Привет, Софа!",
         "С наступающим — или уже наступившим — Новым 2027 годом!",
         "Этот год точно станет незабываемым: впереди куча новых знакомств и ярких событий — выпускной, последний звонок и, конечно же, наше «любимое» ОГЭ.",
-        "Поздравляю тебя с Новым 2027 годом! ✨",
+        "Поздравляю тебя с Новым 2027 годом!",
       ],
       perks: [
         {
-          icon: "☎",
+          icon: "▣",
           title: "Тёплый звонок",
           text: "Есть человек, которому ты давно не звонила. В 2027-м это займёт две минуты и поднимет настроение обоим.",
         },
         {
-          icon: "🧣",
+          icon: "▣",
           title: "Плед и сериал",
           text: "Один вечер в неделю без дел и без телефона. Серьёзное обещание, но выполнимое.",
         },
         {
-          icon: "🍫",
+          icon: "▣",
           title: "Маленькие радости",
           text: "Праздник — это не только 31 декабря. Иногда это шоколадка в кармане куртки.",
         },
         {
-          icon: "🔒",
+          icon: "▣",
           title: "Что внутри",
           text: "Пока закрыто. Откроется здесь же, когда подарок будет готов.",
         },
@@ -210,14 +210,14 @@ const PREDICTIONS = [
     text: "Первая же идея, которую ты отложила «на потом», в январе окажется очень даже рабочей.",
   },
   {
-    suit: "❄",
+    suit: "❅",
     label: "Карта №2",
     tag: "Календарь",
     title: "Быстрый январь",
     text: "Месяц пролетит быстрее, чем ты успеешь дописать список желаний, но ничего важного не пропустишь.",
   },
   {
-    suit: "☽",
+    suit: "☾",
     label: "Карта №3",
     tag: "Люди",
     title: "Тёплая встреча",
@@ -556,14 +556,14 @@ function initHubCards() {
       ${
         ready
           ? ""
-          : `<p class="hub-card__lock">🔒 Сайт с подарком для тебя пока закрыт. Нажми кнопку — там написано, когда он откроется.</p>`
+          : `<p class="hub-card__lock">Сайт с подарком для вас пока закрыт. Нажмите кнопку — там написано, когда он откроется.</p>`
       }
       <div class="hub-card__actions">
         <a class="btn btn--primary btn--small" href="#/girl/${girl.slug}">Её раздел</a>
         ${
           ready
-            ? `<a class="btn btn--ghost btn--small" href="${girl.gift.url}" target="_blank" rel="noopener">Открыть подарок ↗</a>`
-            : `<a class="btn btn--small btn--age" href="${agePageUrl(girl)}">🔒 Сайт закрыт — узнать когда</a>`
+            ? `<a class="btn btn--ghost btn--small" href="${girl.gift.url}" target="_blank" rel="noopener">Открыть подарок</a>`
+            : `<a class="btn btn--small btn--age" href="${agePageUrl(girl)}">Сайт закрыт — узнать когда</a>`
         }
       </div>
     `;
@@ -603,15 +603,15 @@ function renderGirlPage(girl) {
     const ready = Boolean(girl.gift && girl.gift.ready && girl.gift.url);
     giftEl.innerHTML = `
       <span class="girl-page__gift-title">${(girl.gift && girl.gift.title) || "Подарок"}</span>
-      <p class="girl-page__gift-note">${
+      <p class="girl-page__gift-note">      ${
         ready
           ? "Сайт откроется в новой вкладке."
-          : "Сайт с твоим подарком пока закрыт: подарок ещё не готов. Нажми на кнопку — там написано, когда он откроется."
+          : "Сайт с вашим подарком пока закрыт: подарок ещё не готов. Нажмите на кнопку — там написано, когда он откроется."
       }</p>
       ${
         ready
           ? `<a class="btn btn--primary" href="${girl.gift.url}" target="_blank" rel="noopener">Открыть подарок ↗</a>`
-          : `<a class="btn btn--age" href="${agePageUrl(girl)}">🔒 Сайт закрыт — узнать когда</a>`
+          : `<a class="btn btn--age" href="${agePageUrl(girl)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Сайт закрыт — узнать когда</a>`
       }
     `;
   }
@@ -671,7 +671,7 @@ function renderGirlExtras(girl) {
     <p class="secret-box__hint">${secret.hint}</p>
     <div class="secret-box__row">
       <input id="secret-input" class="secret-box__input" type="text" maxlength="12"
-        autocomplete="off" placeholder="Введи код" aria-label="Секретный код" />
+        autocomplete="off" placeholder="Код" aria-label="Секретный код" />
       <button id="secret-btn" class="btn btn--primary btn--small" type="button">Проверить</button>
     </div>
     <p id="secret-result" class="secret-box__result" aria-live="polite"></p>
@@ -772,7 +772,7 @@ function initRouter() {
       renderGirlPage(girl);
       girlView.hidden = false;
       hub.hidden = true;
-      document.title = `${girl.name} — с Новым годом ✨`;
+      document.title = `${girl.name} — Новый год`;
     } else {
       girlView.hidden = true;
       hub.hidden = false;
@@ -806,7 +806,7 @@ function initPredictions() {
         <div class="fortune-card__face fortune-card__front">
           <span class="fortune-card__suit" aria-hidden="true">${item.suit}</span>
           <span class="fortune-card__label">${item.label}</span>
-          <span class="fortune-card__tap">Нажми, чтобы открыть</span>
+          <span class="fortune-card__tap">Нажмите, чтобы открыть</span>
         </div>
         <div class="fortune-card__face fortune-card__back">
           <div>
@@ -868,7 +868,7 @@ const MusicBar = (() => {
     if (!bar || !ctrl) { if (bar) bar.hidden = true; return; }
     const cur = ctrl.current();
     if (textEl) textEl.textContent = cur.artist + " — " + cur.title;
-    if (toggleBtn) toggleBtn.textContent = ctrl.isPlaying() ? "⏸" : "▶";
+    if (toggleBtn) toggleBtn.textContent = ctrl.isPlaying() ? "||" : ">";
     bar.hidden = false;
   }
   function init() {
@@ -973,7 +973,7 @@ function initPlayer() {
           '<span class="playlist__title">' + track.title + '</span>' +
           '<span class="playlist__note">' + track.note + '</span>' +
         '</div>' +
-        '<button class="btn btn--ghost btn--small playlist__play" type="button" data-index="' + i + '">' + (i === index && !audio.paused ? "⏸ Пауза" : "▶ Играть") + '</button>';
+        '<button class="btn btn--ghost btn--small playlist__play" type="button" data-index="' + i + '">' + (i === index && !audio.paused ? "|| Пауза" : "> Играть") + '</button>';
       listEl.appendChild(li);
     });
     listEl.querySelectorAll(".playlist__play").forEach((btn) => {
@@ -987,7 +987,6 @@ function initPlayer() {
   }
 
   function load(i) {
-    index = (i + PLAYER_TRACKS.length) % PLAYER_TRACKS.length;
     const t = PLAYER_TRACKS[index];
     audio.src = t.src;
     titleEl.textContent = t.title;
@@ -1000,7 +999,7 @@ function initPlayer() {
   }
 
   function syncPlayBtn() {
-    playBtn.textContent = audio.paused ? "▶" : "⏸";
+    playBtn.textContent = audio.paused ? ">" : "||";
     statusEl.textContent = audio.paused ? "Пауза" : "Играет";
     renderList();
     MusicBar.refresh();
@@ -1066,7 +1065,7 @@ const DashaPlayer = (() => {
     DASHA_TRACKS.forEach((t, i) => {
       const li = document.createElement("li");
       li.className = "playlist__item" + (i === index ? " is-active" : "");
-      li.innerHTML = '<span class="playlist__num">' + String(i+1).padStart(2,"0") + '</span><div class="playlist__info"><span class="playlist__artist">' + t.artist + '</span><span class="playlist__title">' + t.title + '</span></div><button class="btn btn--ghost btn--small playlist__play" type="button">▶</button>';
+      li.innerHTML = '<span class="playlist__num">' + String(i+1).padStart(2,"0") + '</span><div class="playlist__info"><span class="playlist__artist">' + t.artist + '</span><span class="playlist__title">' + t.title + '</span></div><button class="btn btn--ghost btn--small playlist__play" type="button">></button>';
       li.querySelector("button").addEventListener("click", () => { if (i === index && !audio.paused) audio.pause(); else { load(i); play(); } });
       listEl.appendChild(li);
     });
@@ -1075,14 +1074,14 @@ const DashaPlayer = (() => {
     index = (i + DASHA_TRACKS.length) % DASHA_TRACKS.length;
     audio.src = DASHA_BASE + encodeURIComponent(DASHA_TRACKS[index].file);
     loaded = true;
-    if (playBtn) playBtn.textContent = (audio.paused ? "▶ " : "⏸ ") + DASHA_TRACKS[index].title;
+    if (playBtn) playBtn.textContent = (audio.paused ? "> " : "|| ") + DASHA_TRACKS[index].title;
     renderList();
   }
   function play() {
     const winterAudio = document.getElementById("player-audio");
     if (winterAudio && !winterAudio.paused) winterAudio.pause();
     MusicBar.show("dasha");
-    audio.play().then(() => { if (statusEl) statusEl.textContent = "Играет: " + DASHA_TRACKS[index].title; if (playBtn) playBtn.textContent = "⏸ " + DASHA_TRACKS[index].title; MusicBar.refresh(); }).catch(() => { if (statusEl) statusEl.textContent = "Браузер не дал автозапуск без клика. Нажми ▶ на панели внизу — песня включится."; MusicBar.refresh(); });
+      audio.play().then(() => { if (statusEl) statusEl.textContent = "Играет: " + DASHA_TRACKS[index].title; if (playBtn) playBtn.textContent = "|| " + DASHA_TRACKS[index].title; MusicBar.refresh(); }).catch(() => { if (statusEl) statusEl.textContent = "Браузер не дал автозапуск без клика. Нажмите > на панели внизу — песня включится."; MusicBar.refresh(); });
   }
   return {
     init() {
@@ -1093,8 +1092,8 @@ const DashaPlayer = (() => {
       if (!audio || !listEl || !playBtn) return;
       playBtn.addEventListener("click", () => { if (!loaded) load(0); if (audio.paused) play(); else audio.pause(); });
       audio.addEventListener("ended", () => { load(index + 1); play(); });
-      audio.addEventListener("play", () => { if (playBtn) playBtn.textContent = "⏸ " + DASHA_TRACKS[index].title; renderList(); MusicBar.refresh(); });
-      audio.addEventListener("pause", () => { if (playBtn) playBtn.textContent = "▶ " + DASHA_TRACKS[index].title; renderList(); MusicBar.refresh(); });
+      audio.addEventListener("play", () => { if (playBtn) playBtn.textContent = "|| " + DASHA_TRACKS[index].title; renderList(); MusicBar.refresh(); });
+      audio.addEventListener("pause", () => { if (playBtn) playBtn.textContent = "> " + DASHA_TRACKS[index].title; renderList(); MusicBar.refresh(); });
       load(0);
       MusicBar.register("dasha", {
         isPlaying: () => !audio.paused,
@@ -1135,16 +1134,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 750);
   });
 
-  // 2. Переключатель снега
-  const snowToggle = document.getElementById("snow-toggle");
-  const snowIcon = document.getElementById("snow-icon");
-  snowToggle.addEventListener("click", () => {
-    const on = FX.toggleSnow();
-    snowIcon.textContent = on ? "❄" : "✖";
-    snowToggle.classList.toggle("is-off", !on);
-    snowToggle.setAttribute("aria-pressed", String(on));
-  });
+  // Снег выключен по умолчанию — без зацикленной анимации
+  FX.setSnow(false);
 
+  const snowToggle = document.getElementById("snow-toggle");
+  if (snowToggle) {
+    snowToggle.addEventListener("click", () => {
+      const on = FX.toggleSnow();
+      snowToggle.classList.toggle("is-off", !on);
+      snowToggle.setAttribute("aria-pressed", String(on));
+      const label = snowToggle.querySelector(".icon-btn__label");
+      if (label) label.textContent = on ? "Снег" : "Снег выкл";
+    });
+  }
 
   // 3. Секции
   initReveal();
@@ -1159,14 +1161,85 @@ document.addEventListener("DOMContentLoaded", () => {
   initRouter();
 
   // 4. Финальный салют
+  const closingCanvas = document.getElementById("closing-fireworks");
+  const closingCtx = closingCanvas ? closingCanvas.getContext("2d") : null;
+  let closingFireworks = [], closingRaf = null;
+
+  function resizeClosing() {
+    if (!closingCanvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    closingCanvas.width = window.innerWidth * dpr;
+    closingCanvas.height = window.innerHeight * dpr;
+    closingCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function launchClosing(x, y, count) {
+    if (!closingCtx) return;
+    const color = FIREWORKS_COLORS[Math.floor(Math.random() * FIREWORKS_COLORS.length)];
+    for (let i = 0; i < (count || 60); i += 1) {
+      const angle = (Math.PI * 2 * i) / (count || 60) + Math.random() * 0.2;
+      const speed = 2.5 + Math.random() * 5;
+      closingFireworks.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2,
+        life: 1,
+        decay: 0.008 + Math.random() * 0.008,
+        size: 2 + Math.random() * 3,
+        color,
+        rotation: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.3,
+        shape: Math.random() > 0.4 ? "rect" : "circle"
+      });
+    }
+  }
+
+  function drawClosing() {
+    if (!closingCtx) return;
+    closingCtx.clearRect(0, 0, closingCanvas.width, closingCanvas.height);
+    closingCtx.globalCompositeOperation = "lighter";
+    let alive = false;
+    for (let i = closingFireworks.length - 1; i >= 0; i -= 1) {
+      const p = closingFireworks[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.98; p.life -= p.decay; p.rotation += p.vRot;
+      if (p.life <= 0) { closingFireworks.splice(i, 1); continue; }
+      alive = true;
+      closingCtx.globalAlpha = Math.max(0, p.life);
+      closingCtx.fillStyle = p.color;
+      if (p.shape === "rect") {
+        closingCtx.fillRect(p.x - p.size / 2, p.y - p.size / 3, p.size, p.size * 0.65);
+      } else {
+        closingCtx.beginPath();
+        closingCtx.arc(p.x, p.y, p.size * 0.45, 0, Math.PI * 2);
+        closingCtx.fill();
+      }
+    }
+    closingCtx.globalAlpha = 1;
+    closingCtx.globalCompositeOperation = "source-over";
+    if (alive) closingRaf = requestAnimationFrame(drawClosing); else closingRaf = null;
+  }
+
+  function burstClosing(x, y, count = 100) {
+    launchClosing(x, y, count);
+    setTimeout(() => launchClosing(x * 0.7, y * 0.8, 70), 300);
+    setTimeout(() => launchClosing(x * 1.3, y * 0.8, 70), 600);
+    if (!closingRaf) drawClosing();
+  }
+
+  window.addEventListener("resize", resizeClosing);
+  resizeClosing();
+
+  // Автоматический салют при загрузке最終 секции
+  setTimeout(() => burstClosing(window.innerWidth / 2, window.innerHeight * 0.4, 120), 800);
+
   document.getElementById("celebrate-again-btn").addEventListener("click", () => {
-    FX.burst(window.innerWidth / 2, window.innerHeight * 0.5, 140);
+    burstClosing(window.innerWidth / 2, window.innerHeight * 0.5, 140);
   });
 });
 
 /* ---------- Новогодняя анимация 2027: цифры, гирлянды, салюты, куранты ---------- */
 /* 1) Сама показывается только 1 января 2027: в 00:00 и при входе в этот день (время браузера каждого). После 1 января — только по кнопке админа.
-   2) Включает админ со своего IP кнопкой в шапке «🎉 Анимация» — флаг лежит в общей базе
+    2) Включает админ со своего IP кнопкой в шапке «Анимация» — флаг лежит в общей базе
       Firebase (Realtime Database, путь celebration), все сайты спрашивают его каждые 5 секунд.
    3) Без базы работает так: у админа свой показ, у остальных — только 1 января. */
 const Celeb = (() => {
@@ -1364,7 +1437,7 @@ const Celeb = (() => {
     const left = Math.max(0, Math.ceil((soundCdUntil - Date.now()) / 1000));
     if (left > 0) {
       soundBtn.disabled = true;
-      soundBtn.textContent = "🔔 Куранты играют (" + left + " сек)";
+      soundBtn.textContent = "Куранты играют (" + left + " сек)";
       if (!soundCdTimer) {
         soundCdTimer = setInterval(() => {
           if (Date.now() >= soundCdUntil) {
@@ -1377,7 +1450,7 @@ const Celeb = (() => {
       return;
     }
     soundBtn.disabled = false;
-    soundBtn.textContent = "🔔 Включить куранты";
+    soundBtn.textContent = "Включить куранты";
   }
   function unlockAudio() { unlockChimeAudio(); }
   function startSoundFromGesture() {
@@ -1424,7 +1497,7 @@ const Celeb = (() => {
     pauseAllMusic();
     if (soundBtn) soundBtn.hidden = source === "admin-preview-disabled";
     updateSoundBtn();
-    if (noteEl) noteEl.textContent = (source === "flag" ? "Анимацию включил админ для всех 🎉 " : "") + "Куранты пытаются играть сами. Если телефон молчит — нажми «Включить куранты».";
+         if (noteEl) noteEl.textContent = (source === "flag" ? "Анимацию включил админ для всех " : "") + "Куранты пытаются играть сами. Если телефон молчит — нажми «Включить куранты».";
     /* Куранты сами: пробуем играть сразу при показе. Телефон может запретить звук без касания — тогда играет по кнопке или после первого касания экрана. */
     chimeWanted = true;
     soundOn = false;
@@ -1487,7 +1560,7 @@ const Celeb = (() => {
       try { FX.setSnow(flag.snow); } catch (_) {}
       const t = document.getElementById("snow-icon");
       const b = document.getElementById("snow-toggle");
-      if (t) t.textContent = flag.snow ? "❄" : "✖";
+      if (t) t.textContent = flag.snow ? "снег" : "выкл";
       if (b) { b.classList.toggle("is-off", !flag.snow); b.setAttribute("aria-pressed", String(flag.snow)); }
     }
   }
@@ -1635,6 +1708,13 @@ const Celeb = (() => {
     if (!adminBtn) return;
     adminBtn.setAttribute("aria-pressed", String(flagOn));
     adminBtn.title = flagOn ? "Админ-панель" : "Админ-панель";
+  }
+
+  function ensureAdminBtn() {
+    if (!adminBtn) {
+      adminBtn = document.getElementById("admin-celeb-btn");
+    }
+    return !!adminBtn;
   }
 
   function refreshPanel() {
