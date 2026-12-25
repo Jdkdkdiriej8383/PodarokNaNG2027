@@ -117,7 +117,7 @@ export function MusicPlayer() {
               <span className="player__title" id="player-title">{track.title}</span>
               {audioError ? (
                 <span className="player__status" id="player-status" aria-live="polite" style={{ color: "#ffb3a6" }}>
-                  Аудиофайл не найден (音乐未加载)
+                  Аудиофайл не найден
                 </span>
               ) : (
                 <span className="player__status" id="player-status" aria-live="polite">

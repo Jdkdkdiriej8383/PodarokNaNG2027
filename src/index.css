@@ -105,13 +105,11 @@ body.is-locked {
   position: fixed;
   inset: 0;
   min-height: 100dvh;
-  z-index: 50;
+  z-index: 10000;
   display: grid;
   place-items: center;
   padding: 32px;
-  background:
-    radial-gradient(circle at 30% 20%, #163028 0%, transparent 45%),
-    radial-gradient(circle at top, #122420 0%, #050a09 100%);
+  background: #060a09;
   transition: opacity 0.5s ease, visibility 0.5s ease;
 }
 
@@ -187,11 +185,13 @@ body.is-locked {
 
 /* ---------- Header ---------- */
 .topbar {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 100;
+  left: 0;
+  right: 0;
+  z-index: 200;
   backdrop-filter: blur(12px);
-  background: rgba(8, 12, 11, 0.82);
+  background: rgba(11, 22, 18, 0.85);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -1669,6 +1669,10 @@ body.is-locked {
   100% {
     transform: translateX(-50%);
   }
+}
+
+.marquee-block {
+  margin: 32px 0;
 }
 
 /* ---------- Scroll reveal ---------- */

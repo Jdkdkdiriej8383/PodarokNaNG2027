@@ -6,6 +6,7 @@ import { TreeSection } from "./components/TreeSection";
 import { GirlCards } from "./components/GirlCards";
 import { Predictions } from "./components/Predictions";
 import { MusicPlayer } from "./components/MusicPlayer";
+import { Marquee } from "./components/Marquee";
 import { ClosingSection } from "./components/ClosingSection";
 import { Footer } from "./components/Footer";
 import { GirlPage } from "./components/GirlPage";
@@ -72,7 +73,7 @@ export default function App() {
         <canvas id="fx-canvas" ref={fxCanvasRef} aria-hidden="true" />
         <IntroOverlay />
         <Header />
-        <main id="main-content">
+        <main id="main-content" style={{ paddingTop: 64 }}>
           {view === "admin" ? (
             <AdminPanel onBack={handleAdminBack} />
           ) : view === "girl" && girlSlug ? (
@@ -90,6 +91,7 @@ export default function App() {
             </div>
           )}
         </main>
+        <Marquee className="marquee-block" />
         <Footer />
       </div>
     </ErrorBoundary>
