@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { GIFT_CONFIG } from "../data";
+import { Icon } from "./Icon";
 
 export function GirlCards() {
   const [girls, setGirls] = useState<typeof GIFT_CONFIG.girls>([]);
@@ -24,7 +25,7 @@ export function GirlCards() {
             return (
               <article key={girl.slug} className="hub-card reveal is-visible">
                 <div className="hub-card__top">
-                  <span className="hub-card__emoji" aria-hidden="true">{girl.emoji}</span>
+                  <span className="hub-card__emoji" aria-hidden="true"><Icon name={girl.icon} size={20} /></span>
                   <span className="hub-card__tag">{girl.tag}</span>
                 </div>
                 <h3 className="hub-card__name">{girl.name}</h3>

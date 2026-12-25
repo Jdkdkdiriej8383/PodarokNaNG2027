@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { GIFT_CONFIG } from "../data";
 import { GirlPlayer } from "./GirlPlayer";
+import { Icon } from "./Icon";
 
 function agePageUrl(slug: string) {
   return `age.html?g=${encodeURIComponent(slug)}&v=2`;
@@ -38,7 +39,7 @@ export function GirlPage({ slug, onBack }: { slug: string; onBack: () => void })
           ← Общий раздел
         </a>
         <article className="girl-page__card">
-          <span className="girl-page__emoji" aria-hidden="true">{girl.emoji}</span>
+          <span className="girl-page__emoji" aria-hidden="true"><Icon name={girl.icon} size={20} /></span>
           <span className="girl-page__tag">{girl.tag}</span>
           <h1 id="girl-name" className="girl-page__title">{girl.name}</h1>
           <p id="girl-lead" className="girl-page__lead">{girl.wish}</p>
@@ -53,7 +54,7 @@ export function GirlPage({ slug, onBack }: { slug: string; onBack: () => void })
             <div className="perk-grid">
               {(girl.perks || []).map((perk, i) => (
                 <div key={i} className="perk">
-                  <span className="perk__icon" aria-hidden="true">{perk.icon}</span>
+                  <span className="perk__icon" aria-hidden="true"><Icon name={perk.icon} size={18} /></span>
                   <div>
                     <p className="perk__title">{perk.title}</p>
                     <p className="perk__text">{perk.text}</p>
@@ -106,9 +107,9 @@ export function GirlPage({ slug, onBack }: { slug: string; onBack: () => void })
             {GIFT_CONFIG.girls
               .filter((item) => item.slug !== girl.slug)
               .map((item) => (
-                <a key={item.slug} className="btn btn--ghost btn--small" href={`#/girl/${item.slug}`}>
-                  {item.emoji} {item.name}
-                </a>
+                  <a key={item.slug} className="btn btn--ghost btn--small" href={`#/girl/${item.slug}`}>
+                    <Icon name={item.icon} size={14} /> {item.name}
+                  </a>
               ))}
             <a className="btn btn--ghost btn--small" href="#/" onClick={(e) => { e.preventDefault(); onBack(); }}>
               ← Общий раздел

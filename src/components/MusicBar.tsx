@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
+import { Icon } from "./Icon";
 
 const sharedAudio = () => document.getElementById("player-audio") as HTMLAudioElement | null;
 const dashaAudio = () => document.getElementById("girl-audio") as HTMLAudioElement | null;
@@ -46,7 +47,7 @@ export function MusicBar({ active }: MusicBarProps) {
     if (!bar || !c) { if (bar) bar.hidden = true; return; }
     const cur = c.current();
     if (textRef.current) textRef.current.textContent = cur.artist + " — " + cur.title;
-    if (toggleRef.current) toggleRef.current.textContent = c.isPlaying() ? "⏸" : "▶";
+    if (toggleRef.current) toggleRef.current.textContent = c.isPlaying() ? "||" : ">";
     bar.hidden = false;
   }, [active, ctrl]);
 
@@ -125,9 +126,13 @@ export function MusicBar({ active }: MusicBarProps) {
       id="music-bar"
       className={`music-bar ${collapsed ? "is-collapsed" : ""}`}
     >
-      <button ref={toggleRef} id="music-bar-toggle" className="music-bar__toggle" type="button" aria-label="Пауза или играть">⏸</button>
+      <button ref={toggleRef} id="music-bar-toggle" className="music-bar__toggle" type="button" aria-label="Пауза или играть">
+        <Icon name="pause" size={16} />
+      </button>
       <span ref={textRef} id="music-bar-text" className="music-bar__text" aria-live="polite"></span>
-      <button ref={nextRef} id="music-bar-next" className="music-bar__next" type="button" aria-label="Следующий трек">⏭</button>
+      <button ref={nextRef} id="music-bar-next" className="music-bar__next" type="button" aria-label="Следующий трек">
+        <Icon name="skip-forward" size={16} />
+      </button>
     </div>
   );
 }

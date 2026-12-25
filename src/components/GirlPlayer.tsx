@@ -1,5 +1,7 @@
+import React from "react";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { DASHA_BASE, DASHA_TRACKS } from "../data";
+import { DASHA_TRACKS } from "../data";
+import { Icon } from "./Icon";
 
 const sharedAudio = () => document.getElementById("player-audio") as HTMLAudioElement | null;
 
@@ -80,7 +82,7 @@ export function GirlPlayer({ slug }: { slug: string }) {
     setLoaded(true);
     const audio = audioRef.current;
     if (!audio) return;
-    audio.src = DASHA_BASE + encodeURIComponent(DASHA_TRACKS[next].file);
+    audio.src = DASHA_TRACKS[next].file;
     audio.load();
   }, []);
 
@@ -132,7 +134,6 @@ export function GirlPlayer({ slug }: { slug: string }) {
 
   const handleProgressChange = () => { seeking = false; };
 
-  // Init + auto-start Dasha's playlist when her section opens.
   useEffect(() => {
     if (!isDasha) return;
     loadTrack(0);
@@ -145,7 +146,6 @@ export function GirlPlayer({ slug }: { slug: string }) {
     return () => clearTimeout(t);
   }, [isDasha, loadTrack, pauseShared]);
 
-  // Stop Dasha's player and resume shared when leaving her section.
   useEffect(() => {
     return () => {
       if (!isDasha) return;
@@ -162,11 +162,12 @@ export function GirlPlayer({ slug }: { slug: string }) {
 
   return (
     <div className="girl-page__block girl-player-block">
-      <span className="girl-page__label">🎧 Твой плейлист</span>
+      <span className="girl-page__label"><Icon name="headphones" size={16} /> Твой плейлист</span>
       <div className="girl-player">
         <div className="girl-player__now">
           <button id="girl-play-btn" className="btn btn--primary girl-player__play" type="button" onClick={toggle} aria-label="Играть или паузу">
-            {isPlaying ? "⏸ " : "▶ "}{currentTrack.title}
+            <Icon name={isPlaying ? "pause" : "play"} size={18} />
+            <span>{currentTrack.title}</span>
           </button>
           <span id="girl-player-status" aria-live="polite">
             {isPlaying ? "Играет: " + currentTrack.title : loaded ? "Готово" : "Загрузка…"}
@@ -181,7 +182,7 @@ export function GirlPlayer({ slug }: { slug: string }) {
                 <span className="playlist__title">{t.title}</span>
               </div>
               <button className="btn btn--ghost btn--small playlist__play" type="button" onClick={() => { loadTrack(i); play(); }} aria-label={`Трек ${i + 1}`}>
-                {i === index && isPlaying ? "⏸" : "▶"}
+                <Icon name={i === index && isPlaying ? "pause" : "play"} size={14} />
               </button>
             </li>
           ))}
@@ -192,9 +193,9 @@ export function GirlPlayer({ slug }: { slug: string }) {
           <span id="player-time-total">{totalTime}</span>
         </div>
         <div className="girl-player__controls">
-          <button className="btn btn--ghost btn--small" type="button" onClick={prevTrack} aria-label="Предыдущий трек">⏮</button>
-          <button className="btn btn--primary" type="button" onClick={toggle} aria-label="Играть или паузу">{isPlaying ? "⏸" : "▶"}</button>
-          <button className="btn btn--ghost btn--small" type="button" onClick={nextTrack} aria-label="Следующий трек">⏭</button>
+          <button className="btn btn--ghost btn--small" type="button" onClick={prevTrack} aria-label="Предыдущий трек"><Icon name="skip-back" size={16} /></button>
+          <button className="btn btn--primary" type="button" onClick={toggle} aria-label="Играть или паузу"><Icon name={isPlaying ? "pause" : "play"} size={20} /></button>
+          <button className="btn btn--ghost btn--small" type="button" onClick={nextTrack} aria-label="Следующий трек"><Icon name="skip-forward" size={16} /></button>
         </div>
         <audio id="girl-audio" preload="none" />
         <p className="girl-player-hint">Музыка играет дальше, даже если уйдёшь в другой раздел. Остановить — кнопкой внизу экрана.</p>
