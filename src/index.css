@@ -89,7 +89,7 @@ body.is-locked {
 }
 
 .section {
-  padding: 80px 0;
+  padding: 64px 0;
   position: relative;
   z-index: 1;
 }

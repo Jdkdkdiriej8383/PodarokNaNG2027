@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Header } from "./components/Header";
 import { IntroOverlay } from "./components/IntroOverlay";
 import { Hero } from "./components/Hero";
@@ -11,15 +11,25 @@ import { Footer } from "./components/Footer";
 import { GirlPage } from "./components/GirlPage";
 import { FX } from "./utils/fx";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { AdminPanel } from "./components/AdminPanel";
 
 export default function App() {
-  const [view, setView] = useState<"hub" | "girl">("hub");
+  const [view, setView] = useState<"hub" | "girl" | "admin">("hub");
   const [girlSlug, setGirlSlug] = useState<string | null>(null);
+  const fxCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (fxCanvasRef.current) {
+      FX.initCanvas(fxCanvasRef.current);
+    }
+
     const handleHashChange = () => {
       const hash = window.location.hash;
-      // Нормализация битых хешей: пустой, "#", "#/", "#/girl", "#/girl/" -> главная
+      if (hash === "#/admin") {
+        setView("admin");
+        setGirlSlug(null);
+        return;
+      }
       if (hash === "" || hash === "#" || hash === "#/" || hash === "#/girl" || hash === "#/girl/") {
         if (hash !== "") window.location.hash = "";
         setView("hub");
@@ -31,7 +41,6 @@ export default function App() {
         setView("girl");
         setGirlSlug(match[1]);
       } else {
-        // Неизвестный хеш — сбрасываем на главную
         window.location.hash = "";
         setView("hub");
         setGirlSlug(null);
@@ -41,9 +50,6 @@ export default function App() {
     window.addEventListener("hashchange", handleHashChange);
     handleHashChange();
 
-    // Initialize FX snow
-    FX.setSnow(false);
-
     return () => {
       window.removeEventListener("hashchange", handleHashChange);
     };
@@ -52,28 +58,35 @@ export default function App() {
   const handleBack = () => {
     setView("hub");
     setGirlSlug(null);
-    window.location.hash = "#/";
+    window.location.hash = "";
+  };
+
+  const handleAdminBack = () => {
+    setView("hub");
+    window.location.hash = "";
   };
 
   return (
     <ErrorBoundary>
       <div className="app">
-        <canvas id="fx-canvas" aria-hidden="true"></canvas>
+        <canvas id="fx-canvas" ref={fxCanvasRef} aria-hidden="true" />
         <IntroOverlay />
-        {/* Контент рендерится всегда; интро-оверлей просто накрывает его поверх */}
         <Header />
         <main id="main-content">
-          <div id="view-hub" className={`view${view === "hub" ? "" : " hidden"}`}>
-            <Hero />
-            <TreeSection />
-            <GirlCards />
-            <Predictions />
-            <MusicPlayer />
-            <ClosingSection />
-          </div>
-          {view === "girl" && girlSlug && (
+          {view === "admin" ? (
+            <AdminPanel onBack={handleAdminBack} />
+          ) : view === "girl" && girlSlug ? (
             <div id="view-girl" className="view">
               <GirlPage slug={girlSlug} onBack={handleBack} />
+            </div>
+          ) : (
+            <div id="view-hub" className="view">
+              <Hero />
+              <TreeSection />
+              <GirlCards />
+              <Predictions />
+              <MusicPlayer />
+              <ClosingSection />
             </div>
           )}
         </main>

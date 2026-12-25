@@ -27,26 +27,31 @@ export function TreeSection() {
   useEffect(() => {
     const onCount = lit.filter(Boolean).length;
     setLitCount(onCount);
-    if (onCount === BULBS.length) {
+    if (onCount === BULBS.length && !isComplete) {
       setIsComplete(true);
+      FX.burst(window.innerWidth / 2, window.innerHeight * 0.35, 140);
     }
-  }, [lit]);
+  }, [lit, isComplete]);
 
   const lightBulb = (index: number) => {
-    if (lit[index]) return;
-    const next = [...lit];
-    next[index] = true;
-    setLit(next);
-    if (next.every(Boolean)) {
-      FX.burstFrom(stageRef.current!, 140);
-    }
+    setLit((prev) => {
+      if (prev[index]) return prev;
+      const next = [...prev];
+      next[index] = true;
+      return next;
+    });
   };
 
   const lightAll = () => {
     BULBS.forEach((_, index) => {
-      if (!lit[index]) {
-        setTimeout(() => lightBulb(index), index * 90);
-      }
+      setTimeout(() => {
+        setLit((prev) => {
+          if (prev[index]) return prev;
+          const next = [...prev];
+          next[index] = true;
+          return next;
+        });
+      }, index * 120);
     });
   };
 

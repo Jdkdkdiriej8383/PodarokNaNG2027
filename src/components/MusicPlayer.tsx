@@ -6,6 +6,7 @@ export function MusicPlayer() {
   const [totalTime, setTotalTime] = useState("0:00");
   const [progress, setProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [audioError, setAudioError] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   let seeking = false;
 
@@ -28,6 +29,11 @@ export function MusicPlayer() {
 
     const handleLoadedMetadata = () => {
       setTotalTime(fmt(audio.duration));
+      setAudioError(false);
+    };
+
+    const handleError = () => {
+      setAudioError(true);
     };
 
     const handleTimeUpdate = () => {
@@ -47,6 +53,7 @@ export function MusicPlayer() {
     };
 
     audio.addEventListener("loadedmetadata", handleLoadedMetadata);
+    audio.addEventListener("error", handleError);
     audio.addEventListener("timeupdate", handleTimeUpdate);
     audio.addEventListener("play", handlePlay);
     audio.addEventListener("pause", handlePause);
@@ -55,6 +62,7 @@ export function MusicPlayer() {
 
     return () => {
       audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      audio.removeEventListener("error", handleError);
       audio.removeEventListener("timeupdate", handleTimeUpdate);
       audio.removeEventListener("play", handlePlay);
       audio.removeEventListener("pause", handlePause);
@@ -63,7 +71,7 @@ export function MusicPlayer() {
 
   const handlePlayClick = () => {
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!audio || audioError) return;
     if (audio.paused) {
       audio.play().catch(() => {});
     } else {
@@ -74,7 +82,7 @@ export function MusicPlayer() {
   const handleProgressInput = (e: React.InputEvent<HTMLInputElement>) => {
     seeking = true;
     const audio = audioRef.current;
-    if (!audio || !audio.duration) return;
+    if (!audio || !audio.duration || audioError) return;
     const value = parseFloat((e.target as HTMLInputElement).value);
     setProgress(value);
     audio.currentTime = (value / 100) * audio.duration;
@@ -107,12 +115,18 @@ export function MusicPlayer() {
             <div className="player__meta">
               <span className="player__artist" id="player-artist">{track.artist}</span>
               <span className="player__title" id="player-title">{track.title}</span>
-              <span className="player__status" id="player-status" aria-live="polite">
-                {isPlaying ? "Играет" : "Пауза"}
-              </span>
+              {audioError ? (
+                <span className="player__status" id="player-status" aria-live="polite" style={{ color: "#ffb3a6" }}>
+                  Аудиофайл не найден (音乐未加载)
+                </span>
+              ) : (
+                <span className="player__status" id="player-status" aria-live="polite">
+                  {isPlaying ? "Играет" : "Готово к воспроизведению"}
+                </span>
+              )}
             </div>
             <div className="player__controls">
-              <button id="player-play" className={`btn btn--primary player__play`} type="button" aria-label="Играть или пауза" onClick={handlePlayClick}>
+              <button id="player-play" className={`btn btn--primary player__play${audioError ? " disabled" : ""}`} type="button" aria-label="Играть или пауза" disabled={audioError} onClick={handlePlayClick}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#140a00" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   {isPlaying ? (
                     <>
@@ -126,35 +140,39 @@ export function MusicPlayer() {
               </button>
             </div>
           </div>
-          <div className="player__progress-row">
-            <span id="player-time-current">{currentTime}</span>
-            <input
-              id="player-progress"
-              className="player__progress"
-              type="range"
-              min="0"
-              max="100"
-              value={progress}
-              step="0.1"
-              aria-label="Прогресс трека"
-              onInput={(e: React.InputEvent<HTMLInputElement>) => handleProgressInput(e)}
-              onChange={handleProgressChange}
-            />
-            <span id="player-time-total">{totalTime}</span>
-          </div>
+          {!audioError && (
+            <div className="player__progress-row">
+              <span id="player-time-current">{currentTime}</span>
+              <input
+                id="player-progress"
+                className="player__progress"
+                type="range"
+                min="0"
+                max="100"
+                value={progress}
+                step="0.1"
+                aria-label="Прогресс трека"
+                onInput={(e: React.InputEvent<HTMLInputElement>) => handleProgressInput(e)}
+                onChange={handleProgressChange}
+              />
+              <span id="player-time-total">{totalTime}</span>
+            </div>
+          )}
           <audio id="player-audio" preload="metadata"></audio>
         </div>
         <ol className="playlist reveal" id="playlist-list">
-          <li className="playlist__item is-active">
+          <li className={`playlist__item is-active${audioError ? " opacity-50" : ""}`}>
             <span className="playlist__num" aria-hidden="true">01</span>
             <div className="playlist__info">
               <span className="playlist__artist">{track.artist}</span>
               <span className="playlist__title">{track.title}</span>
               <span className="playlist__note">{track.note}</span>
             </div>
-            <button className="btn btn--ghost btn--small playlist__play" type="button">
-              {isPlaying ? "|| Пауза" : "> Играть"}
-            </button>
+            {!audioError && (
+              <button className="btn btn--ghost btn--small playlist__play" type="button">
+                {isPlaying ? "|| Пауза" : "> Играть"}
+              </button>
+            )}
           </li>
         </ol>
         <p className="playlist__hint reveal">

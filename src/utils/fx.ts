@@ -1,26 +1,33 @@
-const canvas = document.getElementById("fx-canvas") as HTMLCanvasElement | null;
-const ctx = canvas?.getContext("2d");
+let canvas: HTMLCanvasElement | null = null;
+let ctx: CanvasRenderingContext2D | null = null;
 const confetti: any[] = [];
 const flakes: any[] = [];
 const colors = ["#f2c76e", "#7fe3cb", "#ff9f8f", "#9fd0ff", "#fff6ec", "#ffb3d9"];
 let width = 0;
 let height = 0;
 let rafId: number | null = null;
-let snowOn = false;
+let snowOn = true;
 
 export const FX = {
   isSnowOn: () => snowOn,
   toggleSnow: () => {
     snowOn = !snowOn;
     if (snowOn) ensureLoop();
-    else ctx?.clearRect(0, 0, width, height);
     return snowOn;
   },
   setSnow: (on: boolean) => {
     snowOn = Boolean(on);
     if (snowOn) ensureLoop();
-    else ctx?.clearRect(0, 0, width, height);
     return snowOn;
+  },
+  initCanvas(el: HTMLCanvasElement) {
+    canvas = el;
+    ctx = el.getContext("2d");
+    if (ctx) {
+      resize();
+      buildFlakes();
+      ensureLoop();
+    }
   },
   burst: (originX: number, originY: number, count: number = 90) => {
     for (let i = 0; i < count; i += 1) {
@@ -80,8 +87,9 @@ function ensureLoop() {
 }
 
 function drawSnow() {
-  if (!ctx) return;
-  ctx.fillStyle = "#ffffff";
+  const c = ctx;
+  if (!c) return;
+  c.fillStyle = "#ffffff";
   flakes.forEach((f) => {
     f.y += f.speed;
     f.phase += 0.01;
@@ -92,16 +100,17 @@ function drawSnow() {
     }
     if (f.x < -6) f.x = width + 6;
     if (f.x > width + 6) f.x = -6;
-    ctx.globalAlpha = f.alpha;
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-    ctx.fill();
+    c.globalAlpha = f.alpha;
+    c.beginPath();
+    c.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    c.fill();
   });
-  ctx.globalAlpha = 1;
+  c.globalAlpha = 1;
 }
 
 function drawConfetti() {
-  if (!ctx) return;
+  const c = ctx;
+  if (!c) return;
   for (let i = confetti.length - 1; i >= 0; i -= 1) {
     const p = confetti[i];
     p.x += p.vx;
@@ -114,25 +123,27 @@ function drawConfetti() {
       confetti.splice(i, 1);
       continue;
     }
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, p.life);
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.rotation);
-    ctx.fillStyle = p.color;
+    c.save();
+    c.globalAlpha = Math.max(0, p.life);
+    c.translate(p.x, p.y);
+    c.rotate(p.rotation);
+    c.fillStyle = p.color;
     if (p.shape === "rect") {
-      ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+      c.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
     } else {
-      ctx.beginPath();
-      ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
-      ctx.fill();
+      c.beginPath();
+      c.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+      c.fill();
     }
-    ctx.restore();
+    c.restore();
   }
 }
 
 function loop() {
-  if (!ctx || !canvas) return;
-  ctx.clearRect(0, 0, width, height);
+  const c = ctx;
+  const cv = canvas;
+  if (!c || !cv) return;
+  c.clearRect(0, 0, width, height);
   if (snowOn) drawSnow();
   drawConfetti();
   if (snowOn || confetti.length > 0) {
@@ -146,8 +157,4 @@ export function toggleSnow() {
   return FX.toggleSnow();
 }
 
-if (canvas && ctx) {
-  window.addEventListener("resize", resize);
-  resize();
-  ensureLoop();
-}
+window.addEventListener("resize", resize);
