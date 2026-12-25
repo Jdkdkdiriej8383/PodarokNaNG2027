@@ -781,6 +781,7 @@ function initRouter() {
 
   const baseTitle = document.title;
   let currentSlug = null;
+  let jingleStartTime = 0;
 
   function normalizeHash() {
     const hash = window.location.hash;
@@ -797,12 +798,33 @@ function initRouter() {
     const slug = normalizeHash();
     const girl = slug ? GIFT_CONFIG.girls.find((item) => item.slug === slug) : null;
 
+    const wa = document.getElementById("player-audio");
+    const da = document.getElementById("girl-audio");
+
     if (girl) {
+      // Входим в раздел девочки: ставим Jingle Bells на паузу
+      if (wa && !wa.paused) {
+        try { jingleStartTime = wa.currentTime; wa.pause(); } catch (_) {}
+      }
+      // Если Даша — запускаем её плейлист
+      if (slug === "dasha" && da) {
+        try { da.currentTime = 0; da.loop = true; da.play().catch(() => {}); } catch (_) {}
+      }
       renderGirlPage(girl);
       girlView.hidden = false;
       hub.hidden = true;
       document.title = `${girl.name} — Новый год`;
     } else {
+      // Выходим из раздела: останавливаем Дашу, возвращаем Jingle Bells
+      if (da && !da.paused) { try { da.pause(); } catch (_) {} }
+      if (wa) {
+        try {
+          wa.loop = true;
+          if (jingleStartTime > 0) wa.currentTime = jingleStartTime;
+          if (wa.paused) wa.play().catch(() => {});
+        } catch (_) {}
+      }
+      jingleStartTime = 0;
       girlView.hidden = true;
       hub.hidden = false;
       document.title = baseTitle;
@@ -874,7 +896,7 @@ const PLAYER_TRACKS = [
 
 /* ---------- Плавающая панель управления музыкой ---------- */
 const MusicBar = (() => {
-  let bar = null, toggleBtn = null, nextBtn = null, textEl = null, active = null;
+  let bar = null, toggleBtn = null, chevronBtn = null, textEl = null, active = null;
   let collapseTimer = null, swallowClick = false, inited = false, hovered = false;
   const controllers = {};
   function setCollapsed(collapsed) {
@@ -897,16 +919,26 @@ const MusicBar = (() => {
     if (!bar || !ctrl) { if (bar) bar.hidden = true; return; }
     const cur = ctrl.current();
     if (textEl) textEl.textContent = cur.artist + " — " + cur.title;
-    if (toggleBtn) toggleBtn.textContent = ctrl.isPlaying() ? "||" : ">";
+    if (toggleBtn) {
+      toggleBtn.innerHTML = ctrl.isPlaying()
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="4" width="2" height="16"></rect><rect x="13" y="4" width="2" height="16"></rect></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="8 5 19 12 8 19"></polygon></svg>';
+    }
+    if (chevronBtn) {
+      const isCollapsed = bar.classList.contains("is-collapsed");
+      chevronBtn.innerHTML = isCollapsed
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>';
+    }
     bar.hidden = false;
   }
   function init() {
     if (inited) return;
     bar = document.getElementById("music-bar");
     toggleBtn = document.getElementById("music-bar-toggle");
-    nextBtn = document.getElementById("music-bar-next");
+    chevronBtn = document.getElementById("music-bar-chevron");
     textEl = document.getElementById("music-bar-text");
-    if (!bar || !toggleBtn || !nextBtn) return;
+    if (!bar || !toggleBtn || !chevronBtn) return;
     inited = true;
     /* Если панель свёрнута, первое касание только раскрывает её. */
     bar.addEventListener("pointerdown", (e) => {
@@ -924,10 +956,10 @@ const MusicBar = (() => {
       const c = controllers[active]; if (c) c.toggle();
       scheduleCollapse(5000);
     });
-    nextBtn.addEventListener("click", () => {
-      if (swallowClick) { swallowClick = false; return; }
-      const c = controllers[active]; if (c) c.next();
-      scheduleCollapse(5000);
+    chevronBtn.addEventListener("click", () => {
+      const isCollapsed = bar.classList.contains("is-collapsed");
+      setCollapsed(!isCollapsed);
+      if (!isCollapsed) expand(); else scheduleCollapse(5000);
     });
     /* Только настоящая мышка держит панель раскрытой. Касание пальцем — нет. */
     bar.addEventListener("pointerenter", (e) => {
@@ -1067,23 +1099,23 @@ function initPlayer() {
 
 /* ---------- Плеер Даши (её 17 треков, локальные файлы) ---------- */
 const DASHA_TRACKS = [
-  { title: "Дайте танк (!)", artist: "Маленький", file: "./audio/dasha/01.mp3" },
-  { title: "Фейерверк", artist: "Электрофорез", file: "./audio/dasha/02.mp3" },
-  { title: "Всё было так", artist: "Электрофорез", file: "./audio/dasha/03.mp3" },
-  { title: "По разбитым зеркалам", artist: "Электрофорез, Женя Меркель", file: "./audio/dasha/04.mp3" },
-  { title: "The Feels Sexy", artist: "SuperSolar", file: "./audio/dasha/05.mp3" },
-  { title: "Ты лети", artist: "BUINAGOLOVUSHKA", file: "./audio/dasha/06.mp3" },
-  { title: "Вселенная бесконечна?", artist: "Noize MC", file: "./audio/dasha/07.mp3" },
-  { title: "Чёрная луна", artist: "Агата Кристи", file: "./audio/dasha/08.mp3" },
-  { title: "Весна", artist: "Русский Размер", file: "./audio/dasha/09.mp3" },
-  { title: "Ах, Россия-матушка!", artist: "DEAD BLONDE", file: "./audio/dasha/10.mp3" },
-  { title: "Oblivion", artist: "Grimes", file: "./audio/dasha/11.mp3" },
-  { title: "You Are My Destiny", artist: "Paul Anka", file: "./audio/dasha/12.mp3" },
-  { title: "Forever (Single Version)", artist: "The Little Dippers", file: "./audio/dasha/13.mp3" },
-  { title: "Зима", artist: "KSB muzic", file: "./audio/dasha/14.mp3" },
-  { title: "Я хочу быть с тобой", artist: "Nautilus Pompilius", file: "./audio/dasha/15.mp3" },
-  { title: "Снег растаял на плечах", artist: "DEAD BLONDE", file: "./audio/dasha/16.mp3" },
-  { title: "Музыка нас связала", artist: "Мираж", file: "./audio/dasha/17.mp3" },
+  { title: "Дайте танк (!)", artist: "Маленький", file: "./audio/dasha/01.m4a" },
+  { title: "Фейерверк", artist: "Электрофорез", file: "./audio/dasha/02.m4a" },
+  { title: "Всё было так", artist: "Электрофорез", file: "./audio/dasha/03.m4a" },
+  { title: "По разбитым зеркалам", artist: "Электрофорез, Женя Меркель", file: "./audio/dasha/04.m4a" },
+  { title: "The Feels Sexy", artist: "SuperSolar", file: "./audio/dasha/05.m4a" },
+  { title: "Ты лети", artist: "BUINAGOLOVUSHKA", file: "./audio/dasha/06.m4a" },
+  { title: "Вселенная бесконечна?", artist: "Noize MC", file: "./audio/dasha/07.m4a" },
+  { title: "Чёрная луна", artist: "Агата Кристи", file: "./audio/dasha/08.m4a" },
+  { title: "Весна", artist: "Русский Размер", file: "./audio/dasha/09.m4a" },
+  { title: "Ах, Россия-матушка!", artist: "DEAD BLONDE", file: "./audio/dasha/10.m4a" },
+  { title: "Oblivion", artist: "Grimes", file: "./audio/dasha/11.m4a" },
+  { title: "You Are My Destiny", artist: "Paul Anka", file: "./audio/dasha/12.m4a" },
+  { title: "Forever (Single Version)", artist: "The Little Dippers", file: "./audio/dasha/13.m4a" },
+  { title: "Зима", artist: "KSB muzic", file: "./audio/dasha/14.m4a" },
+  { title: "Я хочу быть с тобой", artist: "Nautilus Pompilius", file: "./audio/dasha/15.m4a" },
+  { title: "Снег растаял на плечах", artist: "DEAD BLONDE", file: "./audio/dasha/16.m4a" },
+  { title: "Музыка нас связала", artist: "Мираж", file: "./audio/dasha/17.m4a" },
 ];
 
 const DashaPlayer = (() => {
