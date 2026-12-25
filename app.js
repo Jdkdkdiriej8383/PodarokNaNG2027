@@ -1144,8 +1144,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 750);
   });
 
-  // Снег выключен по умолчанию — без зацикленной анимации
-  FX.setSnow(false);
+  // Снег включен по умолчанию
+  FX.setSnow(true);
 
   const snowToggle = document.getElementById("snow-toggle");
   if (snowToggle) {
