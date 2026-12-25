@@ -1131,6 +1131,10 @@ document.addEventListener("DOMContentLoaded", () => {
     FX.burst(window.innerWidth / 2, window.innerHeight * 0.45, 110);
     setTimeout(() => {
       introOverlay.style.display = "none";
+      // Гарантированно показать все элементы с reveal после закрытия интро-оверлея
+      document.querySelectorAll(".reveal").forEach((el) => {
+        el.classList.add("is-visible");
+      });
     }, 750);
   });
 
