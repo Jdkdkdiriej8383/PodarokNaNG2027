@@ -1166,7 +1166,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let closingFireworks = [], closingRaf = null;
 
   function resizeClosing() {
-    if (!closingCanvas) return;
+    if (!closingCanvas || !closingCtx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     closingCanvas.width = window.innerWidth * dpr;
     closingCanvas.height = window.innerHeight * dpr;
@@ -1176,20 +1176,20 @@ document.addEventListener("DOMContentLoaded", () => {
   function launchClosing(x, y, count) {
     if (!closingCtx) return;
     const color = FIREWORKS_COLORS[Math.floor(Math.random() * FIREWORKS_COLORS.length)];
-    for (let i = 0; i < (count || 60); i += 1) {
-      const angle = (Math.PI * 2 * i) / (count || 60) + Math.random() * 0.2;
-      const speed = 2.5 + Math.random() * 5;
+    for (let i = 0; i < (count || 80); i += 1) {
+      const angle = (Math.PI * 2 * i) / (count || 80) + Math.random() * 0.3;
+      const speed = 4 + Math.random() * 8;
       closingFireworks.push({
         x, y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 2,
+        vy: Math.sin(angle) * speed - 3,
         life: 1,
-        decay: 0.008 + Math.random() * 0.008,
-        size: 2 + Math.random() * 3,
+        decay: 0.006 + Math.random() * 0.006,
+        size: 3 + Math.random() * 5,
         color,
         rotation: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.3,
-        shape: Math.random() > 0.4 ? "rect" : "circle"
+        vRot: (Math.random() - 0.5) * 0.4,
+        shape: Math.random() > 0.3 ? "rect" : "circle"
       });
     }
   }
@@ -1201,16 +1201,16 @@ document.addEventListener("DOMContentLoaded", () => {
     let alive = false;
     for (let i = closingFireworks.length - 1; i >= 0; i -= 1) {
       const p = closingFireworks[i];
-      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.98; p.life -= p.decay; p.rotation += p.vRot;
+      p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.vx *= 0.97; p.life -= p.decay; p.rotation += p.vRot;
       if (p.life <= 0) { closingFireworks.splice(i, 1); continue; }
       alive = true;
       closingCtx.globalAlpha = Math.max(0, p.life);
       closingCtx.fillStyle = p.color;
       if (p.shape === "rect") {
-        closingCtx.fillRect(p.x - p.size / 2, p.y - p.size / 3, p.size, p.size * 0.65);
+        closingCtx.fillRect(p.x - p.size / 2, p.y - p.size / 3, p.size, p.size * 0.7);
       } else {
         closingCtx.beginPath();
-        closingCtx.arc(p.x, p.y, p.size * 0.45, 0, Math.PI * 2);
+        closingCtx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
         closingCtx.fill();
       }
     }
@@ -1219,10 +1219,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (alive) closingRaf = requestAnimationFrame(drawClosing); else closingRaf = null;
   }
 
-  function burstClosing(x, y, count = 100) {
+  function burstClosing(x, y, count = 120) {
     launchClosing(x, y, count);
-    setTimeout(() => launchClosing(x * 0.7, y * 0.8, 70), 300);
-    setTimeout(() => launchClosing(x * 1.3, y * 0.8, 70), 600);
+    setTimeout(() => launchClosing(x * 0.6, y * 0.7, 90), 250);
+    setTimeout(() => launchClosing(x * 1.4, y * 0.7, 90), 500);
+    setTimeout(() => launchClosing(x, y * 0.5, 100), 750);
     if (!closingRaf) drawClosing();
   }
 
@@ -1230,10 +1231,15 @@ document.addEventListener("DOMContentLoaded", () => {
   resizeClosing();
 
   // Автоматический салют при загрузке最終 секции
-  setTimeout(() => burstClosing(window.innerWidth / 2, window.innerHeight * 0.4, 120), 800);
+  setTimeout(() => burstClosing(window.innerWidth / 2, window.innerHeight * 0.35, 140), 800);
 
-  document.getElementById("celebrate-again-btn").addEventListener("click", () => {
-    burstClosing(window.innerWidth / 2, window.innerHeight * 0.5, 140);
+  document.getElementById("celebrate-again-btn").addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    burstClosing(window.innerWidth / 2, window.innerHeight * 0.5, 160);
+    // Повторный залп через короткий интервал для каскадного эффекта
+    setTimeout(() => burstClosing(window.innerWidth * 0.35, window.innerHeight * 0.45, 100), 150);
+    setTimeout(() => burstClosing(window.innerWidth * 0.65, window.innerHeight * 0.45, 100), 300);
   });
 });
 
