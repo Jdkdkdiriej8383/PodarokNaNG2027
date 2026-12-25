@@ -14,7 +14,7 @@ const GIFT_CONFIG = {
     {
       slug: "dasha",
       name: "Даша",
-      emoji: "❅",
+      icon: "tree",
       tag: "Дорога",
       wish:
         "Пусть год будет щедрым на поездки и неожиданные встречи. И чтобы на каждое «а что если» жизнь отвечала «а почему бы и нет».",
@@ -27,22 +27,22 @@ const GIFT_CONFIG = {
       ],
       perks: [
         {
-          icon: "▣",
+          icon: "key",
           title: "Код 67",
           text: "С прошлого сайта: 67 — не просто число, а твой личный код солидности. Он всё ещё работает.",
         },
         {
-          icon: "▣",
+          icon: "cat",
           title: "Букет из Hello Kitty",
           text: "Плюшевые котята из того подарка не завянут, в отличие от обычных цветов.",
         },
         {
-          icon: "▣",
+          icon: "headphones",
           title: "Плейлист на 254 трека",
           text: "На том сайте играла «Вселенная бесконечна?» Noize MC. Плейлист живёт отдельно и никуда не делся.",
         },
         {
-          icon: "▣",
+          icon: "crane",
           title: "1000+ журавликов",
           text: "Тысяча сложенных журавликов — рекорд, который не побить за один вечер.",
         },
@@ -62,7 +62,7 @@ const GIFT_CONFIG = {
       slug: "kira",
       name: "Кира",
       birthday: "28 ноября",
-      emoji: "❅",
+      icon: "snowflake",
       tag: "Смелость",
       wish:
         "Пусть в новом году хватит смелости на всё, что давно хотелось попробовать. И чтобы рядом были люди, которые говорят «давай» вместо «а может, не надо».",
@@ -74,22 +74,22 @@ const GIFT_CONFIG = {
       ],
       perks: [
         {
-          icon: "▣",
+          icon: "lightning",
           title: "Проверка на смелость",
           text: "Один раз в год можно согласиться на то, на что обычно не соглашаешься. Считай, что этот раз — сейчас.",
         },
         {
-          icon: "▣",
+          icon: "ticket",
           title: "Билет без даты",
           text: "Он лежит в этом разделе. Куда — решишь сама, когда захочешь.",
         },
         {
-          icon: "▣",
+          icon: "moon",
           title: "Ночной список",
           text: "Запиши три вещи, которые давно хочешь попробовать. Через год сверь — половина уже случится.",
         },
         {
-          icon: "▣",
+          icon: "lock",
           title: "Глава 4",
           text: "Закрыта до 1 января. Откроется здесь же, на этой странице.",
         },
@@ -108,7 +108,7 @@ const GIFT_CONFIG = {
     {
       slug: "vika",
       name: "Вика",
-      emoji: "✦",
+      icon: "sparkle",
       tag: "Лёгкость",
       wish:
         "Пусть учёба и дела идут спокойно, а выходные будут по-настоящему твоими. Больше любимой музыки в наушниках и меньше поводов для лишних переживаний.",
@@ -120,22 +120,22 @@ const GIFT_CONFIG = {
       ],
       perks: [
         {
-          icon: "▣",
+          icon: "trophy",
           title: "Имя = победа",
           text: "Вика значит «победа». Это было на твоём сайте и остаётся правдой.",
         },
         {
-          icon: "▣",
+          icon: "cake",
           title: "Свечи можно задуть ещё раз",
           text: "На том сайте было пять свечей. Ничего не мешает загадать ещё одно желание.",
         },
         {
-          icon: "▣",
+          icon: "palette",
           title: "Профиль в твоём стиле",
           text: "Пудровый цвет, минимализм, инди в наушниках — так ты ответила в анкете. Здесь то же настроение.",
         },
         {
-          icon: "▣",
+          icon: "snowflake",
           title: "16 — отличный старт",
           text: "Возраст, когда уже есть свой стиль и планы. Так и было написано на твоём сайте.",
         },
@@ -155,7 +155,7 @@ const GIFT_CONFIG = {
       slug: "sofa",
       name: "Софа",
       birthday: "2 июня",
-      emoji: "▣",
+      icon: "gift",
       tag: "Тепло",
       wish:
         "Пусть рядом всегда будут те, с кем тепло и смешно. Чтобы даже обычный вторник превращался в маленький праздник.",
@@ -167,22 +167,22 @@ const GIFT_CONFIG = {
       ],
       perks: [
         {
-          icon: "▣",
+          icon: "phone",
           title: "Тёплый звонок",
           text: "Есть человек, которому ты давно не звонила. В 2027-м это займёт две минуты и поднимет настроение обоим.",
         },
         {
-          icon: "▣",
+          icon: "scarf",
           title: "Плед и сериал",
           text: "Один вечер в неделю без дел и без телефона. Серьёзное обещание, но выполнимое.",
         },
         {
-          icon: "▣",
+          icon: "chocolate",
           title: "Маленькие радости",
           text: "Праздник — это не только 31 декабря. Иногда это шоколадка в кармане куртки.",
         },
         {
-          icon: "▣",
+          icon: "lock",
           title: "Что внутри",
           text: "Пока закрыто. Откроется здесь же, когда подарок будет готов.",
         },
@@ -203,50 +203,78 @@ const GIFT_CONFIG = {
 
 const PREDICTIONS = [
   {
-    suit: "✦",
+    icon: "sparkle",
     label: "Карта №1",
     tag: "Зимняя удача",
     title: "Отложенная идея",
     text: "Первая же идея, которую ты отложила «на потом», в январе окажется очень даже рабочей.",
   },
   {
-    suit: "❅",
+    icon: "snowflake",
     label: "Карта №2",
     tag: "Календарь",
     title: "Быстрый январь",
     text: "Месяц пролетит быстрее, чем ты успеешь дописать список желаний, но ничего важного не пропустишь.",
   },
   {
-    suit: "☾",
+    icon: "moon",
     label: "Карта №3",
     tag: "Люди",
     title: "Тёплая встреча",
     text: "Случайное сообщение или звонок от старого знакомого станет началом хороших перемен.",
   },
   {
-    suit: "⚡",
+    icon: "key",
     label: "Карта №4",
     tag: "Решение",
     title: "Смелый шаг",
     text: "Одно решение, которое сейчас кажется большим, через месяц будет вспоминаться с улыбкой.",
   },
   {
-    suit: "★",
+    icon: "star",
     label: "Карта №5",
     tag: "Знакомства",
     title: "Новые люди",
     text: "В новом году появится человек, с которым легко молчать и при этом смешно говорить.",
   },
   {
-    suit: "◆",
+    icon: "gift",
     label: "Карта №6",
     tag: "Сюрприз",
     title: "Приятная мелочь",
     text: "Что-то из давних сохранёнок наконец окажется у тебя в руках. И это будет очень в тему.",
   },
 ];
+function iconHtml(name, size = 20) {
+  const icons = {
+    gift: `<rect x="3" y="5" width="18" height="14" rx="2"></rect><line x1="12" y1="5" x2="12" y2="19"></line><path d="M9 12h6"></path><path d="M12 3v6"></path><path d="M10 9l2-3 2 3"></path>`,
+    snowflake: `<line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line><path d="M12 7l0 3 M12 14l0 3 M7 12l3 0 M14 12l3 0"></path>`,
+    sparkle: `<path d="M12 2l-2 6 L2 10l6 2 L10 22l6 -2 L22 10l-6 -2 z"></path>`,
+    tree: `<path d="M12 2l3 5 h-6 z M11 7l3 4 h-6 z M10 11l3 3 h-6 z M11 15l2 3 h-4 z M12 19l1 4 h-2 z"></path>`,
+    key: `<path d="M12 8l-3 3 v4 l-4 4 l1 1 l4 -4 v-4 l3 -3 z"></path><circle cx="7" cy="7" r="1"></circle>`,
+    cat: `<circle cx="8" cy="8" r="3"></circle><circle cx="16" cy="8" r="3"></circle><path d="M8 8q2 2 6 0 M12 14l0 -4"></path>`,
+    headphones: `<path d="M5 10a7 7 0 0 1 7 7v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1 -1v -2a7 7 0 0 1 7 -7 M2 10c0 -4 4 -4 7 -4 v2 c0 4 0 4 -7 4 M22 10c0 -4 -4 -4 -7 -4 v2 c0 4 0 4 7 4"></path>`,
+    crane: `<path d="M12 8l3 3 l2 -1 l-2 -1 l-3 -3 z M15 11l2 3 l-3 1 l-2 -3 z M12 14l0 3"></path>`,
+    ticket: `<rect x="5" y="5" width="14" height="14" rx="2"></rect><circle cx="7" cy="7" r="1"></circle><circle cx="17" cy="7" r="1"></circle><circle cx="7" cy="17" r="1"></circle><circle cx="17" cy="17" r="1"></circle>`,
+    moon: `<path d="M10 6a6 6 0 0 1 6 6a6 6 0 0 1 -6 6a6 6 0 0 1 -6 -6a6 6 0 0 1 6 -6 z M13 9l2 2"></path>`,
+    lock: `<rect x="7" y="8" width="10" height="10" rx="2"></rect><path d="M12 8v -2 a2 2 0 0 1 2 -2 h2 a2 2 0 0 1 2 2 v2"></path>`,
+    trophy: `<path d="M12 4l2 4 h4 l1 3 h -8 l1 -3 z M12 12l0 6"></path>`,
+    cake: `<path d="M6 12h12 v3 h -12 z M10 8l1 -4 M14 8l1 -4 M9 12l0 -3 M15 12l0 -3"></path>`,
+    palette: `<path d="M12 4c -4 0 -8 3 -8 8 c0 4 4 8 8 8 c4 0 8 -3 8 -8 c0 -4 -4 -8 -8 -8 z M16 10l2 -2"></path>`,
+    phone: `<path d="M10 4h4 v8 h -4 z M10 14l0 4 M14 14l0 4 M7 8l3 0 M14 8l3 0"></path>`,
+    scarf: `<path d="M5 12l7 4 l7 -4 v -4 l -7 -4 l -7 4 z M12 12l0 4"></path>`,
+    chocolate: `<rect x="5" y="8" width="14" height="6" rx="1"></rect><line x1="7" y1="8" x2="7" y2="14"></line><line x1="10" y1="8" x2="10" y2="14"></line><line x1="13" y1="8" x2="13" y2="14"></line><line x1="5" y1="10" x2="19" y2="10"></line><line x1="5" y1="12" x2="19" y2="12"></line>`,
+    lightning: `<path d="M13 2l-3 6 h3 l-3 6 h3 l-3 6"></path>`,
+    star: `<path d="M12 2l2.37 7.36 L22 10.75l-5.63 5.69 L14.74 22 12 17.75 9.26 22 l-5.63 -5.69 L2 10.75l7.63 -1.39 z"></path>`,
+    play: `<polygon points="8 5 19 12 8 19 8 5"></polygon>`,
+    pause: `<rect x="9" y="5" width="2" height="14"></rect><rect x="13" y="5" width="2" height="14"></rect>`,
+    "skip-back": `<polygon points="8 5 2 12 8 19 8 5"></polygon><line x1="16" y1="6" x2="16" y2="18"></line>`,
+    "skip-forward": `<polygon points="16 5 22 12 16 19 16 5"></polygon><line x1="8" y1="6" x2="8" y2="18"></line>`,
+  };
+  const d = icons[name] || icons.gift;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+}
 
-/* ---------- Снег и конфетти на одном canvas ---------- */
 const FX = (() => {
   const canvas = document.getElementById("fx-canvas");
   const ctx = canvas.getContext("2d");
@@ -548,7 +576,7 @@ function initHubCards() {
     card.className = "hub-card reveal is-visible";
     card.innerHTML = `
       <div class="hub-card__top">
-        <span class="hub-card__emoji" aria-hidden="true">${girl.emoji}</span>
+        <span class="hub-card__emoji" aria-hidden="true">${iconHtml(girl.icon)}</span>
         <span class="hub-card__tag">${girl.tag}</span>
       </div>
       <h3 class="hub-card__name">${girl.name}</h3>
@@ -578,7 +606,7 @@ function renderGirlPage(girl) {
     if (el) el.textContent = text;
   };
 
-  setText("girl-emoji", girl.emoji);
+  document.getElementById("girl-emoji").innerHTML = iconHtml(girl.icon);
   setText("girl-tag", girl.tag);
   setText("girl-name", girl.name);
   setText("girl-lead", girl.wish);
@@ -628,7 +656,7 @@ function renderGirlPage(girl) {
         const link = document.createElement("a");
         link.className = "btn btn--ghost btn--small";
         link.href = `#/girl/${item.slug}`;
-        link.textContent = `${item.emoji} ${item.name}`;
+        link.innerHTML = `${iconHtml(item.icon, 14)} ${item.name}`;
         navEl.appendChild(link);
       });
     const back = document.createElement("a");
@@ -1037,25 +1065,25 @@ function initPlayer() {
   });
 }
 
-/* ---------- Плеер Даши (её 16 треков со старого сайта) ---------- */
-const DASHA_BASE = "https://jdkdkdiriej8383.github.io/PodarokNaDR/assets/audio/";
+/* ---------- Плеер Даши (её 17 треков, локальные файлы) ---------- */
 const DASHA_TRACKS = [
-  { title: "Вселенная бесконечна?", artist: "Noize MC", file: "playlist_track.mp3" },
-  { title: "where is smiley?", artist: "Serani Poji", file: "track_2_serani_poji.mp3" },
-  { title: "kitty phonk", artist: "soviss", file: "track_3_kitty_phonk.mp3" },
-  { title: "Здравствуй", artist: "Перемотка", file: "track_4_peremotka.mp3" },
-  { title: "Купе", artist: "Электрофорез", file: "track_5_elektroforez_kupe.m4a" },
-  { title: "По разбитым зеркалам", artist: "Электрофорез", file: "track_elektroforez_zerkala.m4a" },
-  { title: "Русская принцесса", artist: "Электрофорез", file: "track_elektroforez_princessa.m4a" },
-  { title: "Чёрное / Белое", artist: "Электрофорез", file: "track_elektroforez_chernoe.m4a" },
-  { title: "Дворы", artist: "ssshhhiiittt!", file: "track_dvor_ssshhhiiittt.m4a" },
-  { title: "Bloom", artist: "J^P^N", file: "track_10_jpn_bloom.m4a" },
-  { title: "Creep tour", artist: "itchyluff", file: "track_11_itchyluff_creeptour.m4a" },
-  { title: "Angel 92", artist: "MARETU", file: "track_12_maretu_angel92.m4a" },
-  { title: "Ослепительна", artist: "KSB muzic", file: "track_13_ksb_oslepitelna.m4a" },
-  { title: "The Feels Sexy", artist: "SuperSolar", file: "track_14_supersolar_feelssexy.m4a" },
-  { title: "LEGACY", artist: "PIXY, North West", file: "track_15_pixy_legacy.m4a" },
-  { title: "Let Go", artist: "Ark Patrol, Veronika Redd", file: "track_16_arkpatrol_letgo.m4a" },
+  { title: "Дайте танк (!)", artist: "Маленький", file: "./audio/dasha/01.mp3" },
+  { title: "Фейерверк", artist: "Электрофорез", file: "./audio/dasha/02.mp3" },
+  { title: "Всё было так", artist: "Электрофорез", file: "./audio/dasha/03.mp3" },
+  { title: "По разбитым зеркалам", artist: "Электрофорез, Женя Меркель", file: "./audio/dasha/04.mp3" },
+  { title: "The Feels Sexy", artist: "SuperSolar", file: "./audio/dasha/05.mp3" },
+  { title: "Ты лети", artist: "BUINAGOLOVUSHKA", file: "./audio/dasha/06.mp3" },
+  { title: "Вселенная бесконечна?", artist: "Noize MC", file: "./audio/dasha/07.mp3" },
+  { title: "Чёрная луна", artist: "Агата Кристи", file: "./audio/dasha/08.mp3" },
+  { title: "Весна", artist: "Русский Размер", file: "./audio/dasha/09.mp3" },
+  { title: "Ах, Россия-матушка!", artist: "DEAD BLONDE", file: "./audio/dasha/10.mp3" },
+  { title: "Oblivion", artist: "Grimes", file: "./audio/dasha/11.mp3" },
+  { title: "You Are My Destiny", artist: "Paul Anka", file: "./audio/dasha/12.mp3" },
+  { title: "Forever (Single Version)", artist: "The Little Dippers", file: "./audio/dasha/13.mp3" },
+  { title: "Зима", artist: "KSB muzic", file: "./audio/dasha/14.mp3" },
+  { title: "Я хочу быть с тобой", artist: "Nautilus Pompilius", file: "./audio/dasha/15.mp3" },
+  { title: "Снег растаял на плечах", artist: "DEAD BLONDE", file: "./audio/dasha/16.mp3" },
+  { title: "Музыка нас связала", artist: "Мираж", file: "./audio/dasha/17.mp3" },
 ];
 
 const DashaPlayer = (() => {
@@ -1073,7 +1101,7 @@ const DashaPlayer = (() => {
   }
   function load(i) {
     index = (i + DASHA_TRACKS.length) % DASHA_TRACKS.length;
-    audio.src = DASHA_BASE + encodeURIComponent(DASHA_TRACKS[index].file);
+    audio.src = DASHA_TRACKS[index].file;
     loaded = true;
     if (playBtn) playBtn.textContent = (audio.paused ? "> " : "|| ") + DASHA_TRACKS[index].title;
     renderList();
