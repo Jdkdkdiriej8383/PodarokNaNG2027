@@ -42,11 +42,14 @@ export function IntroOverlay({ onOpen }: { onOpen?: () => void }) {
       <div className="gift-card">
         <div className="gift-card__seal" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#06100c" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <path d="M9 12h6"></path>
-            <path d="M12 3v6"></path>
-            <path d="M10 9l2-3 2 3"></path>
+            <line x1="12" y1="3" x2="12" y2="21"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="5" y1="5" x2="19" y2="19"></line>
+            <line x1="19" y1="5" x2="5" y2="19"></line>
+            <line x1="7" y1="4" x2="17" y2="20"></line>
+            <line x1="17" y1="4" x2="7" y2="20"></line>
+            <circle cx="12" cy="12" r="2"></circle>
+            <path d="M12 7l-1.5 1.5 M12 7l1.5 1.5 M12 17l-1.5 -1.5 M12 17l1.5 -1.5 M7 12l1.5 -1.5 M7 12l1.5 1.5 M17 12l-1.5 -1.5 M17 12l-1.5 1.5 M5 5l1 1 M5 5l-1 -1 M19 19l-1 -1 M19 19l1 1 M19 5l-1 1 M19 5l1 -1 M5 19l1 -1 M5 19l-1 1 M7 4l-0.7 0.7 M7 4l0.7 0.7 M17 4l-0.7 -0.7 M17 4l0.7 -0.7 M7 20l-0.7 -0.7 M7 20l0.7 -0.7 M17 20l-0.7 0.7 M17 20l0.7 -0.7"></path>
           </svg>
         </div>
         <span className="gift-card__badge">Новогодний подарок</span>

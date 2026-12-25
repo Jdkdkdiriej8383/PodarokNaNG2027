@@ -13,7 +13,7 @@ interface MusicBarProps {
 export function MusicBar({ active }: MusicBarProps) {
   const barRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
+  const chevronRef = useRef<HTMLButtonElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
   const [collapsed, setCollapsed] = useState(true);
   const [hovered, setHovered] = useState(false);
@@ -26,8 +26,8 @@ export function MusicBar({ active }: MusicBarProps) {
       if (!a) return null;
       return {
         isPlaying: () => !a.paused,
-        toggle: () => { if (a.paused) a.play().catch(() => {}); else a.pause(); },
-        next: () => { /* next handled by dasha player; here just toggle */ if (a.paused) a.play().catch(() => {}); else a.pause(); },
+        toggle: () => { if (a.paused) { a.play().catch(() => {}); } else { a.pause(); } },
+        next: () => { /* Dasha player handles its own next */ },
         current: () => ({ artist: "Даша", title: "Личный плейлист" }),
       };
     }
@@ -35,8 +35,8 @@ export function MusicBar({ active }: MusicBarProps) {
     if (!a) return null;
     return {
       isPlaying: () => !a.paused,
-      toggle: () => { if (a.paused) { a.loop = true; a.play().catch(() => {}); } else a.pause(); },
-      next: () => { /* single track, just toggle */ if (a.paused) { a.loop = true; a.play().catch(() => {}); } else a.pause(); },
+      toggle: () => { if (a.paused) { a.loop = true; a.play().catch(() => {}); } else { a.pause(); } },
+      next: () => { /* single track Jingle Bells */ },
       current: () => ({ artist: "Kevin MacLeod", title: "Jingle Bells" }),
     };
   }, [active]);
@@ -47,7 +47,6 @@ export function MusicBar({ active }: MusicBarProps) {
     if (!bar || !c) { if (bar) bar.hidden = true; return; }
     const cur = c.current();
     if (textRef.current) textRef.current.textContent = cur.artist + " — " + cur.title;
-    if (toggleRef.current) toggleRef.current.textContent = c.isPlaying() ? "||" : ">";
     bar.hidden = false;
   }, [active, ctrl]);
 
@@ -78,8 +77,9 @@ export function MusicBar({ active }: MusicBarProps) {
 
   useEffect(() => {
     const bar = barRef.current;
-    if (!bar || !toggleRef.current || !nextRef.current) return;
-    bar.addEventListener("pointerdown", (e) => {
+    if (!bar || !toggleRef.current || !chevronRef.current) return;
+
+    const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") setHovered(false);
       if (bar.classList.contains("is-collapsed")) {
         setSwallowClick(true);
@@ -88,37 +88,45 @@ export function MusicBar({ active }: MusicBarProps) {
       } else {
         scheduleCollapse(5000);
       }
-    }, true);
+    };
+
+    bar.addEventListener("pointerdown", onPointerDown, true);
+
     toggleRef.current.addEventListener("click", () => {
       if (swallowClick) { setSwallowClick(false); return; }
       const c = ctrl();
       if (c) c.toggle();
       scheduleCollapse(5000);
     });
-    nextRef.current.addEventListener("click", () => {
-      if (swallowClick) { setSwallowClick(false); return; }
-      const c = ctrl();
-      if (c) c.next();
-      scheduleCollapse(5000);
+
+    chevronRef.current.addEventListener("click", () => {
+      setCollapsed((prev) => !prev);
+      if (!collapsed) expand(); else scheduleCollapse(5000);
     });
-    bar.addEventListener("pointerenter", (e) => {
+
+    bar.addEventListener("pointerenter", (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || bar.hidden) return;
       setHovered(true);
       expand();
     });
-    bar.addEventListener("pointerleave", (e) => {
+
+    bar.addEventListener("pointerleave", (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       setHovered(false);
       scheduleCollapse(1200);
     });
+
     bar.addEventListener("focusin", () => { expand(); scheduleCollapse(5000); });
     bar.addEventListener("focusout", () => scheduleCollapse(1200));
     window.addEventListener("blur", () => { setHovered(false); scheduleCollapse(1200); });
+
     setCollapsedState(true);
+
     return () => {
+      bar.removeEventListener("pointerdown", onPointerDown, true);
       if (collapseTimer.current) clearTimeout(collapseTimer.current);
     };
-  }, [ctrl, scheduleCollapse, expand, setCollapsedState, swallowClick, setSwallowClick]);
+  }, [ctrl, scheduleCollapse, expand, setCollapsedState, swallowClick, setSwallowClick, collapsed]);
 
   return (
     <div
@@ -126,13 +134,13 @@ export function MusicBar({ active }: MusicBarProps) {
       id="music-bar"
       className={`music-bar ${collapsed ? "is-collapsed" : ""}`}
     >
+      <button ref={chevronRef} id="music-bar-chevron" className="music-bar__chevron" type="button" aria-label="Свернуть или развернуть плеер">
+        <Icon name={collapsed ? "chevron-down" : "chevron-up"} size={16} strokeWidth={2} />
+      </button>
       <button ref={toggleRef} id="music-bar-toggle" className="music-bar__toggle" type="button" aria-label="Пауза или играть">
-        <Icon name="pause" size={16} />
+        <Icon name={ctrl()?.isPlaying() ? "pause" : "play"} size={16} strokeWidth={2} />
       </button>
       <span ref={textRef} id="music-bar-text" className="music-bar__text" aria-live="polite"></span>
-      <button ref={nextRef} id="music-bar-next" className="music-bar__next" type="button" aria-label="Следующий трек">
-        <Icon name="skip-forward" size={16} />
-      </button>
     </div>
   );
 }

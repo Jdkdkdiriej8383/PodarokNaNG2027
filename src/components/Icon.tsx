@@ -4,10 +4,12 @@ export function Icon({
   name,
   size = 24,
   className,
+  strokeWidth = "1.75",
 }: {
   name: string;
   size?: number;
   className?: string;
+  strokeWidth?: string | number;
 }) {
   const body = iconBodies[name] || iconBodies.gift;
   return (
@@ -17,7 +19,7 @@ export function Icon({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -149,5 +151,11 @@ const iconBodies: Record<string, React.ReactNode> = {
       <polygon points="16 5 22 12 16 19 16 5"></polygon>
       <line x1="8" y1="6" x2="8" y2="18"></line>
     </>
+  ),
+  "chevron-down": (
+    <polyline points="6 9 12 15 18 9"></polyline>
+  ),
+  "chevron-up": (
+    <polyline points="18 15 12 9 6 15"></polyline>
   ),
 };
