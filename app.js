@@ -759,14 +759,20 @@ function initRouter() {
   const baseTitle = document.title;
   let currentSlug = null;
 
-  function readSlug() {
-    const match = /^#\/girl\/([^/?]+)/.exec(window.location.hash);
+  function normalizeHash() {
+    const hash = window.location.hash;
+    // Любой пустой/битый хеш ведёт на главную хаба
+    if (hash === "" || hash === "#" || hash === "#/" || hash === "#/girl" || hash === "#/girl/") {
+      if (hash !== "") window.location.hash = "";
+      return null;
+    }
+    const match = /^#\/girl\/([^/?]+)/.exec(hash);
     return match ? match[1] : null;
   }
 
   function apply() {
-    const slug = readSlug();
-    const girl = GIFT_CONFIG.girls.find((item) => item.slug === slug);
+    const slug = normalizeHash();
+    const girl = slug ? GIFT_CONFIG.girls.find((item) => item.slug === slug) : null;
 
     if (girl) {
       renderGirlPage(girl);
@@ -1810,3 +1816,8 @@ const Celeb = (() => {
 document.addEventListener("DOMContentLoaded", () => {
   try { Celeb.init(); } catch (_) {}
 });
+
+window.onerror = function (msg, url, line) {
+  console.error("Ошибка:", msg, url, line);
+  return false;
+};
