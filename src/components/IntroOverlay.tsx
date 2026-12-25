@@ -21,6 +21,9 @@ export function IntroOverlay({ onOpen }: { onOpen: () => void }) {
       setTimeout(() => {
         const overlay = document.getElementById("intro-overlay");
         if (overlay) overlay.style.display = "none";
+        document.querySelectorAll(".reveal").forEach((el) => {
+          el.classList.add("is-visible");
+        });
       }, 750);
       onOpen();
     };
@@ -39,9 +42,10 @@ export function IntroOverlay({ onOpen }: { onOpen: () => void }) {
       <div className="gift-card">
         <div className="gift-card__seal" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#06100c" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 2L2 15h20z"></path>
-            <line x1="12" y1="22" x2="12" y2="15"></line>
-            <polyline points="5 15 12 11 19 15"></polyline>
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M12 11v7"></path>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="12" y1="8" x2="12" y2="11"></line>
           </svg>
         </div>
         <span className="gift-card__badge">Новогодний подарок</span>

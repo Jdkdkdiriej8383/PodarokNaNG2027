@@ -44,6 +44,14 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "auto" });
   };
 
+  useEffect(() => {
+    if (introOpened) {
+      document.querySelectorAll(".reveal").forEach((el) => {
+        el.classList.add("is-visible");
+      });
+    }
+  }, [introOpened]);
+
   const handleBack = () => {
     setView("hub");
     setGirlSlug(null);
