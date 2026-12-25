@@ -841,7 +841,7 @@ function initPredictions() {
 
 /* ---------- Плеер (MP3 лежат в папке music/) ---------- */
 const PLAYER_TRACKS = [
-  { artist: "Kevin MacLeod", title: "Jingle Bells", src: "./audio/jingle-bells.wav", note: "Одна песня. Играет по кругу без конца." },
+  { artist: "Kevin MacLeod", title: "Jingle Bells", src: "./audio/jingle-bells.mp3", note: "Одна песня. Играет по кругу без конца." },
 ];
 
 /* ---------- Плавающая панель управления музыкой ---------- */
