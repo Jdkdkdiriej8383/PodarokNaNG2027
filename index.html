@@ -86,12 +86,12 @@
                 Один сайт вместо одинаковых открыток: тут ёлку можно зажечь, у каждой свой раздел с письмом и подарком, а также предсказания на следующий год. Листайте вниз и открывайте всё.
               </p>
               <div class="hero__cta reveal">
-                <a href="#tree-section" class="btn btn--primary">
+                <button class="btn btn--primary" type="button" onclick="document.getElementById('tree-section')?.scrollIntoView({ behavior: 'smooth' })">
                   <span>Зажечь ёлку</span>
-                </a>
-                <a href="#girls-section" class="btn btn--ghost">
+                </button>
+                <button class="btn btn--ghost" type="button" onclick="document.getElementById('girls-section')?.scrollIntoView({ behavior: 'smooth' })">
                   <span>Разделы для каждой</span>
-                </a>
+                </button>
               </div>
             </div>
             <div class="hero__visual reveal">

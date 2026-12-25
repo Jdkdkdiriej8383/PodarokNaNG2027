@@ -563,17 +563,12 @@ function initHubCards() {
         ${
           ready
             ? `<a class="btn btn--ghost btn--small" href="${girl.gift.url}" target="_blank" rel="noopener">Открыть подарок</a>`
-            : `<a class="btn btn--small btn--age" href="${agePageUrl(girl)}">Сайт закрыт — узнать когда</a>`
+            : `<a class="btn btn--small btn--age" href="#/girl/${girl.slug}">Сайт закрыт — узнать когда</a>`
         }
       </div>
     `;
     grid.appendChild(card);
   });
-}
-
-/* Адрес страницы-заглушки для ещё не готовых подарков */
-function agePageUrl(girl) {
-  return `age.html?g=${encodeURIComponent(girl.slug)}&v=2`;
 }
 
 /* ---------- Содержимое личного раздела ---------- */
@@ -611,7 +606,7 @@ function renderGirlPage(girl) {
       ${
         ready
           ? `<a class="btn btn--primary" href="${girl.gift.url}" target="_blank" rel="noopener">Открыть подарок ↗</a>`
-          : `<a class="btn btn--age" href="${agePageUrl(girl)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Сайт закрыт — узнать когда</a>`
+          : `<a class="btn btn--age" href="#/girl/${girl.slug}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Сайт закрыт — узнать когда</a>`
       }
     `;
   }
@@ -846,7 +841,7 @@ function initPredictions() {
 
 /* ---------- Плеер (MP3 лежат в папке music/) ---------- */
 const PLAYER_TRACKS = [
-  { artist: "Kevin MacLeod", title: "Jingle Bells", src: "music/Jingle%20Bells.mp3", note: "Одна песня. Играет по кругу без конца." },
+  { artist: "Kevin MacLeod", title: "Jingle Bells", src: "./audio/jingle-bells.wav", note: "Одна песня. Играет по кругу без конца." },
 ];
 
 /* ---------- Плавающая панель управления музыкой ---------- */
