@@ -29,7 +29,7 @@ export function TreeSection() {
     setLitCount(onCount);
     if (onCount === BULBS.length && !isComplete) {
       setIsComplete(true);
-      FX.burst(window.innerWidth / 2, window.innerHeight * 0.35, 140);
+      FX.burst(window.innerWidth / 2, window.innerHeight * 0.35, 200);
     }
   }, [lit, isComplete]);
 

@@ -82,12 +82,12 @@ export function Hero() {
               Один сайт вместо одинаковых открыток: тут ёлку можно зажечь, у каждой свой раздел с письмом и подарком, а также предсказания на следующий год. Листайте вниз и открывайте всё.
             </p>
             <div className="hero__cta reveal">
-              <a href="#tree-section" className="btn btn--primary">
+              <button className="btn btn--primary" type="button" onClick={() => document.getElementById("tree-section")?.scrollIntoView({ behavior: "smooth" })}>
                 <span>Зажечь ёлку</span>
-              </a>
-              <a href="#girls-section" className="btn btn--ghost">
+              </button>
+              <button className="btn btn--ghost" type="button" onClick={() => document.getElementById("girls-section")?.scrollIntoView({ behavior: "smooth" })}>
                 <span>Разделы для каждой</span>
-              </a>
+              </button>
             </div>
           </div>
           <div className="hero__visual reveal">

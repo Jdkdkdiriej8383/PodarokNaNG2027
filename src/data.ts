@@ -209,7 +209,7 @@ export const PREDICTIONS = [
     text: "Месяц пролетит быстрее, чем ты успеешь дописать список желаний, но ничего важного не пропустишь.",
   },
   {
-    suit: "☾",
+    suit: "☽",
     label: "Карта №3",
     tag: "Люди",
     title: "Тёплая встреча",
@@ -239,7 +239,7 @@ export const PREDICTIONS = [
 ];
 
 export const PLAYER_TRACKS = [
-  { artist: "Kevin MacLeod", title: "Jingle Bells", src: "music/Jingle%20Bells.mp3", note: "Одна песня. Играет по кругу без конца." },
+  { artist: "Kevin MacLeod", title: "Jingle Bells", src: "./audio/jingle-bells.wav", note: "Одна песня. Играет по кругу без конца." },
 ];
 
 export const DASHA_BASE = "https://jdkdkdiriej8383.github.io/PodarokNaDR/assets/audio/";

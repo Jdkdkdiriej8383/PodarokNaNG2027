@@ -8,10 +8,6 @@ export function GirlCards() {
     setGirls(GIFT_CONFIG.girls);
   }, []);
 
-  function agePageUrl(slug: string) {
-    return `age.html?g=${encodeURIComponent(slug)}&v=2`;
-  }
-
   return (
     <section className="section" id="girls-section">
       <div className="container">
@@ -47,7 +43,7 @@ export function GirlCards() {
                       Открыть подарок
                     </a>
                   ) : (
-                    <a className="btn btn--small btn--age" href={agePageUrl(girl.slug)}>
+                    <a className="btn btn--small btn--age" href={`#/girl/${girl.slug}`}>
                       Сайт закрыт — узнать когда
                     </a>
                   )}

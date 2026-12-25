@@ -29,22 +29,22 @@ export const FX = {
       ensureLoop();
     }
   },
-  burst: (originX: number, originY: number, count: number = 90) => {
+  burst: (originX: number, originY: number, count: number = 160) => {
     for (let i = 0; i < count; i += 1) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 3 + Math.random() * 8;
+      const speed = 5 + Math.random() * 12;
       confetti.push({
         x: originX,
         y: originY,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 3.5,
-        size: 5 + Math.random() * 6,
+        vy: Math.sin(angle) * speed - 5,
+        size: 6 + Math.random() * 8,
         color: colors[Math.floor(Math.random() * colors.length)],
         rotation: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.2,
+        vRot: (Math.random() - 0.5) * 0.4,
         life: 1,
-        decay: 0.008 + Math.random() * 0.008,
-        shape: Math.random() > 0.35 ? "rect" : "circle",
+        decay: 0.006 + Math.random() * 0.006,
+        shape: Math.random() > 0.3 ? "rect" : "circle",
       });
     }
     ensureLoop();

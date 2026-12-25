@@ -110,7 +110,7 @@ export function ClosingSection() {
       ctx.setTransform(d, 0, 0, d, 0, 0);
     });
 
-    setTimeout(() => burstRef(window.innerWidth / 2, window.innerHeight * 0.35, 140), 800);
+    setTimeout(() => burstRef(window.innerWidth / 2, window.innerHeight * 0.35, 200), 800);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
@@ -122,9 +122,9 @@ export function ClosingSection() {
   const handleCelebrateClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    burstRef(window.innerWidth / 2, window.innerHeight * 0.5, 160);
-    setTimeout(() => burstRef(window.innerWidth * 0.35, window.innerHeight * 0.45, 100), 150);
-    setTimeout(() => burstRef(window.innerWidth * 0.65, window.innerHeight * 0.45, 100), 300);
+    burstRef(window.innerWidth / 2, window.innerHeight * 0.5, 240);
+    setTimeout(() => burstRef(window.innerWidth * 0.35, window.innerHeight * 0.45, 160), 150);
+    setTimeout(() => burstRef(window.innerWidth * 0.65, window.innerHeight * 0.45, 160), 300);
   };
 
   return (

@@ -42,10 +42,12 @@ export function IntroOverlay({ onOpen }: { onOpen?: () => void }) {
       <div className="gift-card">
         <div className="gift-card__seal" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#06100c" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M12 11v7"></path>
-            <line x1="9" y1="8" x2="15" y2="8"></line>
-            <line x1="12" y1="8" x2="12" y2="11"></line>
+            <path d="M3 12h18v10H3z"></path>
+            <path d="M2 12h20"></path>
+            <path d="M12 8v14"></path>
+            <path d="M9 6l3-3 3 3"></path>
+            <path d="M12 6l0-3"></path>
+            <path d="M10 10l2 4 2-4"></path>
           </svg>
         </div>
         <span className="gift-card__badge">Новогодний подарок</span>
