@@ -158,7 +158,6 @@ export function MusicPlayer() {
               <span id="player-time-total">{totalTime}</span>
             </div>
           )}
-          <audio id="player-audio" preload="metadata"></audio>
         </div>
         <ol className="playlist reveal" id="playlist-list">
           <li className={`playlist__item is-active${audioError ? " opacity-50" : ""}`}>
@@ -175,10 +174,10 @@ export function MusicPlayer() {
             )}
           </li>
         </ol>
-        <p className="playlist__hint reveal">
-          Jingle Bells — Kevin MacLeod (incompetech.com), лицензия CC BY 4.0.
-        </p>
-      </div>
-    </section>
-  );
+          <p className="playlist__hint reveal">
+            Jingle Bells — Kevin MacLeod (incompetech.com), лицензия CC BY 4.0.
+          </p>
+        </div>
+      </section>
+    );
 }

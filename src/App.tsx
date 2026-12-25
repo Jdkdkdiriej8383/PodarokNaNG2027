@@ -10,9 +10,22 @@ import { Marquee } from "./components/Marquee";
 import { ClosingSection } from "./components/ClosingSection";
 import { Footer } from "./components/Footer";
 import { GirlPage } from "./components/GirlPage";
+import { MusicBar } from "./components/MusicBar";
 import { FX } from "./utils/fx";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AdminPanel } from "./components/AdminPanel";
+
+const sharedAudio = () => document.getElementById("player-audio") as HTMLAudioElement | null;
+
+const resumeShared = () => {
+  const wa = sharedAudio();
+  if (wa) {
+    try {
+      wa.loop = true;
+      if (wa.paused) wa.play().catch(() => {});
+    } catch (_) {}
+  }
+};
 
 export default function App() {
   const [view, setView] = useState<"hub" | "girl" | "admin">("hub");
@@ -56,6 +69,13 @@ export default function App() {
     };
   }, []);
 
+  // Return to hub: restore shared Jingle Bells playback.
+  useEffect(() => {
+    if (view === "hub" && !girlSlug) {
+      resumeShared();
+    }
+  }, [view, girlSlug]);
+
   const handleBack = () => {
     setView("hub");
     setGirlSlug(null);
@@ -67,10 +87,13 @@ export default function App() {
     window.location.hash = "";
   };
 
+  const active = view === "girl" && girlSlug === "dasha" ? "dasha" : "winter";
+
   return (
     <ErrorBoundary>
       <div className="app">
         <canvas id="fx-canvas" ref={fxCanvasRef} aria-hidden="true" />
+        <audio id="player-audio" preload="metadata" />
         <IntroOverlay />
         <Header />
         <main id="main-content" style={{ paddingTop: 64 }}>
@@ -91,6 +114,7 @@ export default function App() {
             </div>
           )}
         </main>
+        <MusicBar active={active} />
         <Marquee className="marquee-block" />
         <Footer />
       </div>

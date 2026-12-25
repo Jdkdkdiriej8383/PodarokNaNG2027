@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { GIFT_CONFIG } from "../data";
+import { GirlPlayer } from "./GirlPlayer";
 
 function agePageUrl(slug: string) {
   return `age.html?g=${encodeURIComponent(slug)}&v=2`;
@@ -46,6 +47,7 @@ export function GirlPage({ slug, onBack }: { slug: string; onBack: () => void })
               <p key={i}>{p}</p>
             ))}
           </div>
+          <GirlPlayer slug={slug} />
           <div className="girl-page__block">
             <span className="girl-page__label">Эксклюзив раздела</span>
             <div className="perk-grid">
