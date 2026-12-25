@@ -1563,16 +1563,16 @@ body.is-locked {
 }
 
 .closing__fireworks {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
   pointer-events: none;
-  z-index: 0;
+  z-index: 9999;
 }
 
 .closing {
-  overflow: hidden;
+  overflow: visible;
   position: relative;
 }
 

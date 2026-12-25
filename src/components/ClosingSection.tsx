@@ -21,6 +21,7 @@ export function ClosingSection() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   let rafId: number | null = null;
   let fireworks: Particle[] = [];
+
   const drawRef = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -33,8 +34,8 @@ export function ClosingSection() {
       const p = fireworks[i];
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.05;
-      p.vx *= 0.98;
+      p.vy += 0.06;
+      p.vx *= 0.97;
       p.life -= p.decay;
       p.rotation += p.vRot;
       if (p.life <= 0) {
@@ -45,10 +46,10 @@ export function ClosingSection() {
       ctx.globalAlpha = Math.max(0, p.life);
       ctx.fillStyle = p.color;
       if (p.shape === "rect") {
-        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 3, p.size, p.size * 0.65);
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 3, p.size, p.size * 0.7);
       } else {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 0.45, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -61,6 +62,37 @@ export function ClosingSection() {
     }
   }, []);
 
+  const burstRef = useCallback((x: number, y: number, count: number = 120) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    for (let i = 0; i < count; i += 1) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+      const speed = 4 + Math.random() * 8;
+      fireworks.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3,
+        life: 1,
+        decay: 0.006 + Math.random() * 0.006,
+        size: 3 + Math.random() * 5,
+        color,
+        rotation: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.4,
+        shape: Math.random() > 0.3 ? "rect" : "circle",
+      });
+    }
+    if (!rafId) drawRef();
+  }, [drawRef]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -71,28 +103,6 @@ export function ClosingSection() {
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const burst = (x: number, y: number, count: number = 60) => {
-      const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-      for (let i = 0; i < count; i += 1) {
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
-        const speed = 2.5 + Math.random() * 5;
-        fireworks.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 2,
-          life: 1,
-          decay: 0.008 + Math.random() * 0.008,
-          size: 2 + Math.random() * 3,
-          color,
-          rotation: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.3,
-          shape: Math.random() > 0.4 ? "rect" : "circle",
-        });
-      }
-      if (!rafId) drawRef();
-    };
-
     window.addEventListener("resize", () => {
       const d = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = window.innerWidth * d;
@@ -100,14 +110,22 @@ export function ClosingSection() {
       ctx.setTransform(d, 0, 0, d, 0, 0);
     });
 
-    setTimeout(() => burst(window.innerWidth / 2, window.innerHeight * 0.4, 120), 800);
+    setTimeout(() => burstRef(window.innerWidth / 2, window.innerHeight * 0.35, 140), 800);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = null;
       fireworks = [];
     };
-  }, [drawRef]);
+  }, [burstRef]);
+
+  const handleCelebrateClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    burstRef(window.innerWidth / 2, window.innerHeight * 0.5, 160);
+    setTimeout(() => burstRef(window.innerWidth * 0.35, window.innerHeight * 0.45, 100), 150);
+    setTimeout(() => burstRef(window.innerWidth * 0.65, window.innerHeight * 0.45, 100), 300);
+  };
 
   return (
     <section className="section closing" id="closing-section">
@@ -125,35 +143,7 @@ export function ClosingSection() {
             <span className="closing-card__from-label">С Новым годом,</span>
             <span id="sender-name-display" className="closing-card__from">Jdkdkdiriej8383</span>
           </div>
-          <button id="celebrate-again-btn" className="btn btn--ghost" type="button" onClick={() => {
-            const canvas = canvasRef.current;
-            if (!canvas) return;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const ctx = canvas.getContext("2d");
-            if (!ctx) return;
-            canvas.width = window.innerWidth * dpr;
-            canvas.height = window.innerHeight * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-            for (let i = 0; i < 140; i += 1) {
-              const angle = (Math.PI * 2 * i) / 140 + Math.random() * 0.2;
-              const speed = 2.5 + Math.random() * 5;
-              fireworks.push({
-                x: window.innerWidth / 2,
-                y: window.innerHeight * 0.5,
-                vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed - 2,
-                life: 1,
-                decay: 0.008 + Math.random() * 0.008,
-                size: 2 + Math.random() * 3,
-                color,
-                rotation: Math.random() * Math.PI * 2,
-                vRot: (Math.random() - 0.5) * 0.3,
-                shape: Math.random() > 0.4 ? "rect" : "circle",
-              });
-            }
-            if (!rafId) drawRef();
-          }}>
+          <button id="celebrate-again-btn" className="btn btn--ghost" type="button" onClick={handleCelebrateClick}>
             <span>Запустить салют ещё раз</span>
           </button>
         </div>
