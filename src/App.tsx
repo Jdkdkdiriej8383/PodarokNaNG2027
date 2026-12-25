@@ -10,19 +10,29 @@ import { ClosingSection } from "./components/ClosingSection";
 import { Footer } from "./components/Footer";
 import { GirlPage } from "./components/GirlPage";
 import { FX } from "./utils/fx";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 export default function App() {
   const [view, setView] = useState<"hub" | "girl">("hub");
   const [girlSlug, setGirlSlug] = useState<string | null>(null);
-  const [introOpened, setIntroOpened] = useState(false);
 
   useEffect(() => {
     const handleHashChange = () => {
-      const match = /^#\/girl\/([^/?]+)/.exec(window.location.hash);
+      const hash = window.location.hash;
+      // Нормализация битых хешей: пустой, "#", "#/", "#/girl", "#/girl/" -> главная
+      if (hash === "" || hash === "#" || hash === "#/" || hash === "#/girl" || hash === "#/girl/") {
+        if (hash !== "") window.location.hash = "";
+        setView("hub");
+        setGirlSlug(null);
+        return;
+      }
+      const match = /^#\/girl\/([^/?]+)/.exec(hash);
       if (match) {
         setView("girl");
         setGirlSlug(match[1]);
       } else {
+        // Неизвестный хеш — сбрасываем на главную
+        window.location.hash = "";
         setView("hub");
         setGirlSlug(null);
       }
@@ -39,19 +49,6 @@ export default function App() {
     };
   }, []);
 
-  const handleOpen = () => {
-    setIntroOpened(true);
-    window.scrollTo({ top: 0, behavior: "auto" });
-  };
-
-  useEffect(() => {
-    if (introOpened) {
-      document.querySelectorAll(".reveal").forEach((el) => {
-        el.classList.add("is-visible");
-      });
-    }
-  }, [introOpened]);
-
   const handleBack = () => {
     setView("hub");
     setGirlSlug(null);
@@ -59,30 +56,29 @@ export default function App() {
   };
 
   return (
-    <div className="app">
-      <canvas id="fx-canvas" aria-hidden="true"></canvas>
-      <IntroOverlay onOpen={handleOpen} />
-      {!introOpened && (
-        <>
-          <Header />
-          <main id="main-content">
-            <div id="view-hub" className={`view${view === "hub" ? "" : " hidden"}`}>
-              <Hero />
-              <TreeSection />
-              <GirlCards />
-              <Predictions />
-              <MusicPlayer />
-              <ClosingSection />
+    <ErrorBoundary>
+      <div className="app">
+        <canvas id="fx-canvas" aria-hidden="true"></canvas>
+        <IntroOverlay />
+        {/* Контент рендерится всегда; интро-оверлей просто накрывает его поверх */}
+        <Header />
+        <main id="main-content">
+          <div id="view-hub" className={`view${view === "hub" ? "" : " hidden"}`}>
+            <Hero />
+            <TreeSection />
+            <GirlCards />
+            <Predictions />
+            <MusicPlayer />
+            <ClosingSection />
+          </div>
+          {view === "girl" && girlSlug && (
+            <div id="view-girl" className="view">
+              <GirlPage slug={girlSlug} onBack={handleBack} />
             </div>
-            {view === "girl" && girlSlug && (
-              <div id="view-girl" className="view">
-                <GirlPage slug={girlSlug} onBack={handleBack} />
-              </div>
-            )}
-          </main>
-          <Footer />
-        </>
-      )}
-    </div>
+          )}
+        </main>
+        <Footer />
+      </div>
+    </ErrorBoundary>
   );
 }

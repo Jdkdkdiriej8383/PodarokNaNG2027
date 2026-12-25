@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { FX } from "../utils/fx";
 
-export function IntroOverlay({ onOpen }: { onOpen: () => void }) {
+export function IntroOverlay({ onOpen }: { onOpen?: () => void }) {
   useEffect(() => {
     document.body.classList.add("is-locked");
 
@@ -25,7 +25,7 @@ export function IntroOverlay({ onOpen }: { onOpen: () => void }) {
           el.classList.add("is-visible");
         });
       }, 750);
-      onOpen();
+      onOpen?.();
     };
 
     const btn = document.getElementById("open-gift-btn");
