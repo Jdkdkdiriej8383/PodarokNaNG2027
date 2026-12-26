@@ -1,78 +1,105 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { FLAG_URL, OWNER_ID } from "../data";
 
+function checkIsTelegramOwner(): boolean {
+  const w = window as unknown as {
+    Telegram?: {
+      WebApp?: {
+        ready: () => void;
+        expand: () => void;
+        initDataUnsafe?: { user?: { id?: number } };
+      };
+    };
+  };
+  const tg = w.Telegram?.WebApp;
+  if (!tg) return false;
+  tg.ready();
+  tg.expand();
+  return tg.initDataUnsafe?.user?.id === OWNER_ID;
+}
+
 export function AdminPanel({ onBack }: { onBack: () => void }) {
+  const [isOwner] = useState<boolean>(() => checkIsTelegramOwner());
+  const gateLocked = !isOwner;
   const [status, setStatus] = useState("Загрузка…");
   const [msg, setMsg] = useState("");
   const [bansList, setBansList] = useState<string[]>([]);
   const [ipsList, setIpsList] = useState<string[]>([]);
   const [visitorsList, setVisitorsList] = useState<string[]>([]);
   const [bannerText, setBannerText] = useState("");
-  const [isOwner, setIsOwner] = useState(false);
-  const [gateLocked, setGateLocked] = useState(true);
   const [snowToggle, setSnowToggle] = useState(true);
   const [animToggle, setAnimToggle] = useState(true);
 
-  useEffect(() => {
-    const w = window as any;
-    if (w.Telegram?.WebApp) {
-      w.Telegram.WebApp.ready();
-      w.Telegram.WebApp.expand();
-      const u = w.Telegram.WebApp.initDataUnsafe?.user;
-      if (u && u.id === OWNER_ID) {
-        setIsOwner(true);
-        setGateLocked(false);
-        loadEverything();
-      } else {
-        setGateLocked(true);
-      }
-    } else {
-      setGateLocked(true);
-    }
-  }, []);
-
-  const loadEverything = async () => {
-    try {
-      const res = await fetch(FLAG_URL, { cache: "no-store" });
-      if (!res.ok) throw new Error("bad " + res.status);
-      const flag = await res.json();
-      renderStatus(flag);
-      renderLists(flag);
-    } catch (_) {
-      setStatus("Не удалось загрузить данные.");
-    }
-  };
-
-  const renderStatus = (flag: any) => {
+  const renderStatus = useCallback((flag: Record<string, unknown>) => {
     const snow = flag.snow === false ? "выкл" : "вкл";
     const anim = flag.on === false ? "выключена" : "включена";
-    const banner = flag.banner ? ` Надпись: «${flag.banner}».` : "";
+    const banner = typeof flag.banner === "string" && flag.banner ? ` Надпись: «${flag.banner}».` : "";
     setStatus(`${anim}. Снег: ${snow}.${banner}`);
     setSnowToggle(flag.snow !== false);
     setAnimToggle(flag.on !== false);
-    if (bannerText === "") setBannerText(flag.banner || "");
-  };
+    setBannerText((prev) => (prev === "" && typeof flag.banner === "string" ? flag.banner : prev));
+  }, []);
 
-  const renderLists = (flag: any) => {
-    const bans = (flag.bans && typeof flag.bans === "object") ? flag.bans : {};
-    const banIps = (flag.banIps && typeof flag.banIps === "object") ? flag.banIps : {};
-    const vis = (flag.visitors && typeof flag.visitors === "object") ? flag.visitors : {};
+  const renderLists = useCallback((flag: Record<string, unknown>) => {
+    const bans = flag.bans && typeof flag.bans === "object" ? (flag.bans as Record<string, unknown>) : {};
+    const banIps = flag.banIps && typeof flag.banIps === "object" ? (flag.banIps as Record<string, unknown>) : {};
+    const vis =
+      flag.visitors && typeof flag.visitors === "object"
+        ? (flag.visitors as Record<string, { last?: number; ip?: string }>)
+        : {};
 
     setBansList(Object.keys(bans));
     setIpsList(Object.keys(banIps));
 
     const items: string[] = [];
-    const vkeys = Object.keys(vis);
-    vkeys.slice(0, 40).forEach((k) => {
-      const r = vis[k] || {};
-      const when = r.last ? new Date(r.last).toLocaleString("ru-RU") : "?";
-      items.push(`${k} | IP: ${r.ip || "?"} | ${when}`);
-    });
+    Object.keys(vis)
+      .slice(0, 40)
+      .forEach((k) => {
+        const r = vis[k] || {};
+        const when = r.last ? new Date(r.last).toLocaleString("ru-RU") : "?";
+        items.push(`${k} | IP: ${r.ip || "?"} | ${when}`);
+      });
     setVisitorsList(items);
-  };
+  }, []);
 
-  const apiCall = async (patch: any, doneText: string) => {
-    if (!isOwner) { setMsg("Доступ только для владельца."); return; }
+  const loadEverything = useCallback(async () => {
+    try {
+      const res = await fetch(FLAG_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error("bad " + res.status);
+      const flag = (await res.json()) as Record<string, unknown>;
+      renderStatus(flag);
+      renderLists(flag);
+    } catch {
+      setStatus("Не удалось загрузить данные.");
+    }
+  }, [renderStatus, renderLists]);
+
+  useEffect(() => {
+    if (!isOwner) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(FLAG_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("bad " + res.status);
+        const flag = (await res.json()) as Record<string, unknown>;
+        if (!cancelled) {
+          renderStatus(flag);
+          renderLists(flag);
+        }
+      } catch {
+        if (!cancelled) setStatus("Не удалось загрузить данные.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOwner, renderStatus, renderLists]);
+
+  const apiCall = async (patch: Record<string, unknown>, doneText: string) => {
+    if (!isOwner) {
+      setMsg("Доступ только для владельца.");
+      return;
+    }
     setMsg("Секунду…");
     try {
       const freshRes = await fetch(FLAG_URL, { cache: "no-store" });
@@ -87,7 +114,7 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
       if (!res.ok) throw new Error("bad " + res.status);
       await loadEverything();
       setMsg(doneText || "Готово.");
-    } catch (_) {
+    } catch {
       setMsg("Не получилось. Проверьте интернет.");
     }
   };
@@ -114,7 +141,16 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
             <div className="status" style={{ textAlign: "center" }}>{status}</div>
             <div className="msg" style={{ textAlign: "center", color: "#f2c76e", marginBottom: 16 }}>{msg}</div>
 
-            <button className="btn btn--primary" type="button" onClick={() => apiCall({ on: true, cmd: "" }, "Анимация включена у всех.")}>
+            <button
+              className="btn btn--primary"
+              type="button"
+              onClick={() =>
+                apiCall(
+                  { on: !animToggle, cmd: "" },
+                  !animToggle ? "Анимация включена у всех." : "Анимация выключена у всех."
+                )
+              }
+            >
               {animToggle ? "Выключить анимацию у всех" : "Включить анимацию у всех"}
             </button>
             <button className="btn" type="button" onClick={() => apiCall({ cmd: "fireworks" }, "Салют у всех!")}>Салют у всех</button>

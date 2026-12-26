@@ -1,13 +1,8 @@
-import { useEffect, useState } from "react";
 import { GIFT_CONFIG } from "../data";
 import { Icon } from "./Icon";
 
 export function GirlCards() {
-  const [girls, setGirls] = useState<typeof GIFT_CONFIG.girls>([]);
-
-  useEffect(() => {
-    setGirls(GIFT_CONFIG.girls);
-  }, []);
+  const girls = GIFT_CONFIG.girls;
 
   return (
     <section className="section" id="girls-section">
@@ -44,7 +39,7 @@ export function GirlCards() {
                       Открыть подарок
                     </a>
                   ) : (
-                    <a className="btn btn--small btn--age" href={`#/girl/${girl.slug}`}>
+                    <a className="btn btn--small btn--age" href={`#/age/${girl.slug}`}>
                       Сайт закрыт — узнать когда
                     </a>
                   )}

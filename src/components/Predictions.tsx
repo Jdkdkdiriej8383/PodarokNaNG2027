@@ -1,59 +1,40 @@
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
 import { PREDICTIONS } from "../data";
 import { Icon } from "./Icon";
 import { unlockAchievement } from "../utils/achievements";
 
-interface FortuneCardProps {
-  item: (typeof PREDICTIONS)[number];
-}
-
-function FortuneCard({ item }: FortuneCardProps) {
-  const [flipped, setFlipped] = useState(false);
-
-  return (
-    <button
-      className={`fortune-card reveal is-visible ${flipped ? "is-flipped" : ""}`}
-      type="button"
-      aria-pressed={flipped}
-      aria-label={`${item.label} — нажми, чтобы открыть`}
-      onClick={() => {
-        setFlipped((f) => !f);
-        if (!flipped) unlockAchievement("predictor");
-      }}
-    >
-      <div className="fortune-card__inner">
-        <div className="fortune-card__face fortune-card__front">
-          <span className="fortune-card__suit" aria-hidden="true"><Icon name={item.suit} size={22} /></span>
-          <span className="fortune-card__label">{item.label}</span>
-          <span className="fortune-card__tap">Нажмите, чтобы открыть</span>
-        </div>
-        <div className="fortune-card__face fortune-card__back">
-          <div>
-            <span className="fortune-card__back-tag">{item.tag}</span>
-            <h3 className="fortune-card__back-title">{item.title}</h3>
-          </div>
-          <p className="fortune-card__back-text">{item.text}</p>
-        </div>
-      </div>
-    </button>
-  );
-}
-
 export function Predictions() {
-  const [cards, setCards] = useState<typeof PREDICTIONS>([]);
+  const [flipped, setFlipped] = useState<boolean[]>(() => PREDICTIONS.map(() => false));
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  useEffect(() => {
-    setCards(PREDICTIONS);
-  }, []);
+  const toggleCard = (index: number) => {
+    setFlipped((prev) => {
+      const next = [...prev];
+      const willFlip = !next[index];
+      next[index] = willFlip;
+      if (willFlip) unlockAchievement("predictor");
+      return next;
+    });
+  };
 
   const handleRandom = () => {
-    const closed = document.querySelectorAll(".fortune-card:not(.is-flipped)");
-    const pool = closed.length > 0 ? Array.from(closed) : Array.from(document.querySelectorAll(".fortune-card"));
+    const closedIndices = flipped
+      .map((isOpen, idx) => (isOpen ? -1 : idx))
+      .filter((idx) => idx !== -1);
+    const pool =
+      closedIndices.length > 0
+        ? closedIndices
+        : PREDICTIONS.map((_, idx) => idx);
     if (pool.length === 0) return;
-    const chosen = pool[Math.floor(Math.random() * pool.length)] as HTMLElement;
-    chosen.classList.add("is-flipped");
-    chosen.setAttribute("aria-pressed", "true");
-    chosen.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+    const chosenIdx = pool[Math.floor(Math.random() * pool.length)];
+    setFlipped((prev) => {
+      const next = [...prev];
+      next[chosenIdx] = true;
+      return next;
+    });
+    unlockAchievement("predictor");
+    cardRefs.current[chosenIdx]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
   return (
@@ -72,9 +53,39 @@ export function Predictions() {
           </button>
         </div>
         <div id="prediction-grid" className="fortune-grid reveal">
-          {cards.map((item) => (
-            <FortuneCard key={item.label} item={item} />
-          ))}
+          {PREDICTIONS.map((item, idx) => {
+            const isFlipped = flipped[idx];
+            return (
+              <button
+                key={item.label}
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                className={`fortune-card reveal is-visible ${isFlipped ? "is-flipped" : ""}`}
+                type="button"
+                aria-pressed={isFlipped}
+                aria-label={`${item.label} — нажмите, чтобы открыть`}
+                onClick={() => toggleCard(idx)}
+              >
+                <div className="fortune-card__inner">
+                  <div className="fortune-card__face fortune-card__front">
+                    <span className="fortune-card__suit" aria-hidden="true">
+                      <Icon name={item.suit} size={22} />
+                    </span>
+                    <span className="fortune-card__label">{item.label}</span>
+                    <span className="fortune-card__tap">Нажмите, чтобы открыть</span>
+                  </div>
+                  <div className="fortune-card__face fortune-card__back">
+                    <div>
+                      <span className="fortune-card__back-tag">{item.tag}</span>
+                      <h3 className="fortune-card__back-title">{item.title}</h3>
+                    </div>
+                    <p className="fortune-card__back-text">{item.text}</p>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

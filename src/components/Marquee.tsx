@@ -33,13 +33,15 @@ export function Marquee({ className }: { className?: string }) {
     }
 
     let resizeTimer: number;
-    window.addEventListener("resize", () => {
+    const onResize = () => {
       clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(build, 240);
-    });
+    };
+    window.addEventListener("resize", onResize);
 
     return () => {
       clearTimeout(resizeTimer);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 
@@ -56,14 +58,14 @@ export function Marquee({ className }: { className?: string }) {
             </span>
             <span className="marquee__item">Новый год, девочки. Пусть всё получится.</span>
             <span className="marquee__sep" aria-hidden="true">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
               </svg>
             </span>
             <span className="marquee__item">Один общий раздел и четыре личных.</span>
             <span className="marquee__sep" aria-hidden="true">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.91 8.26 12 2"></polygon>
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
               </svg>
             </span>
           </span>

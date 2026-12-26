@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback } from "react";
-import { FIREWORKS_COLORS } from "../data";
+import { FIREWORKS_COLORS, GIFT_CONFIG } from "../data";
 import { unlockAchievement } from "../utils/achievements";
 
 const COLORS = FIREWORKS_COLORS;
@@ -19,20 +19,25 @@ interface Particle {
 }
 
 export function ClosingSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  let rafId: number | null = null;
-  let fireworks: Particle[] = [];
+  const rafIdRef = useRef<number | null>(null);
+  const fireworksRef = useRef<Particle[]>([]);
+  const timersRef = useRef<number[]>([]);
+  const enteredRef = useRef(false);
 
-  const drawRef = useCallback(() => {
+  const drawFrame = useCallback(function step() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+
+    const particles = fireworksRef.current;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.globalCompositeOperation = "lighter";
     let alive = false;
-    for (let i = fireworks.length - 1; i >= 0; i -= 1) {
-      const p = fireworks[i];
+    for (let i = particles.length - 1; i >= 0; i -= 1) {
+      const p = particles[i];
       p.x += p.vx;
       p.y += p.vy;
       p.vy += 0.06;
@@ -40,7 +45,7 @@ export function ClosingSection() {
       p.life -= p.decay;
       p.rotation += p.vRot;
       if (p.life <= 0) {
-        fireworks.splice(i, 1);
+        particles.splice(i, 1);
         continue;
       }
       alive = true;
@@ -57,80 +62,103 @@ export function ClosingSection() {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
     if (alive) {
-      rafId = requestAnimationFrame(drawRef);
+      rafIdRef.current = requestAnimationFrame(step);
     } else {
-      rafId = null;
+      rafIdRef.current = null;
     }
   }, []);
 
-  const burstRef = useCallback((x: number, y: number, count: number = 120) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const burst = useCallback(
+    (x: number, y: number, count: number = 120) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-    for (let i = 0; i < count; i += 1) {
-      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
-      const speed = 4 + Math.random() * 8;
-      fireworks.push({
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 3,
-        life: 1,
-        decay: 0.006 + Math.random() * 0.006,
-        size: 3 + Math.random() * 5,
-        color,
-        rotation: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.4,
-        shape: Math.random() > 0.3 ? "rect" : "circle",
-      });
-    }
-    if (!rafId) drawRef();
-  }, [drawRef]);
+      const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      for (let i = 0; i < count; i += 1) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const speed = 4 + Math.random() * 8;
+        fireworksRef.current.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3,
+          life: 1,
+          decay: 0.006 + Math.random() * 0.006,
+          size: 3 + Math.random() * 5,
+          color,
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.4,
+          shape: Math.random() > 0.3 ? "rect" : "circle",
+        });
+      }
+      if (!rafIdRef.current) {
+        rafIdRef.current = requestAnimationFrame(drawFrame);
+      }
+    },
+    [drawFrame]
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    window.addEventListener("resize", () => {
+    const syncSize = () => {
       const d = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = window.innerWidth * d;
       canvas.height = window.innerHeight * d;
-      ctx.setTransform(d, 0, 0, d, 0, 0);
-    });
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.setTransform(d, 0, 0, d, 0, 0);
+    };
+    syncSize();
+    window.addEventListener("resize", syncSize);
 
-    setTimeout(() => burstRef(window.innerWidth / 2, window.innerHeight * 0.35, 200), 800);
+    const section = sectionRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (section && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting && !enteredRef.current) {
+            enteredRef.current = true;
+            const t = window.setTimeout(() => {
+              burst(window.innerWidth / 2, window.innerHeight * 0.35, 180);
+            }, 300);
+            timersRef.current.push(t);
+          }
+        },
+        { threshold: 0.35 }
+      );
+      observer.observe(section);
+    }
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = null;
-      fireworks = [];
+      window.removeEventListener("resize", syncSize);
+      observer?.disconnect();
+      timersRef.current.forEach((id) => clearTimeout(id));
+      timersRef.current = [];
+      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+      fireworksRef.current = [];
     };
-  }, [burstRef]);
+  }, [burst]);
 
   const handleCelebrateClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     unlockAchievement("fireworks");
-    burstRef(window.innerWidth / 2, window.innerHeight * 0.5, 240);
-    setTimeout(() => burstRef(window.innerWidth * 0.35, window.innerHeight * 0.45, 160), 150);
-    setTimeout(() => burstRef(window.innerWidth * 0.65, window.innerHeight * 0.45, 160), 300);
+    burst(window.innerWidth / 2, window.innerHeight * 0.5, 240);
+    timersRef.current.push(
+      window.setTimeout(() => burst(window.innerWidth * 0.35, window.innerHeight * 0.45, 160), 150),
+      window.setTimeout(() => burst(window.innerWidth * 0.65, window.innerHeight * 0.45, 160), 300)
+    );
   };
 
   return (
-    <section className="section closing" id="closing-section">
+    <section ref={sectionRef} className="section closing" id="closing-section">
       <canvas id="closing-fireworks" className="closing__fireworks" ref={canvasRef} aria-hidden="true"></canvas>
       <div className="container">
         <div className="closing-card reveal">
@@ -139,11 +167,11 @@ export function ClosingSection() {
           </svg>
           <h2 className="closing-card__title">Пусть 2027 будет вашим годом</h2>
           <p id="closing-message" className="closing-card__message">
-            Новый год, девочки! Пусть следующий год будет добрым к вам: меньше лишних переживаний, больше классных моментов и людей, с которыми легко.
+            {GIFT_CONFIG.closingMessage}
           </p>
           <div className="closing-card__footer">
             <span className="closing-card__from-label">С Новым годом,</span>
-            <span id="sender-name-display" className="closing-card__from">Jdkdkdiriej8383</span>
+            <span id="sender-name-display" className="closing-card__from">{GIFT_CONFIG.senderName}</span>
           </div>
           <button id="celebrate-again-btn" className="btn btn--ghost" type="button" onClick={handleCelebrateClick}>
             <span>Запустить салют ещё раз</span>

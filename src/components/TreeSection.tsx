@@ -19,24 +19,34 @@ const BULBS = [
 ];
 
 export function TreeSection() {
-  const [lit, setLit] = useState<boolean[]>(BULBS.map(() => false));
-  const [litCount, setLitCount] = useState(0);
-  const [isComplete, setIsComplete] = useState(false);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
+  const [lit, setLit] = useState<boolean[]>(() => BULBS.map(() => false));
+  const timersRef = useRef<number[]>([]);
+  const celebratedRef = useRef(false);
+
+  const litCount = lit.filter(Boolean).length;
+  const isComplete = litCount === BULBS.length;
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current = [];
+  };
 
   useEffect(() => {
-    const onCount = lit.filter(Boolean).length;
-    setLitCount(onCount);
-    if (onCount > 0) {
+    return () => clearTimers();
+  }, []);
+
+  useEffect(() => {
+    if (litCount > 0) {
       unlockAchievement("first_light");
     }
-    if (onCount === BULBS.length && !isComplete) {
-      setIsComplete(true);
+    if (isComplete && !celebratedRef.current) {
+      celebratedRef.current = true;
       unlockAchievement("full_tree");
       FX.burst(window.innerWidth / 2, window.innerHeight * 0.35, 200);
+    } else if (!isComplete) {
+      celebratedRef.current = false;
     }
-  }, [lit, isComplete]);
+  }, [litCount, isComplete]);
 
   const lightBulb = (index: number) => {
     setLit((prev) => {
@@ -48,8 +58,9 @@ export function TreeSection() {
   };
 
   const lightAll = () => {
+    clearTimers();
     BULBS.forEach((_, index) => {
-      setTimeout(() => {
+      const id = window.setTimeout(() => {
         setLit((prev) => {
           if (prev[index]) return prev;
           const next = [...prev];
@@ -57,23 +68,25 @@ export function TreeSection() {
           return next;
         });
       }, index * 120);
+      timersRef.current.push(id);
     });
   };
 
   const lightsOff = () => {
+    clearTimers();
     setLit(BULBS.map(() => false));
-    setIsComplete(false);
   };
 
   return (
     <section className="section section--tinted" id="tree-section">
       <div className="container tree-layout">
-        <div
-          className="tree-stage"
-          ref={stageRef}
-          data-testid="tree-stage"
-        >
-          <div id="tree-glow" className="tree-glow" aria-hidden="true"></div>
+        <div className="tree-stage" data-testid="tree-stage">
+          <div
+            id="tree-glow"
+            className="tree-glow"
+            style={{ opacity: 0.18 + (litCount / BULBS.length) * 0.82 }}
+            aria-hidden="true"
+          ></div>
           <svg
             id="newyear-tree"
             className="tree-svg"
@@ -113,7 +126,6 @@ export function TreeSection() {
               </g>
             ))}
           </svg>
-          <div className="tree-glow" ref={glowRef} style={{ opacity: 0.18 + (litCount / BULBS.length) * 0.82 }} aria-hidden="true"></div>
         </div>
         <div className="tree-copy reveal">
           <span className="section-eyebrow">Традиция, которую нельзя пропускать</span>

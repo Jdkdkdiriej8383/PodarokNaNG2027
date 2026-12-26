@@ -35,7 +35,9 @@ export function unlockAchievement(id: AchievementId) {
     if (saved[id]) return;
     saved[id] = true;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-  } catch (_) {}
+  } catch {
+    // ignore storage errors
+  }
   listeners.forEach((cb) => cb(id));
 }
 
@@ -44,7 +46,7 @@ export function isUnlocked(id: AchievementId): boolean {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return false;
     return JSON.parse(raw)[id] === true;
-  } catch (_) {
+  } catch {
     return false;
   }
 }

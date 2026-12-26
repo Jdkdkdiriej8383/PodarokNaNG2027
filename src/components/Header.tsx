@@ -1,12 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { FX, toggleSnow } from "../utils/fx";
 
 export function Header() {
-  const [snowOn, setSnowOn] = useState(true);
-
-  useEffect(() => {
-    setSnowOn(FX.isSnowOn());
-  }, []);
+  const [snowOn, setSnowOn] = useState(() => FX.isSnowOn());
 
   const handleSnowClick = () => {
     const on = toggleSnow();

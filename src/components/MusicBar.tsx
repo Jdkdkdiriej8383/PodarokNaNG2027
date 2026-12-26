@@ -32,9 +32,12 @@ export function MusicBar() {
   );
 
   useEffect(() => {
-    expand();
-    scheduleCollapse(5000);
+    const raf = requestAnimationFrame(() => {
+      expand();
+      scheduleCollapse(5000);
+    });
     return () => {
+      cancelAnimationFrame(raf);
       if (collapseTimer.current) clearTimeout(collapseTimer.current);
     };
   }, [audio.active, audio.isPlaying, expand, scheduleCollapse]);

@@ -160,7 +160,6 @@ export function useAudio(): AudioSnapshot {
   const [snap, setSnap] = useState<AudioSnapshot>(() => audioManager.getSnapshot());
   useEffect(() => {
     const unsub = audioManager.subscribe(() => setSnap(audioManager.getSnapshot()));
-    setSnap(audioManager.getSnapshot());
     return unsub;
   }, []);
   return snap;

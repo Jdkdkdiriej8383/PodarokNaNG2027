@@ -10,6 +10,7 @@ import { Marquee } from "./components/Marquee";
 import { ClosingSection } from "./components/ClosingSection";
 import { Footer } from "./components/Footer";
 import { GirlPage } from "./components/GirlPage";
+import { AgePage } from "./components/AgePage";
 import { MusicBar } from "./components/MusicBar";
 import { FX } from "./utils/fx";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -18,7 +19,7 @@ import { Achievements } from "./components/Achievements";
 import { audioManager } from "./utils/audioManager";
 
 export default function App() {
-  const [view, setView] = useState<"hub" | "girl" | "admin">("hub");
+  const [view, setView] = useState<"hub" | "girl" | "age" | "admin">("hub");
   const [girlSlug, setGirlSlug] = useState<string | null>(null);
   const [unlocked, setUnlocked] = useState(false);
   const fxCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -38,6 +39,7 @@ export default function App() {
       if (hash === "#/admin") {
         setView("admin");
         setGirlSlug(null);
+        window.scrollTo(0, 0);
         return;
       }
       if (hash === "" || hash === "#" || hash === "#/" || hash === "#/girl" || hash === "#/girl/") {
@@ -46,15 +48,23 @@ export default function App() {
         setGirlSlug(null);
         return;
       }
-      const match = /^#\/girl\/([^/?]+)/.exec(hash);
-      if (match) {
+      const girlMatch = /^#\/girl\/([^/?]+)/.exec(hash);
+      if (girlMatch) {
         setView("girl");
-        setGirlSlug(match[1]);
-      } else {
-        window.location.hash = "";
-        setView("hub");
-        setGirlSlug(null);
+        setGirlSlug(girlMatch[1]);
+        window.scrollTo(0, 0);
+        return;
       }
+      const ageMatch = /^#\/age\/([^/?]+)/.exec(hash);
+      if (ageMatch) {
+        setView("age");
+        setGirlSlug(ageMatch[1]);
+        window.scrollTo(0, 0);
+        return;
+      }
+      window.location.hash = "";
+      setView("hub");
+      setGirlSlug(null);
     };
 
     window.addEventListener("hashchange", handleHashChange);
@@ -102,9 +112,17 @@ export default function App() {
         <main id="main-content" style={{ paddingTop: 64 }}>
           {view === "admin" ? (
             <AdminPanel onBack={handleAdminBack} />
+          ) : view === "age" && girlSlug ? (
+            <AgePage
+              slug={girlSlug}
+              onBackToGirl={() => {
+                window.location.hash = `#/girl/${girlSlug}`;
+              }}
+              onBackToHub={handleBack}
+            />
           ) : view === "girl" && girlSlug ? (
             <div id="view-girl" className="view">
-              <GirlPage slug={girlSlug} onBack={handleBack} />
+              <GirlPage key={girlSlug} slug={girlSlug} onBack={handleBack} />
             </div>
           ) : (
             <div id="view-hub" className="view">

@@ -1,37 +1,48 @@
-import { useEffect } from "react";
+import { useEffect, useState, useRef } from "react";
 import { FX } from "../utils/fx";
 
 export function IntroOverlay({ onOpen }: { onOpen?: () => void }) {
+  const [dismissed, setDismissed] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
   useEffect(() => {
+    if (dismissed) {
+      document.body.classList.remove("is-locked");
+      return;
+    }
     document.body.classList.add("is-locked");
-
-    const handleClick = () => {
-      try {
-        (window as any).Celeb?.unlockAudio?.();
-      } catch (_) {}
-      FX.burst(window.innerWidth / 2, window.innerHeight * 0.45, 110);
-      document.body.classList.remove("is-locked");
-      setTimeout(() => {
-        const overlay = document.getElementById("intro-overlay");
-        if (overlay) overlay.style.display = "none";
-        document.querySelectorAll(".reveal").forEach((el) => {
-          el.classList.add("is-visible");
-        });
-      }, 750);
-      onOpen?.();
-    };
-
-    const btn = document.getElementById("open-gift-btn");
-    btn?.addEventListener("click", handleClick);
-
     return () => {
-      btn?.removeEventListener("click", handleClick);
       document.body.classList.remove("is-locked");
+      if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [onOpen]);
+  }, [dismissed]);
+
+  if (dismissed) return null;
+
+  const handleOpen = () => {
+    if (closing) return;
+    setClosing(true);
+    FX.burst(window.innerWidth / 2, window.innerHeight * 0.45, 110);
+    document.body.classList.remove("is-locked");
+    onOpen?.();
+    timerRef.current = window.setTimeout(() => {
+      setDismissed(true);
+      document.querySelectorAll(".reveal").forEach((el) => {
+        el.classList.add("is-visible");
+      });
+    }, 550);
+  };
 
   return (
-    <div id="intro-overlay" className="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div
+      id="intro-overlay"
+      className={`intro-overlay ${closing ? "is-closing" : ""}`}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="intro-title"
+      style={closing ? { opacity: 0, transition: "opacity 0.55s ease", pointerEvents: "none" } : undefined}
+    >
       <div className="gift-card">
         <div className="gift-card__seal" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#06100c" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -47,7 +58,7 @@ export function IntroOverlay({ onOpen }: { onOpen?: () => void }) {
         <p className="gift-card__subtitle">
           Не открытка из интернета. Здесь ёлка, которую можно зажечь, отсчёт до Нового года и отдельный раздел для каждой.
         </p>
-        <button id="open-gift-btn" className="btn btn--primary" type="button">
+        <button id="open-gift-btn" className="btn btn--primary" type="button" onClick={handleOpen}>
           <span>Открыть подарок</span>
         </button>
         <p className="gift-card__hint">Нажмите, чтобы распаковать. После этого заиграет музыка, а телефон разрешит звук курантов в анимации.</p>

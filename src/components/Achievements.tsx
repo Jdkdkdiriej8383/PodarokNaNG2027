@@ -61,18 +61,15 @@ const ACHIEVEMENTS: Achievement[] = [
 const SECRET_PLACEHOLDER_DESC = "Откройте секрет в одном из разделов...";
 
 export function Achievements() {
-  const [unlockedMap, setUnlockedMap] = useState<Record<string, boolean>>({});
-  const [toast, setToast] = useState<Achievement | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
-
-  // Read initial state from localStorage.
-  useEffect(() => {
+  const [unlockedMap, setUnlockedMap] = useState<Record<string, boolean>>(() => {
     const map: Record<string, boolean> = {};
     ACHIEVEMENTS.forEach((a) => {
       map[a.id] = isUnlocked(a.id);
     });
-    setUnlockedMap(map);
-  }, []);
+    return map;
+  });
+  const [toast, setToast] = useState<Achievement | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
   // Subscribe to unlock events so the counter and toast update live.
   useEffect(() => {
@@ -83,6 +80,16 @@ export function Achievements() {
     });
     return unsub;
   }, []);
+
+  // Close modal on Escape.
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModalOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [modalOpen]);
 
   // Auto-hide toast.
   useEffect(() => {
@@ -140,6 +147,12 @@ export function Achievements() {
 
       <div
         className="achievement-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Достижения"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setModalOpen(false);
+        }}
         style={{
           display: modalOpen ? "flex" : "none",
           position: "fixed",
