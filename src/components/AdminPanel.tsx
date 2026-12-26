@@ -1,25 +1,35 @@
 import { useState, useEffect, useCallback } from "react";
 import { FLAG_URL, OWNER_ID } from "../data";
 
-function checkIsTelegramOwner(): boolean {
-  const w = window as unknown as {
-    Telegram?: {
-      WebApp?: {
-        ready: () => void;
-        expand: () => void;
-        initDataUnsafe?: { user?: { id?: number } };
-      };
-    };
-  };
+type TgUser = { id?: number | string };
+type TgWebApp = {
+  ready: () => void;
+  expand: () => void;
+  initDataUnsafe?: { user?: TgUser };
+};
+
+function readTelegramAuth(): { isOwner: boolean; hasTg: boolean; userId: string | null } {
+  const w = window as unknown as { Telegram?: { WebApp?: TgWebApp } };
   const tg = w.Telegram?.WebApp;
-  if (!tg) return false;
-  tg.ready();
-  tg.expand();
-  return tg.initDataUnsafe?.user?.id === OWNER_ID;
+  if (!tg) return { isOwner: false, hasTg: false, userId: null };
+  try {
+    tg.ready();
+    tg.expand();
+  } catch {
+    // ignore
+  }
+  const rawId = tg.initDataUnsafe?.user?.id;
+  const userId = rawId !== undefined && rawId !== null ? String(rawId) : null;
+  return {
+    isOwner: rawId !== undefined && Number(rawId) === OWNER_ID,
+    hasTg: true,
+    userId,
+  };
 }
 
 export function AdminPanel({ onBack }: { onBack: () => void }) {
-  const [isOwner] = useState<boolean>(() => checkIsTelegramOwner());
+  const [auth, setAuth] = useState(() => readTelegramAuth());
+  const isOwner = auth.isOwner;
   const gateLocked = !isOwner;
   const [status, setStatus] = useState("Загрузка…");
   const [msg, setMsg] = useState("");
@@ -73,6 +83,17 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
       setStatus("Не удалось загрузить данные.");
     }
   }, [renderStatus, renderLists]);
+
+  useEffect(() => {
+    if (isOwner) return;
+    const t = window.setTimeout(() => {
+      const next = readTelegramAuth();
+      if (next.isOwner || next.hasTg !== auth.hasTg || next.userId !== auth.userId) {
+        setAuth(next);
+      }
+    }, 250);
+    return () => clearTimeout(t);
+  }, [isOwner, auth.hasTg, auth.userId]);
 
   useEffect(() => {
     if (!isOwner) return;
@@ -133,6 +154,9 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
             <h1 style={{ fontSize: 22 }}>Доступ закрыт</h1>
             <p style={{ color: "#b7c9c2" }}>Админка работает только внутри бота и только для владельца.</p>
             <p style={{ color: "#b7c9c2" }}>Открой её кнопкой «Админка» в боте.</p>
+            <p style={{ color: "#6e877f", fontSize: 12, marginTop: 20 }}>
+              TG: {auth.hasTg ? "да" : "нет"} · ID: {auth.userId ?? "нет"}
+            </p>
           </div>
         )}
 

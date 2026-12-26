@@ -114,8 +114,8 @@ export default function App() {
         <audio ref={winterRef} id="player-audio" preload="auto" />
         <audio ref={girlRef} id="girl-audio" preload="auto" />
         {view !== "admin" && <IntroOverlay onOpen={handleIntroOpen} />}
-        <Header />
-        <main id="main-content" style={{ paddingTop: 64 }}>
+        {view !== "admin" && <Header />}
+        <main id="main-content" style={{ paddingTop: view === "admin" ? 0 : 64 }}>
           {view === "admin" ? (
             <AdminPanel onBack={handleAdminBack} />
           ) : view === "age" && girlSlug ? (
@@ -144,7 +144,7 @@ export default function App() {
         {view !== "admin" && <MusicBar />}
         <Marquee className="marquee-block" />
         <Footer />
-        <Achievements />
+        {view !== "admin" && <Achievements />}
       </div>
     </ErrorBoundary>
   );
