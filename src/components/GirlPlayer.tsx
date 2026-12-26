@@ -2,6 +2,7 @@ import React from "react";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { DASHA_TRACKS } from "../data";
 import { Icon } from "./Icon";
+import { unlockAchievement } from "../utils/achievements";
 
 const sharedAudio = () => document.getElementById("player-audio") as HTMLAudioElement | null;
 
@@ -142,6 +143,7 @@ export function GirlPlayer({ slug }: { slug: string }) {
       if (!audio) return;
       pauseShared();
       audio.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+      unlockAchievement("meloman");
     }, 150);
     return () => clearTimeout(t);
   }, [isDasha, loadTrack, pauseShared]);

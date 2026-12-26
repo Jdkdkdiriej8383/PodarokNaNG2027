@@ -2,6 +2,7 @@ import { useState } from "react";
 import { GIFT_CONFIG } from "../data";
 import { GirlPlayer } from "./GirlPlayer";
 import { Icon } from "./Icon";
+import { unlockAchievement, triggerEasterEgg } from "../utils/achievements";
 
 function agePageUrl(slug: string) {
   return `age.html?g=${encodeURIComponent(slug)}&v=2`;
@@ -22,6 +23,10 @@ export function GirlPage({ slug, onBack }: { slug: string; onBack: () => void })
     if (secretCode.toLowerCase() === String(girl.secret.code).toLowerCase()) {
       setSecretResult(girl.secret.text);
       setResultError(false);
+      if (girl.secret.code === "67") {
+        unlockAchievement("solidarity_1000");
+        triggerEasterEgg();
+      }
     } else {
       setSecretResult("Не тот код. Подсказка рядом.");
       setResultError(true);

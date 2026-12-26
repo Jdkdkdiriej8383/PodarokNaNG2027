@@ -1,5 +1,6 @@
 import { useEffect, useRef, useCallback } from "react";
 import { FIREWORKS_COLORS } from "../data";
+import { unlockAchievement } from "../utils/achievements";
 
 const COLORS = FIREWORKS_COLORS;
 
@@ -122,6 +123,7 @@ export function ClosingSection() {
   const handleCelebrateClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    unlockAchievement("fireworks");
     burstRef(window.innerWidth / 2, window.innerHeight * 0.5, 240);
     setTimeout(() => burstRef(window.innerWidth * 0.35, window.innerHeight * 0.45, 160), 150);
     setTimeout(() => burstRef(window.innerWidth * 0.65, window.innerHeight * 0.45, 160), 300);

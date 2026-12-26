@@ -46,7 +46,9 @@ const iconBodies: Record<string, React.ReactNode> = {
       <line x1="2" y1="12" x2="22" y2="12"></line>
       <line x1="5" y1="5" x2="19" y2="19"></line>
       <line x1="19" y1="5" x2="5" y2="19"></line>
-      <path d="M12 7l0 3 M12 14l0 3 M7 12l3 0 M14 12l3 0"></path>
+      <line x1="7" y1="7" x2="17" y2="17"></line>
+      <line x1="17" y1="7" x2="7" y2="17"></line>
+      <circle cx="12" cy="12" r="1.5"></circle>
     </>
   ),
   sparkle: (

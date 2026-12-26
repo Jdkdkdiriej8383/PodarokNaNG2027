@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { PREDICTIONS } from "../data";
+import { unlockAchievement } from "../utils/achievements";
 
 interface FortuneCardProps {
   item: (typeof PREDICTIONS)[number];
@@ -14,7 +15,10 @@ function FortuneCard({ item }: FortuneCardProps) {
       type="button"
       aria-pressed={flipped}
       aria-label={`${item.label} — нажми, чтобы открыть`}
-      onClick={() => setFlipped((f) => !f)}
+      onClick={() => {
+        setFlipped((f) => !f);
+        if (!flipped) unlockAchievement("predictor");
+      }}
     >
       <div className="fortune-card__inner">
         <div className="fortune-card__face fortune-card__front">

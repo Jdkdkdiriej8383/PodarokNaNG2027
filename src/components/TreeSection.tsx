@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { FX } from "../utils/fx";
+import { unlockAchievement } from "../utils/achievements";
 
 const BULBS = [
   { id: 0, cx: 180, cy: 100, color: "#c9a44c" },
@@ -27,8 +28,12 @@ export function TreeSection() {
   useEffect(() => {
     const onCount = lit.filter(Boolean).length;
     setLitCount(onCount);
+    if (onCount > 0) {
+      unlockAchievement("first_light");
+    }
     if (onCount === BULBS.length && !isComplete) {
       setIsComplete(true);
+      unlockAchievement("full_tree");
       FX.burst(window.innerWidth / 2, window.innerHeight * 0.35, 200);
     }
   }, [lit, isComplete]);

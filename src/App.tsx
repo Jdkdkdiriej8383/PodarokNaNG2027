@@ -14,6 +14,7 @@ import { MusicBar } from "./components/MusicBar";
 import { FX } from "./utils/fx";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AdminPanel } from "./components/AdminPanel";
+import { Achievements } from "./components/Achievements";
 
 const sharedAudio = () => document.getElementById("player-audio") as HTMLAudioElement | null;
 const dashaAudio = () => document.getElementById("girl-audio") as HTMLAudioElement | null;
@@ -30,6 +31,12 @@ export default function App() {
   useEffect(() => {
     if (fxCanvasRef.current) {
       FX.initCanvas(fxCanvasRef.current);
+    }
+
+    // Set initial volume for shared audio
+    const wa = sharedAudio();
+    if (wa) {
+      try { wa.volume = 0.5; } catch (_) {}
     }
 
     const handleHashChange = () => {
@@ -157,6 +164,7 @@ export default function App() {
         <MusicBar active={active} />
         <Marquee className="marquee-block" />
         <Footer />
+        <Achievements />
       </div>
     </ErrorBoundary>
   );
