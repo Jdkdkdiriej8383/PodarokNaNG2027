@@ -16,6 +16,7 @@ import { FX } from "./utils/fx";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AdminPanel } from "./components/AdminPanel";
 import { Achievements } from "./components/Achievements";
+import { RemoteControl } from "./components/RemoteControl";
 import { audioManager } from "./utils/audioManager";
 
 type RouteState = {
@@ -113,6 +114,7 @@ export default function App() {
         <canvas id="fx-canvas" ref={fxCanvasRef} aria-hidden="true" />
         <audio ref={winterRef} id="player-audio" preload="auto" />
         <audio ref={girlRef} id="girl-audio" preload="auto" />
+        <RemoteControl disabled={view === "admin"} />
         {view !== "admin" && <IntroOverlay onOpen={handleIntroOpen} />}
         {view !== "admin" && <Header />}
         <main id="main-content" style={{ paddingTop: view === "admin" ? 0 : 64 }}>

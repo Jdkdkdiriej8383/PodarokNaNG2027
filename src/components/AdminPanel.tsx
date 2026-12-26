@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { FLAG_URL, OWNER_ID } from "../data";
 
 type TgUser = { id?: number | string };
@@ -7,6 +7,16 @@ type TgWebApp = {
   expand: () => void;
   initDataUnsafe?: { user?: TgUser };
 };
+
+interface VisitorEntry {
+  id: string;
+  ip: string;
+  when: string;
+}
+
+function ipKey(ip: string): string {
+  return String(ip || "").replace(/[^a-zA-Z0-9]/g, "_") || "unknown";
+}
 
 function readTelegramAuth(): { isOwner: boolean; hasTg: boolean; userId: string | null } {
   const w = window as unknown as { Telegram?: { WebApp?: TgWebApp } };
@@ -31,22 +41,24 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
   const [auth, setAuth] = useState(() => readTelegramAuth());
   const isOwner = auth.isOwner;
   const gateLocked = !isOwner;
+
   const [status, setStatus] = useState("Загрузка…");
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
   const [bansList, setBansList] = useState<string[]>([]);
   const [ipsList, setIpsList] = useState<string[]>([]);
-  const [visitorsList, setVisitorsList] = useState<string[]>([]);
+  const [visitorsList, setVisitorsList] = useState<VisitorEntry[]>([]);
   const [bannerText, setBannerText] = useState("");
   const [snowToggle, setSnowToggle] = useState(true);
-  const [animToggle, setAnimToggle] = useState(true);
+  const [cdLeft, setCdLeft] = useState(0);
+  const animCdUntilRef = useRef(0);
 
   const renderStatus = useCallback((flag: Record<string, unknown>) => {
     const snow = flag.snow === false ? "выкл" : "вкл";
-    const anim = flag.on === false ? "выключена" : "включена";
+    const anim = flag.on ? "Анимация включена у всех." : "Анимация выключена.";
     const banner = typeof flag.banner === "string" && flag.banner ? ` Надпись: «${flag.banner}».` : "";
-    setStatus(`${anim}. Снег: ${snow}.${banner}`);
+    setStatus(`${anim} Снег: ${snow}.${banner}`);
     setSnowToggle(flag.snow !== false);
-    setAnimToggle(flag.on !== false);
     setBannerText((prev) => (prev === "" && typeof flag.banner === "string" ? flag.banner : prev));
   }, []);
 
@@ -61,13 +73,15 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
     setBansList(Object.keys(bans));
     setIpsList(Object.keys(banIps));
 
-    const items: string[] = [];
-    Object.keys(vis)
+    const items: VisitorEntry[] = Object.keys(vis)
       .slice(0, 40)
-      .forEach((k) => {
+      .map((k) => {
         const r = vis[k] || {};
-        const when = r.last ? new Date(r.last).toLocaleString("ru-RU") : "?";
-        items.push(`${k} | IP: ${r.ip || "?"} | ${when}`);
+        return {
+          id: k,
+          ip: r.ip || "?",
+          when: r.last ? new Date(r.last).toLocaleString("ru-RU") : "?",
+        };
       });
     setVisitorsList(items);
   }, []);
@@ -97,36 +111,40 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
 
   useEffect(() => {
     if (!isOwner) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(FLAG_URL, { cache: "no-store" });
-        if (!res.ok) throw new Error("bad " + res.status);
-        const flag = (await res.json()) as Record<string, unknown>;
-        if (!cancelled) {
-          renderStatus(flag);
-          renderLists(flag);
-        }
-      } catch {
-        if (!cancelled) setStatus("Не удалось загрузить данные.");
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [isOwner, renderStatus, renderLists]);
+    void loadEverything();
+    const statusTimer = window.setInterval(() => {
+      void loadEverything();
+    }, 5000);
+    return () => clearInterval(statusTimer);
+  }, [isOwner, loadEverything]);
 
-  const apiCall = async (patch: Record<string, unknown>, doneText: string) => {
+  useEffect(() => {
+    if (cdLeft <= 0) return;
+    const t = window.setInterval(() => {
+      const left = Math.max(0, Math.ceil((animCdUntilRef.current - Date.now()) / 1000));
+      setCdLeft(left);
+    }, 500);
+    return () => clearInterval(t);
+  }, [cdLeft]);
+
+  const writeState = async (patch: Record<string, unknown>, doneText: string) => {
     if (!isOwner) {
-      setMsg("Доступ только для владельца.");
+      setMsg("Доступ только для владельца в боте.");
       return;
     }
+    if (busy) return;
+    setBusy(true);
     setMsg("Секунду…");
     try {
       const freshRes = await fetch(FLAG_URL, { cache: "no-store" });
-      const fresh = await freshRes.json();
-      const payload = Object.assign({}, fresh, { src: "admin", v: Date.now() }, patch || {});
-      if (patch && patch.cmd) payload.cmdV = Date.now();
+      const fresh = (await freshRes.json()) as Record<string, unknown>;
+      const payload: Record<string, unknown> = { ...fresh, src: "admin", v: Date.now(), ...patch };
+      if (patch.cmd) {
+        payload.cmdV = Date.now();
+      } else if (payload.cmd) {
+        payload.cmd = "";
+        payload.cmdV = 0;
+      }
       const res = await fetch(FLAG_URL, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -136,8 +154,52 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
       await loadEverything();
       setMsg(doneText || "Готово.");
     } catch {
-      setMsg("Не получилось. Проверьте интернет.");
+      setMsg("Не получилось. Проверь интернет и попробуй ещё раз.");
+    } finally {
+      setBusy(false);
     }
+  };
+
+  const patchBans = async (patch: { device?: string; ip?: string; on: boolean }, doneText: string) => {
+    if (!isOwner || busy) return;
+    setBusy(true);
+    setMsg("Секунду…");
+    try {
+      const freshRes = await fetch(FLAG_URL, { cache: "no-store" });
+      const fresh = (await freshRes.json()) as Record<string, unknown>;
+      const bans = fresh.bans && typeof fresh.bans === "object" ? { ...(fresh.bans as Record<string, unknown>) } : {};
+      const banIps = fresh.banIps && typeof fresh.banIps === "object" ? { ...(fresh.banIps as Record<string, unknown>) } : {};
+      if (patch.device) {
+        if (patch.on) bans[patch.device] = { by: "owner", at: Date.now() };
+        else delete bans[patch.device];
+      }
+      if (patch.ip) {
+        if (patch.on) banIps[patch.ip] = { by: "owner", at: Date.now() };
+        else delete banIps[patch.ip];
+      }
+      const res = await fetch(FLAG_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...fresh, bans, banIps, v: Date.now() }),
+      });
+      if (!res.ok) throw new Error("bad " + res.status);
+      await loadEverything();
+      setMsg(doneText);
+    } catch {
+      setMsg("Не получилось обновить баны.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleToggleAnim = () => {
+    if (Date.now() < animCdUntilRef.current) {
+      setMsg("Подожди, ещё не время.");
+      return;
+    }
+    animCdUntilRef.current = Date.now() + 60000;
+    setCdLeft(60);
+    void writeState({ on: true, cmd: "" }, "Анимация включена у всех. Выключить её кнопкой нельзя.");
   };
 
   return (
@@ -207,14 +269,10 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
                 className="btn btn--primary"
                 style={{ width: "100%" }}
                 type="button"
-                onClick={() =>
-                  apiCall(
-                    { on: !animToggle, cmd: "" },
-                    !animToggle ? "Анимация включена у всех." : "Анимация выключена у всех."
-                  )
-                }
+                disabled={busy || cdLeft > 0}
+                onClick={handleToggleAnim}
               >
-                {animToggle ? "Выключить анимацию у всех" : "Включить анимацию у всех"}
+                {cdLeft > 0 ? `Анимацию включили (${cdLeft} сек)` : "Включить анимацию у всех"}
               </button>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -222,7 +280,8 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
                   className="btn btn--ghost"
                   style={{ width: "100%" }}
                   type="button"
-                  onClick={() => apiCall({ cmd: "fireworks" }, "Салют у всех!")}
+                  disabled={busy}
+                  onClick={() => void writeState({ cmd: "fireworks" }, "Салют у всех!")}
                 >
                   Салют у всех
                 </button>
@@ -230,7 +289,8 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
                   className="btn btn--ghost"
                   style={{ width: "100%" }}
                   type="button"
-                  onClick={() => apiCall({ snow: !snowToggle }, `Снег ${!snowToggle ? "включён" : "выключен"}`)}
+                  disabled={busy}
+                  onClick={() => void writeState({ snow: !snowToggle }, `Снег ${!snowToggle ? "включён" : "выключен"}.`)}
                 >
                   {snowToggle ? "Выкл. снег" : "Вкл. снег"}
                 </button>
@@ -240,7 +300,8 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
                 className="btn btn--ghost"
                 style={{ width: "100%" }}
                 type="button"
-                onClick={() => apiCall({ cmd: "stopMusic" }, "Музыка остановлена у всех.")}
+                disabled={busy}
+                onClick={() => void writeState({ cmd: "stopMusic" }, "Музыка остановлена у всех.")}
               >
                 Остановить музыку у всех
               </button>
@@ -284,7 +345,8 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
                   className="btn btn--primary btn--small"
                   style={{ width: "100%" }}
                   type="button"
-                  onClick={() => apiCall({ banner: bannerText }, "Надпись показана.")}
+                  disabled={busy}
+                  onClick={() => void writeState({ banner: bannerText.trim() }, "Надпись показана.")}
                 >
                   Показать
                 </button>
@@ -292,9 +354,10 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
                   className="btn btn--ghost btn--small"
                   style={{ width: "100%" }}
                   type="button"
+                  disabled={busy}
                   onClick={() => {
                     setBannerText("");
-                    apiCall({ banner: "" }, "Надпись скрыта.");
+                    void writeState({ banner: "" }, "Надпись скрыта.");
                   }}
                 >
                   Скрыть
@@ -320,7 +383,7 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
               <div>
                 <h2 style={{ fontFamily: "var(--font-serif)", fontSize: 22, margin: "0 0 4px" }}>Баны</h2>
                 <p style={{ fontSize: 12, color: "var(--ink-muted)", margin: 0 }}>
-                  Забаненные по ID устройства или по IP.
+                  Забанить можно по ID устройства или по IP из списка ниже.
                 </p>
               </div>
 
@@ -333,7 +396,7 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
                     {bansList.map((k) => (
                       <div key={k} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 13 }}>
                         <span style={{ wordBreak: "break-all" }}>{k}</span>
-                        <button className="btn btn--ghost btn--small" type="button" onClick={() => apiCall({ device: k, on: false }, "Бан устройства снят.")}>Снять</button>
+                        <button className="btn btn--ghost btn--small" type="button" disabled={busy} onClick={() => void patchBans({ device: k, on: false }, "Бан устройства снят.")}>Снять</button>
                       </div>
                     ))}
                   </div>
@@ -349,7 +412,7 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
                     {ipsList.map((k) => (
                       <div key={k} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 13 }}>
                         <span style={{ wordBreak: "break-all" }}>{k}</span>
-                        <button className="btn btn--ghost btn--small" type="button" onClick={() => apiCall({ ip: k, on: false }, "Бан IP снят.")}>Снять</button>
+                        <button className="btn btn--ghost btn--small" type="button" disabled={busy} onClick={() => void patchBans({ ip: k, on: false }, "Бан IP снят.")}>Снять</button>
                       </div>
                     ))}
                   </div>
@@ -361,20 +424,44 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
                 {visitorsList.length === 0 ? (
                   <p style={{ fontSize: 13, color: "var(--ink-muted)", margin: 0 }}>— пока пусто —</p>
                 ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 220, overflowY: "auto" }}>
-                    {visitorsList.map((v, i) => (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 260, overflowY: "auto" }}>
+                    {visitorsList.map((v) => (
                       <div
-                        key={i}
+                        key={v.id}
                         style={{
                           fontSize: 12,
                           color: "var(--ink-muted)",
-                          padding: "6px 10px",
+                          padding: "8px 10px",
                           borderRadius: 8,
                           background: "rgba(0, 0, 0, 0.22)",
-                          wordBreak: "break-all",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 6,
                         }}
                       >
-                        {v}
+                        <div style={{ wordBreak: "break-all", color: "var(--ink)" }}>
+                          {v.id} · IP: {v.ip} · {v.when}
+                        </div>
+                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          <button
+                            className="btn btn--ghost btn--small"
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void patchBans({ device: v.id, on: true }, "Устройство забанено.")}
+                          >
+                            Забанить устройство
+                          </button>
+                          {v.ip && v.ip !== "?" && (
+                            <button
+                              className="btn btn--ghost btn--small"
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void patchBans({ ip: ipKey(v.ip), on: true }, "IP забанен.")}
+                            >
+                              Забанить IP
+                            </button>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>

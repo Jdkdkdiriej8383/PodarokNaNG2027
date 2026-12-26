@@ -125,6 +125,11 @@ class AudioManager {
     this.girl?.pause();
   }
 
+  stopAll() {
+    this.winter?.pause();
+    this.girl?.pause();
+  }
+
   toggle() {
     if (this.snap.active === "winter") {
       if (!this.winter) return;
