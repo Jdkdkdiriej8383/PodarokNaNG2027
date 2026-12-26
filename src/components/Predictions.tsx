@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { PREDICTIONS } from "../data";
+import { Icon } from "./Icon";
 import { unlockAchievement } from "../utils/achievements";
 
 interface FortuneCardProps {
@@ -22,7 +23,7 @@ function FortuneCard({ item }: FortuneCardProps) {
     >
       <div className="fortune-card__inner">
         <div className="fortune-card__face fortune-card__front">
-          <span className="fortune-card__suit" aria-hidden="true">{item.suit}</span>
+          <span className="fortune-card__suit" aria-hidden="true"><Icon name={item.suit} size={22} /></span>
           <span className="fortune-card__label">{item.label}</span>
           <span className="fortune-card__tap">Нажмите, чтобы открыть</span>
         </div>

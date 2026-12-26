@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Icon } from "./Icon";
-
-const STORAGE_KEY = "ny2027_achievements";
+import { onUnlock, isUnlocked } from "../utils/achievements";
 
 type AchievementId =
   | "first_light"
@@ -16,8 +15,7 @@ type Achievement = {
   title: string;
   desc: string;
   icon: string;
-  unlocked: boolean;
-  unlockedAt?: number;
+  secret?: boolean;
 };
 
 const ACHIEVEMENTS: Achievement[] = [
@@ -26,77 +24,86 @@ const ACHIEVEMENTS: Achievement[] = [
     title: "Первый огонёк",
     desc: "Зажгите первую лампочку на ёлке.",
     icon: "sparkle",
-    unlocked: false,
   },
   {
     id: "full_tree",
     title: "Новогоднее чудо",
     desc: "Зажгите всю ёлку полностью.",
     icon: "tree",
-    unlocked: false,
   },
   {
     id: "meloman",
     title: "Меломан",
     desc: "Включите плейлист Даши.",
     icon: "headphones",
-    unlocked: false,
   },
   {
     id: "predictor",
     title: "Предсказатель",
     desc: "Откройте любое предсказание на 2027 год.",
     icon: "moon",
-    unlocked: false,
   },
   {
     id: "fireworks",
     title: "Праздничный залп",
     desc: "Запустите главный салют.",
     icon: "sparkle",
-    unlocked: false,
   },
   {
     id: "solidarity_1000",
     title: "Уровень солидности +1000",
-    desc: "Секретный код 67 активирован.",
+    desc: "Секретный код активирован.",
     icon: "key",
-    unlocked: false,
+    secret: true,
   },
 ];
 
+const SECRET_PLACEHOLDER_DESC = "Откройте секрет в одном из разделов...";
+
 export function Achievements() {
-  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [unlockedMap, setUnlockedMap] = useState<Record<string, boolean>>({});
   const [toast, setToast] = useState<Achievement | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
+  // Read initial state from localStorage.
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw);
-        setAchievements(
-          ACHIEVEMENTS.map((a) => ({ ...a, unlocked: !!saved[a.id] }))
-        );
-      } else {
-        setAchievements(ACHIEVEMENTS);
-      }
-    } catch (_) {
-      setAchievements(ACHIEVEMENTS);
-    }
+    const map: Record<string, boolean> = {};
+    ACHIEVEMENTS.forEach((a) => {
+      map[a.id] = isUnlocked(a.id);
+    });
+    setUnlockedMap(map);
   }, []);
 
-  const unlockCount = achievements.filter((a) => a.unlocked).length;
+  // Subscribe to unlock events so the counter and toast update live.
+  useEffect(() => {
+    const unsub = onUnlock((id) => {
+      setUnlockedMap((prev) => ({ ...prev, [id]: true }));
+      const ach = ACHIEVEMENTS.find((a) => a.id === id);
+      if (ach) setToast(ach);
+    });
+    return unsub;
+  }, []);
 
+  // Auto-hide toast.
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 4000);
     return () => clearTimeout(t);
   }, [toast]);
 
+  const unlockCount = ACHIEVEMENTS.filter((a) => unlockedMap[a.id]).length;
+
+  const displayTitle = (a: Achievement) => {
+    if (a.secret && !unlockedMap[a.id]) return "???";
+    return a.title;
+  };
+  const displayDesc = (a: Achievement) => {
+    if (a.secret && !unlockedMap[a.id]) return SECRET_PLACEHOLDER_DESC;
+    return a.desc;
+  };
+
   return (
     <>
-      {/* Achievements button in header area */}
       <button
         id="achievements-btn"
         className="btn btn--ghost btn--small"
@@ -106,10 +113,9 @@ export function Achievements() {
         style={{ position: "fixed", top: "80px", right: "18px", zIndex: 60 }}
       >
         <Icon name="sparkle" size={16} strokeWidth={2} />
-        <span style={{ marginLeft: "6px", fontSize: "12px" }}>{unlockCount}/6</span>
+        <span style={{ marginLeft: "6px", fontSize: "12px" }}>{unlockCount}/{ACHIEVEMENTS.length}</span>
       </button>
 
-      {/* Toast notification */}
       {toast && (
         <div
           className="achievement-toast"
@@ -132,7 +138,6 @@ export function Achievements() {
         </div>
       )}
 
-      {/* Modal */}
       <div
         className="achievement-modal"
         style={{
@@ -157,25 +162,26 @@ export function Achievements() {
             </button>
           </div>
           <div className="achievement-modal__list">
-            {achievements.map((a) => (
-              <div
-                key={a.id}
-                className={`achievement-item ${a.unlocked ? "unlocked" : "locked"}`}
-              >
-                <div className="achievement-item__icon">
-                  <Icon name={a.icon} size={24} strokeWidth={2} />
-                </div>
-                <div className="achievement-item__info">
-                  <div className="achievement-item__title">{a.title}</div>
-                  <div className="achievement-item__desc">{a.desc}</div>
-                </div>
-                <span
-                  className="achievement-item__status"
+            {ACHIEVEMENTS.map((a) => {
+              const unlocked = !!unlockedMap[a.id];
+              return (
+                <div
+                  key={a.id}
+                  className={`achievement-item ${unlocked ? "unlocked" : "locked"}`}
                 >
-                  {a.unlocked ? "Открыто" : "Заблокировано"}
-                </span>
-              </div>
-            ))}
+                  <div className="achievement-item__icon">
+                    <Icon name={a.icon} size={24} strokeWidth={2} />
+                  </div>
+                  <div className="achievement-item__info">
+                    <div className="achievement-item__title">{displayTitle(a)}</div>
+                    <div className="achievement-item__desc">{displayDesc(a)}</div>
+                  </div>
+                  <span className="achievement-item__status">
+                    {unlocked ? "Открыто" : "Заблокировано"}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

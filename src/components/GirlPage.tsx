@@ -45,9 +45,9 @@ export function GirlPage({ slug, onBack }: { slug: string; onBack: () => void })
         </a>
         <article className="girl-page__card">
           <span className="girl-page__emoji" aria-hidden="true"><Icon name={girl.icon} size={20} /></span>
-          <span className="girl-page__tag">{girl.tag}</span>
+          {girl.tag ? <span className="girl-page__tag">{girl.tag}</span> : null}
           <h1 id="girl-name" className="girl-page__title">{girl.name}</h1>
-          <p id="girl-lead" className="girl-page__lead">{girl.wish}</p>
+          {girl.wish ? <p id="girl-lead" className="girl-page__lead">{girl.wish}</p> : null}
           <div id="girl-letter" className="girl-page__letter">
             {(girl.letter || []).map((p, i) => (
               <p key={i}>{p}</p>

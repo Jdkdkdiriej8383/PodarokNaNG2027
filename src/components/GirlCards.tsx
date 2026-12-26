@@ -26,10 +26,10 @@ export function GirlCards() {
               <article key={girl.slug} className="hub-card reveal is-visible">
                 <div className="hub-card__top">
                   <span className="hub-card__emoji" aria-hidden="true"><Icon name={girl.icon} size={20} /></span>
-                  <span className="hub-card__tag">{girl.tag}</span>
+                  {girl.tag ? <span className="hub-card__tag">{girl.tag}</span> : null}
                 </div>
                 <h3 className="hub-card__name">{girl.name}</h3>
-                <p className="hub-card__text">{girl.wish}</p>
+                {girl.wish ? <p className="hub-card__text">{girl.wish}</p> : null}
                 {!ready && (
                   <p className="hub-card__lock">
                     Сайт с подарком для вас пока закрыт. Нажмите кнопку — там написано, когда он откроется.

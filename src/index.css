@@ -1273,6 +1273,31 @@ body.is-locked {
   margin-right: auto;
 }
 
+.girl-playlist--scroll {
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 164, 76, 0.5) transparent;
+}
+
+.girl-playlist--scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.girl-playlist--scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.girl-playlist--scroll::-webkit-scrollbar-thumb {
+  background: rgba(201, 164, 76, 0.5);
+  border-radius: 999px;
+}
+
+.girl-playlist--scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 164, 76, 0.8);
+}
+
 #girl-player-status {
   font-size: 13px;
   color: var(--ink-muted);
@@ -1360,7 +1385,8 @@ body.is-locked {
 }
 
 .music-bar__chevron,
-.music-bar__toggle {
+.music-bar__toggle,
+.music-bar__next {
   flex: none;
   width: 38px;
   height: 38px;
@@ -1370,9 +1396,18 @@ body.is-locked {
   color: #140a00;
   font-size: 16px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.music-bar.is-collapsed .music-bar__text {
+.music-bar__next {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+}
+
+.music-bar.is-collapsed .music-bar__text,
+.music-bar.is-collapsed .music-bar__next {
   display: none;
 }
 

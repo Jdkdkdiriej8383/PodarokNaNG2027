@@ -5,17 +5,7 @@ export function IntroOverlay({ onOpen }: { onOpen?: () => void }) {
   useEffect(() => {
     document.body.classList.add("is-locked");
 
-    const handleClick = async () => {
-      try {
-        const wa = document.getElementById("player-audio") as HTMLAudioElement | null;
-        if (wa) {
-          wa.volume = 0.5;
-          wa.loop = true;
-          if (wa.paused) {
-            await wa.play();
-          }
-        }
-      } catch (_) {}
+    const handleClick = () => {
       try {
         (window as any).Celeb?.unlockAudio?.();
       } catch (_) {}
