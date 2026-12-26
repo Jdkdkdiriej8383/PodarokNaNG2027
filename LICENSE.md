@@ -7,7 +7,8 @@
 ## Автор
 
 **GitHub:** [Jdkdkdiriej8383](https://github.com/Jdkdkdiriej8383)  
-**Telegram:** [@hfjdnvbot](https://t.me/hfjdnvbot)  
+**Telegram:** [@i396343](https://t.me/i396343)  
+**Telegram-канал:** [Jdkdkdiriej8383](https://t.me/Jdkdkdiriej8383)  
 **Проект:** [PodarokNaNG2027](https://github.com/Jdkdkdiriej8383/PodarokNaNG2027)
 
 ## Условия использования

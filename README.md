@@ -154,6 +154,7 @@ CI/CD workflows:
 Сделано с ❤️ и немного новогоднего волшебства.
 
 **GitHub:** [@jdkdkdiriej8383](https://github.com/jdkdkdiriej8383)  
-**Telegram:** [@hfjdnvbot](https://t.me/hfjdnvbot)
+**Telegram:** [@i396343](https://t.me/i396343)  
+**Telegram-канал:** [Jdkdkdiriej8383](https://t.me/Jdkdkdiriej8383)
 
 ---
