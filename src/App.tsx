@@ -18,9 +18,32 @@ import { AdminPanel } from "./components/AdminPanel";
 import { Achievements } from "./components/Achievements";
 import { audioManager } from "./utils/audioManager";
 
+type RouteState = {
+  view: "hub" | "girl" | "age" | "admin";
+  slug: string | null;
+};
+
+function getRouteFromLocation(): RouteState {
+  const path = window.location.pathname;
+  const hash = window.location.hash;
+  if (hash === "#/admin" || path === "/admin.html" || path === "/admin" || path.endsWith("/admin.html")) {
+    return { view: "admin", slug: null };
+  }
+  const girlMatch = /^#\/girl\/([^/?]+)/.exec(hash);
+  if (girlMatch) {
+    return { view: "girl", slug: girlMatch[1] };
+  }
+  const ageMatch = /^#\/age\/([^/?]+)/.exec(hash);
+  if (ageMatch) {
+    return { view: "age", slug: ageMatch[1] };
+  }
+  return { view: "hub", slug: null };
+}
+
 export default function App() {
-  const [view, setView] = useState<"hub" | "girl" | "age" | "admin">("hub");
-  const [girlSlug, setGirlSlug] = useState<string | null>(null);
+  const [initialRoute] = useState<RouteState>(() => getRouteFromLocation());
+  const [view, setView] = useState<RouteState["view"]>(initialRoute.view);
+  const [girlSlug, setGirlSlug] = useState<string | null>(initialRoute.slug);
   const [unlocked, setUnlocked] = useState(false);
   const fxCanvasRef = useRef<HTMLCanvasElement>(null);
   const winterRef = useRef<HTMLAudioElement>(null);
@@ -35,43 +58,22 @@ export default function App() {
     }
 
     const handleHashChange = () => {
-      const hash = window.location.hash;
-      if (hash === "#/admin") {
-        setView("admin");
-        setGirlSlug(null);
+      const next = getRouteFromLocation();
+      setView(next.view);
+      setGirlSlug(next.slug);
+      if (next.view !== "hub") {
         window.scrollTo(0, 0);
-        return;
+      } else if (window.location.hash && window.location.hash !== "#/") {
+        window.location.hash = "";
       }
-      if (hash === "" || hash === "#" || hash === "#/" || hash === "#/girl" || hash === "#/girl/") {
-        if (hash !== "") window.location.hash = "";
-        setView("hub");
-        setGirlSlug(null);
-        return;
-      }
-      const girlMatch = /^#\/girl\/([^/?]+)/.exec(hash);
-      if (girlMatch) {
-        setView("girl");
-        setGirlSlug(girlMatch[1]);
-        window.scrollTo(0, 0);
-        return;
-      }
-      const ageMatch = /^#\/age\/([^/?]+)/.exec(hash);
-      if (ageMatch) {
-        setView("age");
-        setGirlSlug(ageMatch[1]);
-        window.scrollTo(0, 0);
-        return;
-      }
-      window.location.hash = "";
-      setView("hub");
-      setGirlSlug(null);
     };
 
     window.addEventListener("hashchange", handleHashChange);
-    handleHashChange();
+    window.addEventListener("popstate", handleHashChange);
 
     return () => {
       window.removeEventListener("hashchange", handleHashChange);
+      window.removeEventListener("popstate", handleHashChange);
     };
   }, []);
 
@@ -93,8 +95,12 @@ export default function App() {
   };
 
   const handleAdminBack = () => {
-    setView("hub");
+    if (window.location.pathname !== "/") {
+      window.history.replaceState(null, "", "/");
+    }
     window.location.hash = "";
+    setView("hub");
+    setGirlSlug(null);
   };
 
   const handleIntroOpen = () => {
@@ -107,7 +113,7 @@ export default function App() {
         <canvas id="fx-canvas" ref={fxCanvasRef} aria-hidden="true" />
         <audio ref={winterRef} id="player-audio" preload="auto" />
         <audio ref={girlRef} id="girl-audio" preload="auto" />
-        <IntroOverlay onOpen={handleIntroOpen} />
+        {view !== "admin" && <IntroOverlay onOpen={handleIntroOpen} />}
         <Header />
         <main id="main-content" style={{ paddingTop: 64 }}>
           {view === "admin" ? (
@@ -135,7 +141,7 @@ export default function App() {
             </div>
           )}
         </main>
-        <MusicBar />
+        {view !== "admin" && <MusicBar />}
         <Marquee className="marquee-block" />
         <Footer />
         <Achievements />
