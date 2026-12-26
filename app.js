@@ -15,9 +15,8 @@ const GIFT_CONFIG = {
       slug: "dasha",
       name: "Даша",
       icon: "tree",
-      tag: "Дорога",
-      wish:
-        "Пусть год будет щедрым на поездки и неожиданные встречи. И чтобы на каждое «а что если» жизнь отвечала «а почему бы и нет».",
+      tag: "",
+      wish: "",
       letter: [
         "Привет, Дашко!",
         "С наступающим — или уже наступившим — Новым 2027 годом!",
@@ -63,9 +62,8 @@ const GIFT_CONFIG = {
       name: "Кира",
       birthday: "28 ноября",
       icon: "snowflake",
-      tag: "Смелость",
-      wish:
-        "Пусть в новом году хватит смелости на всё, что давно хотелось попробовать. И чтобы рядом были люди, которые говорят «давай» вместо «а может, не надо».",
+      tag: "",
+      wish: "",
       letter: [
         "Привет, Кира!",
         "С наступающим или уже наступившим Новым 2027 годом!",
@@ -109,9 +107,8 @@ const GIFT_CONFIG = {
       slug: "vika",
       name: "Вика",
       icon: "sparkle",
-      tag: "Лёгкость",
-      wish:
-        "Пусть учёба и дела идут спокойно, а выходные будут по-настоящему твоими. Больше любимой музыки в наушниках и меньше поводов для лишних переживаний.",
+      tag: "",
+      wish: "",
       letter: [
         "Приветствую, Виктория!",
         "С наступающим или уже наступившим Новым 2027 годом!",
@@ -245,10 +242,40 @@ const PREDICTIONS = [
     text: "Что-то из давних сохранёнок наконец окажется у тебя в руках. И это будет очень в тему.",
   },
 ];
+
+const ACH_STORAGE_KEY = "ny2027_achievements";
+const ACHIEVEMENTS = [
+  { id: "first_light", title: "Первый огонёк", desc: "Зажгите первую лампочку на ёлке.", icon: "sparkle" },
+  { id: "full_tree", title: "Новогоднее чудо", desc: "Зажгите всю ёлку полностью.", icon: "tree" },
+  { id: "meloman", title: "Меломан", desc: "Включите плейлист Даши.", icon: "headphones" },
+  { id: "predictor", title: "Предсказатель", desc: "Откройте любое предсказание на 2027 год.", icon: "moon" },
+  { id: "fireworks", title: "Праздничный залп", desc: "Запустите главный салют.", icon: "sparkle" },
+  { id: "solidarity_1000", title: "Уровень солидности +1000", desc: "Секретный код 67 активирован.", icon: "key" },
+];
+let achListeners = [];
+function achOnUnlock(cb) { achListeners.push(cb); return () => { achListeners = achListeners.filter(l => l !== cb); }; }
+function achUnlock(id) {
+  try {
+    const raw = localStorage.getItem(ACH_STORAGE_KEY);
+    const saved = raw ? JSON.parse(raw) : {};
+    if (saved[id]) return;
+    saved[id] = true;
+    localStorage.setItem(ACH_STORAGE_KEY, JSON.stringify(saved));
+  } catch (_) {}
+  achListeners.forEach(cb => cb(id));
+}
+function achIsUnlocked(id) {
+  try { return JSON.parse(localStorage.getItem(ACH_STORAGE_KEY) || "{}")[id] === true; } catch (_) { return false; }
+}
+function achTriggerEasterEgg() {
+  FX.burst(window.innerWidth / 2, window.innerHeight * 0.3, 300);
+  setTimeout(() => FX.burst(window.innerWidth * 0.3, window.innerHeight * 0.4, 200), 150);
+  setTimeout(() => FX.burst(window.innerWidth * 0.7, window.innerHeight * 0.4, 200), 300);
+}
 function iconHtml(name, size = 20) {
   const icons = {
     gift: `<rect x="3" y="5" width="18" height="14" rx="2"></rect><line x1="12" y1="5" x2="12" y2="19"></line><path d="M9 12h6"></path><path d="M12 3v6"></path><path d="M10 9l2-3 2 3"></path>`,
-    snowflake: `<line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line><path d="M12 7l0 3 M12 14l0 3 M7 12l3 0 M14 12l3 0"></path>`,
+    snowflake: `<line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line><circle cx="12" cy="12" r="1.5"></circle>`,
     sparkle: `<path d="M12 2l-2 6 L2 10l6 2 L10 22l6 -2 L22 10l-6 -2 z"></path>`,
     tree: `<path d="M12 2l3 5 h-6 z M11 7l3 4 h-6 z M10 11l3 3 h-6 z M11 15l2 3 h-4 z M12 19l1 4 h-2 z"></path>`,
     key: `<path d="M12 8l-3 3 v4 l-4 4 l1 1 l4 -4 v-4 l3 -3 z"></path><circle cx="7" cy="7" r="1"></circle>`,
@@ -516,6 +543,7 @@ function initTree() {
       lightsOffBtn.classList.remove("is-hidden");
       message.classList.add("is-visible");
       if (stage) stage.classList.add("is-complete");
+      achUnlock("full_tree");
       if (triggerCelebration) {
         FX.burstFrom(document.getElementById("newyear-tree"), 140);
       }
@@ -532,6 +560,7 @@ function initTree() {
     lit[index] = true;
     bulbs[index].classList.add("is-lit");
     bulbs[index].setAttribute("aria-pressed", "true");
+    achUnlock("first_light");
     updateUI(lit.every(Boolean));
   }
 
@@ -714,6 +743,10 @@ function renderGirlExtras(girl) {
       input.disabled = true;
       button.disabled = true;
       FX.burstFrom(secretEl, 60);
+      if (secret.code === "67") {
+        achUnlock("solidarity_1000");
+        achTriggerEasterEgg();
+      }
     } else {
       result.classList.add("is-error");
       result.textContent = "Не тот код. Подсказка рядом.";
@@ -809,6 +842,7 @@ function initRouter() {
       // Если Даша — запускаем её плейлист
       if (slug === "dasha" && da) {
         try { da.currentTime = 0; da.loop = true; da.play().catch(() => {}); } catch (_) {}
+        achUnlock("meloman");
       }
       renderGirlPage(girl);
       girlView.hidden = false;
@@ -872,6 +906,7 @@ function initPredictions() {
     card.addEventListener("click", () => {
       const flipped = card.classList.toggle("is-flipped");
       card.setAttribute("aria-pressed", String(flipped));
+      if (flipped) achUnlock("predictor");
     });
 
     grid.appendChild(card);
@@ -1175,6 +1210,63 @@ document.addEventListener("DOMContentLoaded", () => {
   if (senderDisplay) senderDisplay.textContent = GIFT_CONFIG.senderName;
   if (closingMessage) closingMessage.textContent = GIFT_CONFIG.closingMessage;
 
+  // Set initial volume for shared audio
+  const wa = document.getElementById("player-audio");
+  if (wa) {
+    try { wa.volume = 0.5; } catch (_) {}
+  }
+
+  // Achievement UI setup
+  const achBtn = document.getElementById("achievements-btn");
+  const achCount = document.getElementById("achievements-count");
+  const achToast = document.getElementById("achievement-toast");
+  const achToastIcon = document.getElementById("achievement-toast-icon");
+  const achToastTitle = document.getElementById("achievement-toast-title");
+  const achToastDesc = document.getElementById("achievement-toast-desc");
+  const achModal = document.getElementById("achievement-modal");
+  const achModalList = document.getElementById("achievement-modal-list");
+
+  function renderAchModal() {
+    if (!achModalList) return;
+    achModalList.innerHTML = ACHIEVEMENTS.map(a => {
+      const unlocked = achIsUnlocked(a.id);
+      return `
+        <div class="achievement-item ${unlocked ? "unlocked" : "locked"}">
+          <div class="achievement-item__icon">${iconHtml(a.icon, 24)}</div>
+          <div class="achievement-item__info">
+            <div class="achievement-item__title">${a.title}</div>
+            <div class="achievement-item__desc">${a.desc}</div>
+          </div>
+          <span class="achievement-item__status">${unlocked ? "Открыто" : "Заблокировано"}</span>
+        </div>
+      `;
+    }).join("");
+    const count = ACHIEVEMENTS.filter(a => achIsUnlocked(a.id)).length;
+    if (achCount) achCount.textContent = `${count}/6`;
+  }
+
+  achOnUnlock((id) => {
+    const a = ACHIEVEMENTS.find(x => x.id === id);
+    if (!a) return;
+    if (achBtn) achBtn.classList.add("achievement-new");
+    if (achToastIcon) achToastIcon.innerHTML = iconHtml(a.icon, 32);
+    if (achToastTitle) achToastTitle.textContent = a.title;
+    if (achToastDesc) achToastDesc.textContent = a.desc;
+    if (achToast) {
+      achToast.style.display = "block";
+      setTimeout(() => { achToast.style.display = "none"; }, 4000);
+    }
+    renderAchModal();
+  });
+
+  renderAchModal();
+
+  if (achBtn) {
+    achBtn.addEventListener("click", () => {
+      achModal.style.display = achModal.style.display === "flex" ? "none" : "flex";
+    });
+  }
+
   // 1. Подарочная обёртка
   const introOverlay = document.getElementById("intro-overlay");
   const openGiftBtn = document.getElementById("open-gift-btn");
@@ -1184,7 +1276,11 @@ document.addEventListener("DOMContentLoaded", () => {
     /* Первая кнопка: включаем Jingle Bells и заранее открываем звук курантов. Телефон разрешает звук после нажатия на этой же странице. */
     try {
       const wa = document.getElementById("player-audio");
-      if (wa && wa.paused) { wa.loop = true; wa.play().then(() => MusicBar.refresh()).catch(() => {}); }
+      if (wa) {
+        wa.volume = 0.5;
+        wa.loop = true;
+        if (wa.paused) { wa.play().then(() => MusicBar.refresh()).catch(() => {}); }
+      }
     } catch (_) {}
     try { Celeb.unlockAudio(); } catch (_) {}
     introOverlay.classList.add("is-opened");
@@ -1301,6 +1397,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("celebrate-again-btn").addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
+    achUnlock("fireworks");
     burstClosing(window.innerWidth / 2, window.innerHeight * 0.5, 160);
     // Повторный залп через короткий интервал для каскадного эффекта
     setTimeout(() => burstClosing(window.innerWidth * 0.35, window.innerHeight * 0.45, 100), 150);

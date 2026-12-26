@@ -31,12 +31,9 @@
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="12" y1="3" x2="12" y2="21"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="5" y1="5" x2="19" y2="19"></line>
-            <line x1="19" y1="5" x2="5" y2="19"></line>
-            <line x1="7" y1="4" x2="17" y2="20"></line>
-            <line x1="17" y1="4" x2="7" y2="20"></line>
-            <circle cx="12" cy="12" r="2"></circle>
-            <path d="M12 7l-1.5 1.5 M12 7l1.5 1.5 M12 17l-1.5 -1.5 M12 17l1.5 -1.5 M7 12l1.5 -1.5 M7 12l1.5 1.5 M17 12l-1.5 -1.5 M17 12l-1.5 1.5 M5 5l1 1 M5 5l-1 -1 M19 19l-1 -1 M19 19l1 1 M19 5l-1 1 M19 5l1 -1 M5 19l1 -1 M5 19l-1 1 M7 4l-0.7 0.7 M7 4l0.7 0.7 M17 4l-0.7 -0.7 M17 4l0.7 -0.7 M7 20l-0.7 -0.7 M7 20l0.7 -0.7 M17 20l-0.7 0.7 M17 20l0.7 -0.7"></path>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <circle cx="12" cy="12" r="1.5"></circle>
         </svg>
       </div>
       <span class="gift-card__badge">Новогодний подарок</span>
@@ -452,6 +449,31 @@
       </svg>
     </button>
     <span id="music-bar-text" class="music-bar__text" aria-live="polite"></span>
+  </div>
+
+  <button id="achievements-btn" class="btn btn--ghost btn--small" type="button" aria-label="Достижения" style="position:fixed;top:80px;right:18px;z-index:60">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    <span id="achievements-count" style="margin-left:6px;font-size:12px">0/6</span>
+  </button>
+
+  <!-- Achievement toast -->
+  <div id="achievement-toast" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1000;pointer-events:none;display:none">
+    <div class="achievement-card">
+      <div class="achievement-card__icon" id="achievement-toast-icon"></div>
+      <div class="achievement-card__title" id="achievement-toast-title"></div>
+      <div class="achievement-card__desc" id="achievement-toast-desc"></div>
+    </div>
+  </div>
+
+  <!-- Achievement modal -->
+  <div id="achievement-modal" style="display:none;position:fixed;inset:0;z-index:900;align-items:center;justify-content:center;background:rgba(0,0,0,0.6)">
+    <div class="achievement-modal__box">
+      <div class="achievement-modal__header">
+        <h2>Достижения</h2>
+        <button class="btn btn--ghost btn--small" type="button" onclick="document.getElementById('achievement-modal').style.display='none'">Закрыть</button>
+      </div>
+      <div class="achievement-modal__list" id="achievement-modal-list"></div>
+    </div>
   </div>
 
   <script src="app.js?v=200"></script>
