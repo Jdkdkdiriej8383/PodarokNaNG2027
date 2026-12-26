@@ -4,6 +4,36 @@ import { FX } from "../utils/fx";
 import { audioManager } from "../utils/audioManager";
 
 const VISITOR_KEY = "ny2027_vid";
+const STRIKE_START = 21.1;
+const STRIKE_TIMES = [21.1, 24.9, 28.3, 31.7, 35.1, 38.5, 41.9, 45.2, 48.5, 51.8, 55.1, 58.5];
+
+const CLOCK_TICKS = Array.from({ length: 60 }, (_, i) => {
+  const angle = (i * 6 * Math.PI) / 180;
+  const isHour = i % 5 === 0;
+  const rInner = isHour ? 168 : 175;
+  const rOuter = 186;
+  return {
+    x1: (200 + Math.sin(angle) * rInner).toFixed(1),
+    y1: (200 - Math.cos(angle) * rInner).toFixed(1),
+    x2: (200 + Math.sin(angle) * rOuter).toFixed(1),
+    y2: (200 - Math.cos(angle) * rOuter).toFixed(1),
+  };
+});
+
+const CLOCK_NUMS = [
+  { label: "XII", x: 200, y: 62 },
+  { label: "I", x: 269, y: 78 },
+  { label: "II", x: 321, y: 117 },
+  { label: "III", x: 338, y: 206 },
+  { label: "IIII", x: 321, y: 296 },
+  { label: "V", x: 269, y: 335 },
+  { label: "VI", x: 200, y: 351 },
+  { label: "VII", x: 131, y: 335 },
+  { label: "VIII", x: 79, y: 296 },
+  { label: "IX", x: 62, y: 206 },
+  { label: "X", x: 79, y: 117 },
+  { label: "XI", x: 131, y: 78 },
+];
 
 function getVisitorId(): string {
   try {
@@ -25,6 +55,7 @@ function ipKey(ip: string): string {
 interface FlagData {
   on?: boolean;
   v?: number;
+  animV?: number;
   snow?: boolean;
   banner?: string;
   cmd?: string;
@@ -38,15 +69,19 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
   const [banner, setBanner] = useState("");
   const [isBanned, setIsBanned] = useState(false);
   const [showCeleb, setShowCeleb] = useState(false);
+  const [phase, setPhase] = useState<"clock" | "struck">("clock");
+  const [soundPlaying, setSoundPlaying] = useState(false);
 
   const primedRef = useRef(false);
   const lastCmdVRef = useRef(0);
-  const lastFlagVRef = useRef(0);
+  const lastAnimVRef = useRef(0);
   const lastSnowRef = useRef<boolean | null>(null);
   const ipRef = useRef("");
   const lastVisitSentRef = useRef(0);
   const celebAudioRef = useRef<HTMLAudioElement | null>(null);
   const celebCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const hourHandRef = useRef<SVGGElement | null>(null);
+  const minuteHandRef = useRef<SVGGElement | null>(null);
 
   useEffect(() => {
     if (disabled) return;
@@ -91,11 +126,12 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
         const nextBanner = typeof flag.banner === "string" ? flag.banner.trim() : "";
         setBanner(nextBanner);
 
-        // Command sync (only execute new commands after first poll, or if recent)
         const cmdV = Number(flag.cmdV || 0);
+        const animV = Number(flag.animV || 0);
+
         if (!primedRef.current) {
           lastCmdVRef.current = cmdV;
-          lastFlagVRef.current = Number(flag.v || 0);
+          lastAnimVRef.current = animV;
           primedRef.current = true;
         } else {
           if (flag.cmd && cmdV > lastCmdVRef.current) {
@@ -109,13 +145,10 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
             }
           }
 
-          const flagV = Number(flag.v || 0);
-          if (flag.on === true && flagV > lastFlagVRef.current && !flag.cmd) {
-            lastFlagVRef.current = flagV;
+          if (flag.on === true && animV > lastAnimVRef.current) {
+            lastAnimVRef.current = animV;
+            setPhase("clock");
             setShowCeleb(true);
-            FX.burst(window.innerWidth / 2, window.innerHeight * 0.35, 180);
-          } else if (flagV > lastFlagVRef.current) {
-            lastFlagVRef.current = flagV;
           }
         }
 
@@ -151,14 +184,21 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
     };
   }, [disabled]);
 
-  // Fireworks loop inside Celeb overlay when open
+  // Clock + Kuranty + Fireworks sequence inside Celeb overlay
   useEffect(() => {
     if (!showCeleb) return;
     audioManager.stopAll();
+
+    const startMs = Date.now();
+    let currentPhase: "clock" | "struck" = "clock";
+    let lastStrikeIdx = 0;
+
     const audio = new Audio("./audio/kuranty.mp3");
     audio.volume = 0.65;
     celebAudioRef.current = audio;
-    audio.play().catch(() => {});
+    audio.addEventListener("play", () => setSoundPlaying(true));
+    audio.addEventListener("pause", () => setSoundPlaying(false));
+    audio.play().catch(() => setSoundPlaying(false));
 
     const canvas = celebCanvasRef.current;
     if (!canvas) return;
@@ -195,11 +235,40 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
         });
       }
     };
-    launch();
-    const spawner = window.setInterval(launch, 1600);
+
+    const spawner = window.setInterval(() => {
+      if (currentPhase === "struck") launch();
+    }, 1800);
 
     let raf = 0;
     const step = () => {
+      const pos = !audio.paused && audio.currentTime > 0 ? audio.currentTime : (Date.now() - startMs) / 1000;
+
+      if (currentPhase === "clock") {
+        const progress = Math.min(1, Math.max(0, pos / STRIKE_START));
+        const minuteAngle = 330 + progress * 30;
+        const hourAngle = 357.5 + progress * 2.5;
+        minuteHandRef.current?.setAttribute("transform", `rotate(${minuteAngle.toFixed(2)} 200 200)`);
+        hourHandRef.current?.setAttribute("transform", `rotate(${hourAngle.toFixed(2)} 200 200)`);
+
+        if (pos >= STRIKE_START) {
+          currentPhase = "struck";
+          setPhase("struck");
+          launch();
+          launch();
+          launch();
+        }
+      } else {
+        let idx = 0;
+        for (const t of STRIKE_TIMES) {
+          if (pos >= t) idx += 1;
+        }
+        if (idx > lastStrikeIdx) {
+          if (lastStrikeIdx > 0) launch();
+          lastStrikeIdx = idx;
+        }
+      }
+
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       ctx.globalCompositeOperation = "lighter";
       for (let i = sparks.length - 1; i >= 0; i -= 1) {
@@ -230,8 +299,19 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
       cancelAnimationFrame(raf);
       audio.pause();
       celebAudioRef.current = null;
+      setSoundPlaying(false);
     };
   }, [showCeleb]);
+
+  const handleEnableSound = () => {
+    const audio = celebAudioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+    }
+  };
 
   return (
     <>
@@ -251,10 +331,37 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
       )}
 
       {showCeleb && (
-        <div className="celeb" data-phase="struck" role="dialog" aria-modal="true" aria-label="С Новым 2027 годом">
+        <div className="celeb" data-phase={phase} role="dialog" aria-modal="true" aria-label="С Новым 2027 годом">
           <canvas ref={celebCanvasRef} className="celeb__canvas" aria-hidden="true" />
           <div className="celeb__content">
-            <p className="celeb__kicker">Праздник начался</p>
+            <div className="celeb__clock" aria-hidden="true">
+              <svg viewBox="0 0 400 400" role="img" aria-label="Куранты">
+                <circle className="celeb-clock-rim-outer" cx="200" cy="200" r="196" />
+                <circle className="celeb-clock-rim" cx="200" cy="200" r="188" />
+                <circle className="celeb-clock-face" cx="200" cy="200" r="182" />
+                <circle className="celeb-clock-rim-inner" cx="200" cy="200" r="150" />
+                <g className="celeb-clock-ticks">
+                  {CLOCK_TICKS.map((t, idx) => (
+                    <line key={idx} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} />
+                  ))}
+                </g>
+                {CLOCK_NUMS.map((n) => (
+                  <text key={n.label} className="celeb-clock-num" x={n.x} y={n.y} textAnchor="middle">
+                    {n.label}
+                  </text>
+                ))}
+                <g ref={hourHandRef} id="celeb-hour-hand">
+                  <line className="celeb-clock-hand celeb-clock-hand--hour" x1="200" y1="200" x2="200" y2="102" />
+                </g>
+                <g ref={minuteHandRef} id="celeb-minute-hand">
+                  <line className="celeb-clock-hand celeb-clock-hand--minute" x1="200" y1="200" x2="200" y2="58" />
+                </g>
+                <circle className="celeb-clock-pin" cx="200" cy="200" r="10" />
+              </svg>
+              <p className="celeb__clock-text">Куранты играют мелодию… скоро полночь!</p>
+            </div>
+
+            <p className="celeb__kicker">Новый год наступил</p>
             <div className="celeb__year">
               <span className="celeb__digit">2</span>
               <span className="celeb__digit">0</span>
@@ -262,13 +369,12 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
               <span className="celeb__digit">7</span>
             </div>
             <h2 className="celeb__title">С Новым 2027 годом!</h2>
-            <p className="celeb__text">Пусть этот год будет добрым, ярким и счастливым для каждой из вас.</p>
+            <p className="celeb__text">Салюты, гирлянды и куранты — всё для вас, девочки. Пусть год будет крутым!</p>
             <div className="celeb__actions">
-              <button
-                className="btn btn--primary"
-                type="button"
-                onClick={() => setShowCeleb(false)}
-              >
+              <button className="btn btn--primary" type="button" onClick={handleEnableSound}>
+                {soundPlaying ? "Пауза курантов" : "Включить куранты"}
+              </button>
+              <button className="btn btn--ghost" type="button" onClick={() => setShowCeleb(false)}>
                 Закрыть
               </button>
             </div>

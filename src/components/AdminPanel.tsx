@@ -111,11 +111,18 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
 
   useEffect(() => {
     if (!isOwner) return;
-    void loadEverything();
+    let cancelled = false;
+    const initial = window.setTimeout(() => {
+      if (!cancelled) void loadEverything();
+    }, 0);
     const statusTimer = window.setInterval(() => {
-      void loadEverything();
+      if (!cancelled) void loadEverything();
     }, 5000);
-    return () => clearInterval(statusTimer);
+    return () => {
+      cancelled = true;
+      clearTimeout(initial);
+      clearInterval(statusTimer);
+    };
   }, [isOwner, loadEverything]);
 
   useEffect(() => {
@@ -199,7 +206,10 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
     }
     animCdUntilRef.current = Date.now() + 60000;
     setCdLeft(60);
-    void writeState({ on: true, cmd: "" }, "Анимация включена у всех. Выключить её кнопкой нельзя.");
+    void writeState(
+      { on: true, animV: Date.now(), cmd: "" },
+      "Анимация включена у всех. Выключить её кнопкой нельзя."
+    );
   };
 
   return (
