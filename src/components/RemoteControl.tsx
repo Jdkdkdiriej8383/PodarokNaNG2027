@@ -82,6 +82,7 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
   const celebCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const hourHandRef = useRef<SVGGElement | null>(null);
   const minuteHandRef = useRef<SVGGElement | null>(null);
+  const wasPlayingRef = useRef(false);
 
   useEffect(() => {
     if (disabled) return;
@@ -187,6 +188,7 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
   // Clock + Kuranty + Fireworks sequence inside Celeb overlay
   useEffect(() => {
     if (!showCeleb) return;
+    wasPlayingRef.current = audioManager.getSnapshot().isPlaying;
     audioManager.stopAll();
 
     const startMs = Date.now();
@@ -300,6 +302,10 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
       audio.pause();
       celebAudioRef.current = null;
       setSoundPlaying(false);
+      if (wasPlayingRef.current) {
+        wasPlayingRef.current = false;
+        audioManager.resume();
+      }
     };
   }, [showCeleb]);
 

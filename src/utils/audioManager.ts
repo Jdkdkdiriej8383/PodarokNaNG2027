@@ -130,6 +130,14 @@ class AudioManager {
     this.girl?.pause();
   }
 
+  resume() {
+    if (this.snap.active === "dasha") {
+      this.girl?.play().catch(() => {});
+    } else {
+      this.winter?.play().catch(() => {});
+    }
+  }
+
   toggle() {
     if (this.snap.active === "winter") {
       if (!this.winter) return;
