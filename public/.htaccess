@@ -1,0 +1,5 @@
+# Запрет прямого доступа к state.json
+<Files "state.json">
+    Order allow,deny
+    Deny from all
+</Files>

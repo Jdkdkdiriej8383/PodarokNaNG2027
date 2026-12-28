@@ -260,5 +260,5 @@ export const PLAYER_TRACKS = [
 ];
 
 export const FIREWORKS_COLORS = ["#f2c76e", "#7fe3cb", "#ff9f8f", "#9fd0ff", "#fff6ec", "#ffb3d9"];
-export const FLAG_URL = "https://ny2027girl-default-rtdb.firebaseio.com/celebration.json";
+export const API_URL = "./api.php";
 export const OWNER_ID = 1965081517;

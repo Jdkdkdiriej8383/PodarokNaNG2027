@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { FLAG_URL, OWNER_ID } from "../data";
+import { API_URL, OWNER_ID } from "../data";
 
 function checkIsTelegramOwner(): boolean {
   const w = window as unknown as {
@@ -64,7 +64,7 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
 
   const loadEverything = useCallback(async () => {
     try {
-      const res = await fetch(FLAG_URL, { cache: "no-store" });
+      const res = await fetch(`${API_URL}?action=state`, { cache: "no-store" });
       if (!res.ok) throw new Error("bad " + res.status);
       const flag = (await res.json()) as Record<string, unknown>;
       renderStatus(flag);
@@ -79,7 +79,7 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(FLAG_URL, { cache: "no-store" });
+        const res = await fetch(`${API_URL}?action=state`, { cache: "no-store" });
         if (!res.ok) throw new Error("bad " + res.status);
         const flag = (await res.json()) as Record<string, unknown>;
         if (!cancelled) {
@@ -102,12 +102,28 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
     }
     setMsg("Секунду…");
     try {
-      const freshRes = await fetch(FLAG_URL, { cache: "no-store" });
-      const fresh = await freshRes.json();
-      const payload = Object.assign({}, fresh, { src: "admin", v: Date.now() }, patch || {});
-      if (patch && patch.cmd) payload.cmdV = Date.now();
-      const res = await fetch(FLAG_URL, {
-        method: "PUT",
+      const cmd = patch.cmd ?? (patch.on !== undefined ? (patch.on ? "trigger_celebrate" : "set_snow") : (patch.banner !== undefined ? "set_marquee" : null));
+      const payload: Record<string, unknown> = {
+        secret: "",
+        tgId: OWNER_ID,
+        cmd,
+      };
+      if (patch.on !== undefined) payload.snow = patch.on;
+      if (patch.banner !== undefined) payload.marquee = String(patch.banner);
+      if (patch.device !== undefined) {
+        payload.cmd = "ban_user";
+        payload.target = patch.device;
+        payload.type = "device";
+        payload.on = patch.on;
+      }
+      if (patch.ip !== undefined) {
+        payload.cmd = "ban_user";
+        payload.target = patch.ip;
+        payload.type = "ip";
+        payload.on = patch.on;
+      }
+      const res = await fetch(`${API_URL}?action=admin`, {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
