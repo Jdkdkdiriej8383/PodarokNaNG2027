@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FLAG_URL, FIREWORKS_COLORS } from "../data";
+import { API_URL, FIREWORKS_COLORS } from "../data";
 import { FX } from "../utils/fx";
 import { audioManager } from "../utils/audioManager";
 
@@ -104,7 +104,7 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
 
     const poll = async () => {
       try {
-        const res = await fetch(FLAG_URL, { cache: "no-store" });
+        const res = await fetch(`${API_URL}?action=state`, { cache: "no-store" });
         if (!res.ok) return;
         const flag = (await res.json()) as FlagData | null;
         if (!flag || typeof flag !== "object" || cancelled) return;
@@ -157,17 +157,15 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
         const now = Date.now();
         if (now - lastVisitSentRef.current > 60000) {
           lastVisitSentRef.current = now;
-          const visitors = flag.visitors && typeof flag.visitors === "object" ? { ...flag.visitors } : {};
-          visitors[visitorId] = {
-            ip: ipRef.current || "?",
-            ua: String(navigator.userAgent || "").slice(0, 120),
-            last: now,
-          };
-          await fetch(FLAG_URL, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...flag, visitors }),
-          });
+          try {
+            await fetch(`${API_URL}?action=visit`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: visitorId, ip: ipRef.current || "?", ua: String(navigator.userAgent || "").slice(0, 120) }),
+            });
+          } catch {
+            // ignore visit heartbeat failure
+          }
         }
       } catch {
         // ignore transient network errors
