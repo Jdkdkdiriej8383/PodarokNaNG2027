@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { DASHA_TRACKS, PLAYER_TRACKS } from "../data";
+import { DASHA_TRACKS, SOFA_TRACKS, KIRA_TRACKS, PLAYER_TRACKS, type Track } from "../data";
 
-export type PlayerKind = "winter" | "dasha";
+export type PlayerKind = "winter" | "dasha" | "sofa" | "kira";
 
 export interface AudioSnapshot {
   active: PlayerKind;
@@ -14,6 +14,16 @@ export interface AudioSnapshot {
 }
 
 const WINTER = PLAYER_TRACKS[0];
+
+const TRACKS_BY_GIRL: Record<string, Track[]> = {
+  dasha: DASHA_TRACKS,
+  sofa: SOFA_TRACKS,
+  kira: KIRA_TRACKS,
+};
+
+function tracksFor(slug: string | null): Track[] | null {
+  return slug ? TRACKS_BY_GIRL[slug] : null;
+}
 
 class AudioManager {
   private winter: HTMLAudioElement | null = null;
@@ -59,21 +69,22 @@ class AudioManager {
     });
 
     girl.addEventListener("play", () => {
-      if (this.snap.active === "dasha") this.patch({ isPlaying: true });
+      if (this.snap.active !== "winter") this.patch({ isPlaying: true });
     });
     girl.addEventListener("pause", () => {
-      if (this.snap.active === "dasha") this.patch({ isPlaying: false });
+      if (this.snap.active !== "winter") this.patch({ isPlaying: false });
     });
     girl.addEventListener("loadedmetadata", () => {
-      if (this.snap.active === "dasha") this.patch({ duration: girl.duration || 0 });
+      if (this.snap.active !== "winter") this.patch({ duration: girl.duration || 0 });
     });
     girl.addEventListener("timeupdate", () => {
-      if (this.snap.active === "dasha") {
+      if (this.snap.active !== "winter") {
         this.patch({ currentTime: girl.currentTime, duration: girl.duration || 0 });
       }
     });
     girl.addEventListener("ended", () => {
-      this.playDasha(this.snap.index + 1);
+      const slug = this.snap.active === "dasha" ? "dasha" : this.snap.active === "sofa" ? "sofa" : "kira";
+      this.playGirl(slug, this.snap.index + 1);
     });
   }
 
@@ -103,15 +114,17 @@ class AudioManager {
     }
   }
 
-  playDasha(index: number) {
-    if (!this.girl) return;
-    const i = ((index % DASHA_TRACKS.length) + DASHA_TRACKS.length) % DASHA_TRACKS.length;
+  playGirl(slug: string, index: number) {
+    const tracks = tracksFor(slug);
+    if (!tracks || !this.girl) return;
+    const i = ((index % tracks.length) + tracks.length) % tracks.length;
     this.winter?.pause();
-    const t = DASHA_TRACKS[i];
+    const t = tracks[i];
+    const kind: PlayerKind = slug === "dasha" ? "dasha" : slug === "sofa" ? "sofa" : "kira";
     this.girl.src = t.file;
     this.girl.load();
     this.patch({
-      active: "dasha",
+      active: kind,
       title: t.title,
       artist: t.artist,
       index: i,
@@ -121,7 +134,7 @@ class AudioManager {
     this.girl.play().catch(() => {});
   }
 
-  stopDasha() {
+  stopGirl() {
     this.girl?.pause();
   }
 
@@ -131,10 +144,10 @@ class AudioManager {
   }
 
   resume() {
-    if (this.snap.active === "dasha") {
-      this.girl?.play().catch(() => {});
-    } else {
+    if (this.snap.active === "winter") {
       this.winter?.play().catch(() => {});
+    } else {
+      this.girl?.play().catch(() => {});
     }
   }
 
@@ -151,11 +164,22 @@ class AudioManager {
   }
 
   next() {
-    if (this.snap.active === "dasha") this.playDasha(this.snap.index + 1);
+    const slug = this.activeSlug();
+    if (slug) this.playGirl(slug, this.snap.index + 1);
   }
 
   prev() {
-    if (this.snap.active === "dasha") this.playDasha(this.snap.index - 1);
+    const slug = this.activeSlug();
+    if (slug) this.playGirl(slug, this.snap.index - 1);
+  }
+
+  private activeSlug(): string | null {
+    switch (this.snap.active) {
+      case "dasha": return "dasha";
+      case "sofa": return "sofa";
+      case "kira": return "kira";
+      default: return null;
+    }
   }
 
   seek(pct: number) {
@@ -164,6 +188,14 @@ class AudioManager {
       el.currentTime = (pct / 100) * el.duration;
       this.patch({ currentTime: el.currentTime });
     }
+  }
+
+  getDevChoice(): boolean {
+    const slug = this.activeSlug();
+    if (!slug) return false;
+    const tracks = tracksFor(slug);
+    const t = tracks?.[this.snap.index];
+    return Boolean(t?.devChoice);
   }
 }
 

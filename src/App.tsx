@@ -78,12 +78,12 @@ export default function App() {
     };
   }, []);
 
-  // Route-driven audio: Dasha -> her playlist; everywhere else -> Jingle Bells.
+  // Route-driven audio: Dasha/Sofa/Kira -> their playlists; everywhere else -> Jingle Bells.
   // Re-runs when audio is unlocked (after the intro click) so autoplay works.
   useEffect(() => {
     if (!unlocked) return;
-    if (view === "girl" && girlSlug === "dasha") {
-      audioManager.playDasha(0);
+    if (view === "girl" && girlSlug && ["dasha", "sofa", "kira"].includes(girlSlug)) {
+      audioManager.playGirl(girlSlug, 0);
     } else {
       audioManager.playWinter();
     }

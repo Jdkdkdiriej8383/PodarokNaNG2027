@@ -1,4 +1,6 @@
-export const DASHA_TRACKS = [
+export type Track = { title: string; artist: string; file: string; devChoice?: boolean };
+
+export const DASHA_TRACKS: Track[] = [
   { title: "Дайте танк (!)", artist: "Маленький", file: "./audio/dasha/01.m4a" },
   { title: "Фейерверк", artist: "Электрофорез", file: "./audio/dasha/02.m4a" },
   { title: "Всё было так", artist: "Электрофорез", file: "./audio/dasha/03.m4a" },
@@ -16,6 +18,67 @@ export const DASHA_TRACKS = [
   { title: "Я хочу быть с тобой", artist: "Nautilus Pompilius", file: "./audio/dasha/15.m4a" },
   { title: "Снег растаял на плечах", artist: "DEAD BLONDE", file: "./audio/dasha/16.m4a" },
   { title: "Музыка нас связала", artist: "Мираж", file: "./audio/dasha/17.m4a" },
+  { title: "Не беда", artist: "Кукрыниксы", file: "./audio/dasha/18.m4a", devChoice: true },
+  { title: "Никто", artist: "Кукрыниксы", file: "./audio/dasha/19.m4a", devChoice: true },
+  { title: "Страхи", artist: "Кукрыниксы", file: "./audio/dasha/20.m4a", devChoice: true },
+  { title: "По раскрашенной душе", artist: "Кукрыниксы", file: "./audio/dasha/21.m4a", devChoice: true },
+  { title: "Звезда", artist: "Кукрыниксы", file: "./audio/dasha/22.m4a", devChoice: true },
+  { title: "Рожденный звездой", artist: "Кукрыниксы", file: "./audio/dasha/23.m4a", devChoice: true },
+  { title: "Жизнь бывает разная", artist: "Кукрыниксы", file: "./audio/dasha/24.m4a", devChoice: true },
+  { title: "E = mc²", artist: "Ундервуд", file: "./audio/dasha/25.m4a", devChoice: true },
+  { title: "Тук-тук-тук", artist: "Ундервуд", file: "./audio/dasha/26.m4a", devChoice: true },
+  { title: "Кровавая Мэри", artist: "Ундервуд", file: "./audio/dasha/27.m4a", devChoice: true },
+];
+
+export const SOFA_TRACKS: Track[] = [
+  { title: "Spiderwebs", artist: "No Doubt", file: "./audio/sofa/01.m4a" },
+  { title: "Excuse Me Mr.", artist: "No Doubt", file: "./audio/sofa/02.m4a" },
+  { title: "Just A Girl", artist: "No Doubt", file: "./audio/sofa/03.m4a" },
+  { title: "Happy Now?", artist: "No Doubt", file: "./audio/sofa/04.m4a" },
+  { title: "Different People", artist: "No Doubt", file: "./audio/sofa/05.m4a" },
+  { title: "Hey You", artist: "No Doubt", file: "./audio/sofa/06.m4a" },
+  { title: "The Climb", artist: "No Doubt", file: "./audio/sofa/07.m4a" },
+  { title: "Sixteen", artist: "No Doubt", file: "./audio/sofa/08.m4a" },
+  { title: "Sunday Morning", artist: "No Doubt", file: "./audio/sofa/09.m4a" },
+  { title: "Don't Speak", artist: "No Doubt", file: "./audio/sofa/10.m4a" },
+  { title: "You Can Do It", artist: "No Doubt", file: "./audio/sofa/11.m4a" },
+  { title: "World Go 'Round", artist: "No Doubt", file: "./audio/sofa/12.m4a" },
+  { title: "End It On This", artist: "No Doubt", file: "./audio/sofa/13.m4a" },
+  { title: "Tragic Kingdom", artist: "No Doubt", file: "./audio/sofa/14.m4a" },
+  { title: "All The Lovers", artist: "Kylie Minogue", file: "./audio/sofa/15.m4a" },
+  { title: "On a Night like This", artist: "Kylie Minogue", file: "./audio/sofa/16.m4a" },
+  { title: "Better the Devil You Know", artist: "Kylie Minogue", file: "./audio/sofa/17.m4a" },
+  { title: "Hand on Your Heart", artist: "Kylie Minogue", file: "./audio/sofa/18.m4a" },
+  { title: "I Believe in You", artist: "Kylie Minogue", file: "./audio/sofa/19.m4a" },
+  { title: "Come into My World", artist: "Kylie Minogue", file: "./audio/sofa/20.m4a" },
+  { title: "Finer Feelings", artist: "Kylie Minogue", file: "./audio/sofa/21.m4a" },
+  { title: "Confide in Me", artist: "Kylie Minogue", file: "./audio/sofa/22.m4a" },
+  { title: "Slow", artist: "Kylie Minogue", file: "./audio/sofa/23.m4a" },
+  { title: "The Loco-Motion", artist: "Kylie Minogue", file: "./audio/sofa/24.m4a" },
+  { title: "Can't Get You out of My Head", artist: "Kylie Minogue", file: "./audio/sofa/25.m4a" },
+  { title: "Where the Wild Roses Grow", artist: "Kylie Minogue", file: "./audio/sofa/26.m4a" },
+  { title: "Flower", artist: "Kylie Minogue", file: "./audio/sofa/27.m4a" },
+  { title: "I Should Be so Lucky", artist: "Kylie Minogue", file: "./audio/sofa/28.m4a" },
+  { title: "Love at First Sight", artist: "Kylie Minogue", file: "./audio/sofa/29.m4a" },
+  { title: "Never Too Late", artist: "Kylie Minogue", file: "./audio/sofa/30.m4a" },
+];
+
+export const KIRA_TRACKS: Track[] = [
+  { title: "Hula Girl", artist: "The Neighbourhood", file: "./audio/kira/01.m4a" },
+  { title: "Holy Ghost", artist: "The Neighbourhood", file: "./audio/kira/02.m4a" },
+  {
+    title: "Kate's Not Here (Day Wave & Lawrence Rothman Remix)",
+    artist: "Lawrence Rothman, girl in red, Day Wave",
+    file: "./audio/kira/03.m4a",
+  },
+  { title: "Mr. Vain", artist: "Culture Beat", file: "./audio/kira/04.m4a" },
+  { title: "For You", artist: "TV Girl", file: "./audio/kira/05.m4a" },
+  { title: "Loving Machine", artist: "TV Girl", file: "./audio/kira/06.m4a" },
+  { title: "Another Day in Paradise (2016 Remaster)", artist: "Phil Collins", file: "./audio/kira/07.m4a" },
+  { title: "Love Me More", artist: "Mitski", file: "./audio/kira/08.m4a" },
+  { title: "Erica Western Teleport", artist: "Emperor X", file: "./audio/kira/09.m4a" },
+  { title: "Shut Up and Dance (Acoustic Piano)", artist: "WALK THE MOON", file: "./audio/kira/10.m4a" },
+  { title: "Новогодняя", artist: "Несладко", file: "./audio/kira/11.m4a" },
 ];
 
 export const GIFT_CONFIG = {
@@ -115,6 +178,7 @@ export const GIFT_CONFIG = {
         title: "Новогодний подарок",
         url: "",
       },
+      tracks: KIRA_TRACKS,
     },
     {
       slug: "vika",
@@ -206,6 +270,7 @@ export const GIFT_CONFIG = {
         title: "Новогодний подарок",
         url: "",
       },
+      tracks: SOFA_TRACKS,
     },
   ],
 };
@@ -262,3 +327,22 @@ export const PLAYER_TRACKS = [
 export const FIREWORKS_COLORS = ["#f2c76e", "#7fe3cb", "#ff9f8f", "#9fd0ff", "#fff6ec", "#ffb3d9"];
 export const API_URL = "./api.php";
 export const OWNER_ID = 1965081517;
+
+export const DASHA_PHOTOS: string[] = [
+  "./images/dasha/03hMApGy.jpg",
+  "./images/dasha/8W2CUQG8.jpg",
+  "./images/dasha/91iiPnFV.jpg",
+  "./images/dasha/9xbx4Axh.jpg",
+  "./images/dasha/aWBC1XDw.jpg",
+  "./images/dasha/cqFbTUCv.jpg",
+  "./images/dasha/dphrtbM1.jpg",
+  "./images/dasha/dVA0iHto.jpg",
+  "./images/dasha/N_0ZZZsO.jpg",
+  "./images/dasha/ozz6jBX2.jpg",
+  "./images/dasha/pr7Nlwps.jpg",
+  "./images/dasha/PVFWpkFs.jpg",
+  "./images/dasha/v02JlHr7.jpg",
+  "./images/dasha/VfjZs5Zv.jpg",
+  "./images/dasha/XxFo0a0l.jpg",
+  "./images/dasha/Y1KuQ4By.jpg",
+];

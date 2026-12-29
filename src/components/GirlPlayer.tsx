@@ -1,21 +1,24 @@
 import { useEffect } from "react";
-import { DASHA_TRACKS } from "../data";
+import { GIFT_CONFIG, type Track } from "../data";
 import { Icon } from "./Icon";
 import { audioManager, useAudio, fmtTime } from "../utils/audioManager";
 import { unlockAchievement } from "../utils/achievements";
 
 export function GirlPlayer({ slug }: { slug: string }) {
-  const isDasha = slug === "dasha";
+  const girl = GIFT_CONFIG.girls.find((g) => g.slug === slug);
+  const tracks: Track[] | undefined = girl?.tracks;
+  const hasPlaylist = Boolean(tracks && tracks.length);
   const audio = useAudio();
+  const devChoice = audioManager.getDevChoice();
 
-  // Unlock "meloman" once Dasha's playlist actually starts playing.
+  // Unlock "meloman" once a girl's playlist actually starts playing.
   useEffect(() => {
-    if (isDasha && audio.active === "dasha" && audio.isPlaying) {
+    if (hasPlaylist && audio.active !== "winter" && audio.isPlaying) {
       unlockAchievement("meloman");
     }
-  }, [isDasha, audio.active, audio.isPlaying]);
+  }, [hasPlaylist, audio.active, audio.isPlaying]);
 
-  if (!isDasha) return null;
+  if (!hasPlaylist || !tracks) return null;
 
   const progress = audio.duration > 0 ? (audio.currentTime / audio.duration) * 100 : 0;
 
@@ -35,6 +38,7 @@ export function GirlPlayer({ slug }: { slug: string }) {
           >
             <Icon name={audio.isPlaying ? "pause" : "play"} size={18} />
             <span>{audio.title}</span>
+            {devChoice && <span className="dev-choice-badge">Выбор разраба</span>}
           </button>
           <span id="girl-player-status" aria-live="polite">
             {audio.isPlaying ? "Играет: " + audio.title : "Готово к воспроизведению"}
@@ -42,7 +46,7 @@ export function GirlPlayer({ slug }: { slug: string }) {
         </div>
 
         <ol id="girl-playlist" className="girl-playlist girl-playlist--scroll">
-          {DASHA_TRACKS.map((t, i) => (
+          {tracks.map((t, i) => (
             <li key={i} className={`playlist__item ${i === audio.index ? "is-active" : ""}`}>
               <span className="playlist__num" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
@@ -50,11 +54,12 @@ export function GirlPlayer({ slug }: { slug: string }) {
               <div className="playlist__info">
                 <span className="playlist__artist">{t.artist}</span>
                 <span className="playlist__title">{t.title}</span>
+                {t.devChoice && <span className="dev-choice-badge">Выбор разраба</span>}
               </div>
               <button
                 className="btn btn--ghost btn--small playlist__play"
                 type="button"
-                onClick={() => audioManager.playDasha(i)}
+                onClick={() => audioManager.playGirl(slug, i)}
                 aria-label={`Играть трек ${i + 1}`}
               >
                 <Icon name={i === audio.index && audio.isPlaying ? "pause" : "play"} size={14} />

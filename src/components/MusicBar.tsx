@@ -82,8 +82,9 @@ export function MusicBar() {
       </button>
       <span className="music-bar__text" aria-live="polite">
         {audio.artist} — {audio.title}
+        {audio.active !== "winter" && audioManager.getDevChoice() && <span className="dev-choice-badge">Выбор разраба</span>}
       </span>
-      {audio.active === "dasha" && (
+      {audio.active !== "winter" && (
         <button
           className="music-bar__next"
           type="button"

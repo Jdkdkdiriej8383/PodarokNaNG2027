@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { GIFT_CONFIG } from "../data";
+import { useState, useCallback, useEffect } from "react";
+import { GIFT_CONFIG, DASHA_PHOTOS } from "../data";
 import { GirlPlayer } from "./GirlPlayer";
 import { Icon } from "./Icon";
 import { unlockAchievement, triggerEasterEgg } from "../utils/achievements";
@@ -9,6 +9,40 @@ export function GirlPage({ slug, onBack }: { slug: string; onBack: () => void })
   const [secretCode, setSecretCode] = useState("");
   const [secretResult, setSecretResult] = useState("");
   const [resultError, setResultError] = useState(false);
+
+  // Photo archive lightbox state (Dasha only)
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
+  const photos = slug === "dasha" ? DASHA_PHOTOS : [];
+
+  const openLightbox = useCallback((index: number) => {
+    setLightboxIndex(index);
+    setLightboxOpen(true);
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    setLightboxOpen(false);
+  }, []);
+
+  const goTo = useCallback((offset: number) => {
+    setLightboxIndex((i) => {
+      const next = i + offset;
+      if (next < 0) return photos.length - 1;
+      if (next >= photos.length) return 0;
+      return next;
+    });
+  }, [photos.length]);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") goTo(-1);
+      if (e.key === "ArrowRight") goTo(1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxOpen, closeLightbox, goTo]);
 
   if (!girl) {
     return (
@@ -47,6 +81,8 @@ export function GirlPage({ slug, onBack }: { slug: string; onBack: () => void })
     }
   };
 
+  const hasPhotos = photos.length > 0;
+
   return (
     <section className="girl-page section">
       <div className="container">
@@ -82,6 +118,24 @@ export function GirlPage({ slug, onBack }: { slug: string; onBack: () => void })
               ))}
             </div>
           </div>
+          {hasPhotos && (
+            <div className="girl-page__block">
+              <span className="girl-page__label">Фотоархив</span>
+              <div className="photo-grid">
+                {photos.map((src, i) => (
+                  <button
+                    key={i}
+                    className="photo-item"
+                    type="button"
+                    aria-label={`Фото ${i + 1}`}
+                    onClick={() => openLightbox(i)}
+                  >
+                    <img src={src} alt="" loading="lazy" decoding="async" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="girl-page__block">
             <span className="girl-page__label">Секретный код</span>
             <div id="girl-secret" className="secret-box">
@@ -141,6 +195,22 @@ export function GirlPage({ slug, onBack }: { slug: string; onBack: () => void })
             </a>
           </nav>
         </article>
+
+        {lightboxOpen && photos.length > 0 && (
+          <div className="photo-lightbox" role="dialog" aria-modal="true" aria-label="Фотоархив" onClick={closeLightbox}>
+            <button type="button" className="lightbox__close" aria-label="Закрыть" onClick={closeLightbox}>
+              <Icon name="chevron-down" size={24} strokeWidth={2} />
+            </button>
+            <button type="button" className="lightbox__nav lightbox__prev" aria-label="Предыдущее фото" onClick={(e) => { e.stopPropagation(); goTo(-1); }}>
+              <Icon name="skip-back" size={32} strokeWidth={2} />
+            </button>
+            <img className="lightbox__img" src={photos[lightboxIndex]} alt="" />
+            <button type="button" className="lightbox__nav lightbox__next" aria-label="Следующее фото" onClick={(e) => { e.stopPropagation(); goTo(1); }}>
+              <Icon name="skip-forward" size={32} strokeWidth={2} />
+            </button>
+            <span className="lightbox__counter">{lightboxIndex + 1} из {photos.length}</span>
+          </div>
+        )}
       </div>
     </section>
   );
