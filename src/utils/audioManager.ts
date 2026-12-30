@@ -123,6 +123,7 @@ class AudioManager {
     const kind: PlayerKind = slug === "dasha" ? "dasha" : slug === "sofa" ? "sofa" : "kira";
     this.girl.src = t.file;
     this.girl.load();
+    this.girl.currentTime = 0;
     this.patch({
       active: kind,
       title: t.title,
