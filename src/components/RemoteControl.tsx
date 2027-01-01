@@ -87,7 +87,9 @@ export function RemoteControl({ disabled, autoLaunch }: { disabled?: boolean; au
 
   function isNewYearDay(): boolean {
     const now = new Date();
-    return now.getFullYear() === 2027 && now.getMonth() === 0 && now.getDate() === 1;
+    const isNY = now.getFullYear() === 2027 && now.getMonth() === 0 && now.getDate() === 1;
+    console.log('[NY2027] isNewYearDay()=', isNY, 'localDate=', now.toISOString(), 'autoLaunch=', autoLaunch);
+    return isNY;
   }
 
   useEffect(() => {
@@ -150,6 +152,7 @@ export function RemoteControl({ disabled, autoLaunch }: { disabled?: boolean; au
           !showCeleb &&
           !blocked
         ) {
+          console.log('[NY2027] auto-launch celebration triggered (autoLaunch=', autoLaunch, ', isNewYearDay=', isNewYearDay(), ')');
           autoLaunchedRef.current = true;
           setPhase("clock");
           setShowCeleb(true);
@@ -200,7 +203,7 @@ export function RemoteControl({ disabled, autoLaunch }: { disabled?: boolean; au
       cancelled = true;
       clearInterval(timer);
     };
-  }, [disabled]);
+  }, [disabled, autoLaunch]); // eslint-disable-line react-hooks/exhaustive-deps — showCeleb/isNewYearDay intentionally read stale; autoLaunch in deps so poll sees updated autoLaunch after IntroOverlay unlock
 
   // Clock + Kuranty + Fireworks sequence inside Celeb overlay
   useEffect(() => {
