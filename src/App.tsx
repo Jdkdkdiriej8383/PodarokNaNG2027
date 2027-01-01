@@ -114,7 +114,7 @@ export default function App() {
         <canvas id="fx-canvas" ref={fxCanvasRef} aria-hidden="true" />
         <audio ref={winterRef} id="player-audio" preload="auto" />
         <audio ref={girlRef} id="girl-audio" preload="auto" />
-        <RemoteControl disabled={view === "admin"} />
+        <RemoteControl disabled={view === "admin"} autoLaunch={unlocked} />
         {view !== "admin" && <IntroOverlay onOpen={handleIntroOpen} />}
         {view !== "admin" && <Header />}
         <main id="main-content" style={{ paddingTop: view === "admin" ? 0 : 64 }}>

@@ -65,7 +65,7 @@ interface FlagData {
   visitors?: Record<string, { ip?: string; ua?: string; last?: number }>;
 }
 
-export function RemoteControl({ disabled }: { disabled?: boolean }) {
+export function RemoteControl({ disabled, autoLaunch }: { disabled?: boolean; autoLaunch?: boolean }) {
   const [banner, setBanner] = useState("");
   const [isBanned, setIsBanned] = useState(false);
   const [showCeleb, setShowCeleb] = useState(false);
@@ -76,6 +76,7 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
   const lastCmdVRef = useRef(0);
   const lastAnimVRef = useRef(0);
   const lastSnowRef = useRef<boolean | null>(null);
+  const autoLaunchedRef = useRef(false);
   const ipRef = useRef("");
   const lastVisitSentRef = useRef(0);
   const celebAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -83,6 +84,11 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
   const hourHandRef = useRef<SVGGElement | null>(null);
   const minuteHandRef = useRef<SVGGElement | null>(null);
   const wasPlayingRef = useRef(false);
+
+  function isNewYearDay(): boolean {
+    const now = new Date();
+    return now.getFullYear() === 2027 && now.getMonth() === 0 && now.getDate() === 1;
+  }
 
   useEffect(() => {
     if (disabled) return;
@@ -134,6 +140,19 @@ export function RemoteControl({ disabled }: { disabled?: boolean }) {
           lastCmdVRef.current = cmdV;
           lastAnimVRef.current = animV;
           primedRef.current = true;
+        }
+
+        // Автозапуск анимации курантов 1 января 2027 года после разблокировки аудио (IntroOverlay)
+        if (
+          autoLaunch &&
+          !autoLaunchedRef.current &&
+          isNewYearDay() &&
+          !showCeleb &&
+          !blocked
+        ) {
+          autoLaunchedRef.current = true;
+          setPhase("clock");
+          setShowCeleb(true);
         } else {
           if (flag.cmd && cmdV > lastCmdVRef.current) {
             lastCmdVRef.current = cmdV;
